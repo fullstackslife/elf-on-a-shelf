@@ -1,0 +1,614 @@
+{
+ "chapters": {
+  "1": {
+   "title": "The Night the Star Flickered",
+   "lines": [
+    {
+     "file": "ch01_01_narrator.mp3",
+     "who": "narrator",
+     "text": "It is Christmas Eve at the North Pole. The snow is deep. The elves are busy. And high above the Workshop, one big star is in trouble."
+    },
+    {
+     "file": "ch01_02_captain.mp3",
+     "who": "captain",
+     "text": "Scouts! Captain here. Santa gave me the orders himself. See that big star flickering up there? That is the Wishlist Star, and it is running low."
+    },
+    {
+     "file": "ch01_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star glows bright when kids keep their letters fresh. It flickers when a letter gets written once and then forgotten."
+    },
+    {
+     "file": "ch01_04_joy.mp3",
+     "who": "joy",
+     "text": "I am Joy! I file the reports and I stamp things. I have a stamp for everything. I even have a stamp for stamps."
+    },
+    {
+     "file": "ch01_05_rose.mp3",
+     "who": "rose",
+     "text": "I am Rose! I am small and I am in training. My bow is bigger than my head. I am learning from you this year!"
+    },
+    {
+     "file": "ch01_06_ace.mp3",
+     "who": "ace",
+     "text": "I am Ace! My hat is crooked and my shoes are on the wrong feet. I am in training too. I will learn from you!"
+    },
+    {
+     "file": "ch01_07_captain.mp3",
+     "who": "captain",
+     "text": "Here is the plan. Every week I bring one mission. Do it and the Star gets one spark back. Twelve cozy places around the Pole light up too."
+    },
+    {
+     "file": "ch01_08_narrator.mp3",
+     "who": "narrator",
+     "text": "Somewhere in the Workshop, a small bell rings once. The Star flickers again, as if it is listening."
+    },
+    {
+     "file": "ch01_09_captain.mp3",
+     "who": "captain",
+     "text": "Tonight is mission one. It is easy, and it matters the most. Ready?"
+    }
+   ]
+  },
+  "2": {
+   "title": "Boots by the Door, Star on Low",
+   "lines": [
+    {
+     "file": "ch02_01_narrator.mp3",
+     "who": "narrator",
+     "text": "Christmas Day has come and gone. The tree is down. The cookies are gone. Everyone at the North Pole is a little sleepy, except the Star. The Star is wide awake and still dim."
+    },
+    {
+     "file": "ch02_02_narrator.mp3",
+     "who": "narrator",
+     "text": "So the elves are packing presents by lantern light. It looks very dramatic. It is also terrible for wrapping. A teddy bear just got three arms."
+    },
+    {
+     "file": "ch02_03_rose.mp3",
+     "who": "rose",
+     "text": "Yesterday you gave the Star its first spark! I felt it in my bow. It went wiggle wiggle."
+    },
+    {
+     "file": "ch02_04_narrator.mp3",
+     "who": "narrator",
+     "text": "Mrs. Claus walks into the Candy Cane Kitchen with a tray of cocoa and one eyebrow already raised."
+    },
+    {
+     "file": "ch02_05_narrator.mp3",
+     "who": "narrator",
+     "text": "A spark grows faster when a kind act is done on purpose. Not by accident. On purpose. Hold a door for someone. Let someone else pick the movie without a full trial.",
+     "as": "Mrs. Claus"
+    },
+    {
+     "file": "ch02_06_narrator.mp3",
+     "who": "narrator",
+     "text": "That is the whole secret. It is not even a secret. I tell everyone.",
+     "as": "Mrs. Claus"
+    },
+    {
+     "file": "ch02_07_ace.mp3",
+     "who": "ace",
+     "text": "I tried to be kind on purpose once. I shared my cookie. Then I ate it back. I am still learning."
+    },
+    {
+     "file": "ch02_08_captain.mp3",
+     "who": "captain",
+     "text": "Your orders for this week: one kind act, on purpose. Joy will take your report and stamp it."
+    },
+    {
+     "file": "ch02_09_joy.mp3",
+     "who": "joy",
+     "text": "And I do love a good stamp. Go on, Scouts. Make somebody's day bigger."
+    }
+   ]
+  },
+  "3": {
+   "title": "The Letter Vault Opens",
+   "lines": [
+    {
+     "file": "ch03_01_narrator.mp3",
+     "who": "narrator",
+     "text": "Deep under the Workshop is a big round door with a golden keyhole. This is the Letter Vault. Every letter ever sent to Santa lives here, in its own little drawer."
+    },
+    {
+     "file": "ch03_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper swings the door open. She is very tall. She wears a coat covered in pockets. Every pocket holds a pencil."
+    },
+    {
+     "file": "ch03_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Ah. The new Scouts. Welcome. Your drawer is open. It has room inside. Letters are not carved in stone. Letters are allowed to grow up when you do.",
+     "as": "The Vault Keeper"
+    },
+    {
+     "file": "ch03_04_captain.mp3",
+     "who": "captain",
+     "text": "Last year you wrote one letter and never touched it again. That is how the Star got into this mess. No offense. I did the same thing with my map collection."
+    },
+    {
+     "file": "ch03_05_rose.mp3",
+     "who": "rose",
+     "text": "What is a wishing slot? Is it a slot for wishes? Can I fit inside one?"
+    },
+    {
+     "file": "ch03_06_narrator.mp3",
+     "who": "narrator",
+     "text": "A wish that still fits is a good wish. A wish you outgrew is a good story. Either way, write it down.",
+     "as": "The Vault Keeper"
+    },
+    {
+     "file": "ch03_07_joy.mp3",
+     "who": "joy",
+     "text": "Your letter starts with three wish slots. Do well and you earn more. Up to seven. Then I stamp every new wish. Seven stamps!"
+    },
+    {
+     "file": "ch03_08_ace.mp3",
+     "who": "ace",
+     "text": "I wished for a bigger hat. Then it fell over my eyes. Now I wish for a hat that fits. That is a letter update!"
+    },
+    {
+     "file": "ch03_09_captain.mp3",
+     "who": "captain",
+     "text": "Your mission: open the Letter tab and add your first wish. Say what you want and why you want it."
+    }
+   ]
+  },
+  "4": {
+   "title": "Hot Cocoa Summit",
+   "lines": [
+    {
+     "file": "ch04_01_narrator.mp3",
+     "who": "narrator",
+     "text": "The elves called an emergency meeting at the Sleigh Dock. There was only one item on the list: hot cocoa. Also marshmallows. Also who ate the last cinnamon roll."
+    },
+    {
+     "file": "ch04_02_captain.mp3",
+     "who": "captain",
+     "text": "The summit made two big decisions. First, marshmallows are now a food group. Second, I need to know what you Scouts are really like these days."
+    },
+    {
+     "file": "ch04_03_ace.mp3",
+     "who": "ace",
+     "text": "I voted for extra whipped cream. I do not get a vote. I voted anyway."
+    },
+    {
+     "file": "ch04_04_joy.mp3",
+     "who": "joy",
+     "text": "The reindeer voted for extra whipped cream too. The vote was not close. Dasher wants it in the official record. I stamped it."
+    },
+    {
+     "file": "ch04_05_rose.mp3",
+     "who": "rose",
+     "text": "I do not like cocoa. It is too hot. I just like the little marshmallows. I take them out with my fingers."
+    },
+    {
+     "file": "ch04_06_captain.mp3",
+     "who": "captain",
+     "text": "So tell me something funny. Something that happened at your house. It can be silly. It can be weird. Exaggerate a little. Joy can always tell, but she never minds."
+    },
+    {
+     "file": "ch04_07_joy.mp3",
+     "who": "joy",
+     "text": "Funny reports get read out loud at the Dock. Make us laugh, Scouts!"
+    }
+   ]
+  },
+  "5": {
+   "title": "The Great Sock Mystery",
+   "lines": [
+    {
+     "file": "ch05_01_narrator.mp3",
+     "who": "narrator",
+     "text": "Something strange is happening in the Elf Dormitory. Three single socks have vanished from the laundry. Nobody knows where they went. Nobody ever does."
+    },
+    {
+     "file": "ch05_02_joy.mp3",
+     "who": "joy",
+     "text": "Here is the strange part. The Star dimmed at the exact same moment the socks disappeared. That is probably a coincidence. Probably."
+    },
+    {
+     "file": "ch05_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The head of laundry is a very serious elf named Pickles. He has set up a detective board with red string. The string is mostly holding up his socks."
+    },
+    {
+     "file": "ch05_04_ace.mp3",
+     "who": "ace",
+     "text": "I have one sock left. I am not saying where. Fine. My hat ate it."
+    },
+    {
+     "file": "ch05_05_captain.mp3",
+     "who": "captain",
+     "text": "Pickles needs witness statements from every house on the route. That means you, Scouts."
+    },
+    {
+     "file": "ch05_06_rose.mp3",
+     "who": "rose",
+     "text": "Tell us one small mystery at your house! A lost thing! A strange noise! A mess nobody will admit to!"
+    },
+    {
+     "file": "ch05_07_captain.mp3",
+     "who": "captain",
+     "text": "If a pet is a suspect, say so. Pets are almost always the suspect. That is in the manual."
+    },
+    {
+     "file": "ch05_08_joy.mp3",
+     "who": "joy",
+     "text": "Write it all down for me. I will stamp the clues and pin them to the board. I love a good board."
+    }
+   ]
+  },
+  "6": {
+   "title": "Snowball Training Camp",
+   "lines": [
+    {
+     "file": "ch06_01_narrator.mp3",
+     "who": "narrator",
+     "text": "Every winter the Reindeer Stables turn into Snowball Training Camp. There are races. There are forts. There is one reindeer who keeps eating the snowballs."
+    },
+    {
+     "file": "ch06_02_joy.mp3",
+     "who": "joy",
+     "text": "I am not good at snowballs. My arms are short and my hat is heavy. But I am excellent at cheering. Ready? Hooray! Snow! Balls!"
+    },
+    {
+     "file": "ch06_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Blitzen trots over with snow on his antlers. He says a good scout notices people. A great scout helps before anyone has to ask."
+    },
+    {
+     "file": "ch06_04_rose.mp3",
+     "who": "rose",
+     "text": "I made a snowball once. It was mostly my mitten. Then it was water. Then I cried a little. Then I had cocoa."
+    },
+    {
+     "file": "ch06_05_ace.mp3",
+     "who": "ace",
+     "text": "I hit Captain with a snowball. He did not even blink. I am a little scared of Captain."
+    },
+    {
+     "file": "ch06_06_captain.mp3",
+     "who": "captain",
+     "text": "This week, keep your eyes open. Someone near you will need a hand. Maybe they drop something. Maybe they look tired. Maybe they are stuck on the top shelf."
+    },
+    {
+     "file": "ch06_07_captain.mp3",
+     "who": "captain",
+     "text": "Help them before they ask. Then tell Joy about it. She will stamp it with the big gold stamp."
+    },
+    {
+     "file": "ch06_08_joy.mp3",
+     "who": "joy",
+     "text": "The big gold stamp! It is my favorite one. Go and earn it, Scouts!"
+    }
+   ]
+  },
+  "7": {
+   "title": "The Kindness Post Office",
+   "lines": [
+    {
+     "file": "ch07_01_narrator.mp3",
+     "who": "narrator",
+     "text": "In February the North Pole runs a second mail service just for kind words. The sorting table is in the Candy Cane Kitchen, right next to the cocoa."
+    },
+    {
+     "file": "ch07_02_joy.mp3",
+     "who": "joy",
+     "text": "Business is booming! Every time a compliment lands where it was needed, the Star glows a little pink. I checked. Pink! I stamped it."
+    },
+    {
+     "file": "ch07_03_captain.mp3",
+     "who": "captain",
+     "text": "Your mission this week: three real compliments. They have to be specific. Not just 'nice shirt'. Say what is good and why."
+    },
+    {
+     "file": "ch07_04_rose.mp3",
+     "who": "rose",
+     "text": "I told Ace his crooked hat was cool. He smiled so big his hat went straight. For one second."
+    },
+    {
+     "file": "ch07_05_ace.mp3",
+     "who": "ace",
+     "text": "I told Rose her bow was cool. She let me hold it. For one second."
+    },
+    {
+     "file": "ch07_06_captain.mp3",
+     "who": "captain",
+     "text": "Three compliments each. In person. Then send Joy the report."
+    },
+    {
+     "file": "ch07_07_joy.mp3",
+     "who": "joy",
+     "text": "Make them true, Scouts. Kind words should fit the person, like a good hat fits an elf. Mine fits. Most of the time."
+    }
+   ]
+  },
+  "8": {
+   "title": "Valentine Mix-Up at the Vault",
+   "lines": [
+    {
+     "file": "ch08_01_narrator.mp3",
+     "who": "narrator",
+     "text": "A valentine meant for a reindeer ended up in a letter drawer. Now Blitzen thinks someone really likes his antlers. The Vault Keeper is holding a very large stamp that says RETURN TO SENDER."
+    },
+    {
+     "file": "ch08_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Letters should say what you actually mean right now, not what you meant months ago. This one was addressed to 'the fastest reindeer'. That could be anyone. Well. Not Comet.",
+     "as": "The Vault Keeper"
+    },
+    {
+     "file": "ch08_03_rose.mp3",
+     "who": "rose",
+     "text": "I drew a heart on my letter. Then I drew another heart. Then I ran out of paper. It was a very loving floor."
+    },
+    {
+     "file": "ch08_04_captain.mp3",
+     "who": "captain",
+     "text": "Your mission: read your letter like it belongs to a stranger. Update one wish. Change it, sharpen it, or explain the 'why' better."
+    },
+    {
+     "file": "ch08_05_ace.mp3",
+     "who": "ace",
+     "text": "I read my letter like a stranger. The stranger said, 'Ace, what is a big cool thing?' The stranger was right."
+    },
+    {
+     "file": "ch08_06_joy.mp3",
+     "who": "joy",
+     "text": "Then I stamp the new wish. No hearts needed. Just clear words. But hearts are nice too."
+    }
+   ]
+  },
+  "9": {
+   "title": "The Compliment Cannon",
+   "lines": [
+    {
+     "file": "ch09_01_narrator.mp3",
+     "who": "narrator",
+     "text": "The Toy Testing Lab built a Compliment Cannon. It fires kind words at grumpy elves. It works. It also knocked over a tower of teddy bears."
+    },
+    {
+     "file": "ch09_02_joy.mp3",
+     "who": "joy",
+     "text": "It is brilliant! It is loud! I got hit in the ear with 'You have lovely elbows.' I have been thinking about my elbows all day."
+    },
+    {
+     "file": "ch09_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Quality control says the cannon is safe for home use, as long as everyone wears a smile and nobody aims at the cat."
+    },
+    {
+     "file": "ch09_04_rose.mp3",
+     "who": "rose",
+     "text": "I fired it once. I said 'You are good at jumping!' to Ace. He jumped off a chair to check. He is fine."
+    },
+    {
+     "file": "ch09_05_ace.mp3",
+     "who": "ace",
+     "text": "I fired it at Captain. He said 'Thank you.' Then he took it away. Now it is on the top shelf."
+    },
+    {
+     "file": "ch09_06_captain.mp3",
+     "who": "captain",
+     "text": "Your mission: run a compliment cannon at home. Take turns firing one kind, true thing at each person until everyone has been hit at least twice."
+    },
+    {
+     "file": "ch09_07_joy.mp3",
+     "who": "joy",
+     "text": "Aim carefully, Scouts. Then tell me who got hit the best. I will stamp the score."
+    }
+   ]
+  },
+  "10": {
+   "title": "Heart-Shaped Snowflakes",
+   "lines": [
+    {
+     "file": "ch10_01_narrator.mp3",
+     "who": "narrator",
+     "text": "A few snowflakes fell heart-shaped this week. The Observatory elves are pretending that is totally normal. They say the Star makes shapes when it is happy."
+    },
+    {
+     "file": "ch10_02_rose.mp3",
+     "who": "rose",
+     "text": "I caught one on my tongue! It tasted like a regular snowflake. But it made me feel fancy."
+    },
+    {
+     "file": "ch10_03_ace.mp3",
+     "who": "ace",
+     "text": "I caught one too. I tried to keep it in my pocket. It is gone now. It was a very small puddle."
+    },
+    {
+     "file": "ch10_04_captain.mp3",
+     "who": "captain",
+     "text": "The Observatory says the Star is close to another spark. It needs one more story from your house to tip over."
+    },
+    {
+     "file": "ch10_05_joy.mp3",
+     "who": "joy",
+     "text": "A good story! Something this week that made you feel warm, big or small or snack-related. I love the snack-related ones."
+    },
+    {
+     "file": "ch10_06_captain.mp3",
+     "who": "captain",
+     "text": "Your mission: file an Elf Report about a moment this week that made you feel good. Then Joy will stamp it and we will watch the sky."
+    }
+   ]
+  },
+  "11": {
+   "title": "The Great Thaw Leak",
+   "lines": [
+    {
+     "file": "ch11_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Even leaders get silly orders sometimes. This week's mission is below."
+    },
+    {
+     "file": "ch11_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Spring is leaking into the North Pole, literally. A pipe thawed, the Wrapping Room flooded, and now every present floats, which the elves call 'boat mode.'"
+    },
+    {
+     "file": "ch11_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy helped bail with a soup ladle and total confidence."
+    },
+    {
+     "file": "ch11_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    }
+   ]
+  },
+  "12": {
+   "title": "Mud Season at the Stables",
+   "lines": [
+    {
+     "file": "ch12_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders for this week: write it down. Your mission is an Elf Report. Joy has the pencil ready."
+    },
+    {
+     "file": "ch12_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Reindeer Stables in March are ninety percent mud and ten percent reindeer attitude. Dasher refuses to discuss it."
+    },
+    {
+     "file": "ch12_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy says spring is when everything changes, including what kids want."
+    },
+    {
+     "file": "ch12_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Send me the report and I will stamp it with the gold star. Go on, Scouts!"
+    }
+   ]
+  },
+  "13": {
+   "title": "Letters in the Meltwater",
+   "lines": [
+    {
+     "file": "ch13_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a letter is allowed to grow up when you do. This week we update yours."
+    },
+    {
+     "file": "ch13_02_narrator.mp3",
+     "who": "narrator",
+     "text": "An old draft letter floated out of the Vault in the meltwater, written by a kid who once asked for a pet dinosaur and nothing else. That kid is now a toy engineer."
+    },
+    {
+     "file": "ch13_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper laughed for a full minute, then filed it under 'Proof Letters Should Update.'"
+    },
+    {
+     "file": "ch13_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"
+    }
+   ]
+  },
+  "14": {
+   "title": "The First Green Sprout",
+   "lines": [
+    {
+     "file": "ch14_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Somebody near you could use a hand this week. Read the scene, then do the mission."
+    },
+    {
+     "file": "ch14_02_narrator.mp3",
+     "who": "narrator",
+     "text": "One green sprout popped up in the Snow Globe Garden, and the whole Pole stopped to look at it like it was a celebrity. Growing things need care before anyone notices them."
+    },
+    {
+     "file": "ch14_03_narrator.mp3",
+     "who": "narrator",
+     "text": "So do people, Joy points out."
+    },
+    {
+     "file": "ch14_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain will be proud, and I will be loud about it. Finish the mission and tell me how it went!"
+    }
+   ]
+  },
+  "15": {
+   "title": "Kite Weather, Elf Down",
+   "lines": [
+    {
+     "file": "ch15_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Even leaders get silly orders sometimes. This week's mission is below."
+    },
+    {
+     "file": "ch15_02_narrator.mp3",
+     "who": "narrator",
+     "text": "A spring gust picked up a scout elf and deposited him in a pine tree, where he stayed for an hour doing 'aerial research.' He came down with pine needles in his hat and a brand new respect for wind."
+    },
+    {
+     "file": "ch15_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star sparked while everyone was laughing."
+    },
+    {
+     "file": "ch15_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    }
+   ]
+  },
+  "16": {
+   "title": "Reindeer Games Tryouts",
+   "lines": [
+    {
+     "file": "ch16_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders this week are silly ones. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch16_02_narrator.mp3",
+     "who": "narrator",
+     "text": "April means Reindeer Games tryouts, and the competition is fierce. Comet is unbeatable at sprinting and terrible at stopping."
+    },
+    {
+     "file": "ch16_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy is judging the human division, which the reindeer invented just for you."
+    },
+    {
+     "file": "ch16_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the silly thing, then tell me all about it. I will stamp it with the giggle stamp!"
+    }
+   ]
+  },
+  "17": {
+   "title": "Blitzen's Training Diary",
+   "lines": [
+    {
+     "file": "ch17_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, this week we need a report from your house. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch17_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Blitzen keeps a training diary, and it mostly says 'ran fast, ate hay, ran fast again.' Joy says even reindeer write things down so they can see themselves improve."
+    },
+    {
+     "file": "ch17_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Reports are how scouts do the same thing."
+    },
+    {
+     "file": "ch17_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, report desk! I have the stamp warmed up and the ink is dry. Write it down and send it my way."
+    }
+   ]
+  }
+ }
+}

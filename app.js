@@ -54,6 +54,10 @@ let letterPlayer = 0;
 let readerChapterId = null;
 let mapSelected = null;
 let reactionTimer = null;
+let storyManifest = null;
+let readState = null;
+let readToken = 0;
+const STORY_MANIFEST_URL = "assets/audio/story/manifest.json";
 
 function defaultState() {
   return {
@@ -221,7 +225,13 @@ const Sound = {
       if (first && later && later.after) {
         first.addEventListener("ended", function () {
           if (!state.sound) return;
-          self.playFile(later.after, later.afterVol == null ? 0.9 : later.afterVol, true);
+          const second = self.playFile(later.after, later.afterVol == null ? 0.9 : later.afterVol, true);
+          if (second && later.then) {
+            second.addEventListener("ended", function () {
+              if (!state.sound) return;
+              self.playFile(later.then, later.thenVol == null ? 0.85 : later.thenVol, true);
+            });
+          }
         });
       }
     });
@@ -248,6 +258,7 @@ function updateSoundBtn() {
   b.setAttribute("aria-pressed", state.sound ? "true" : "false");
   b.setAttribute("aria-label", state.sound ? "Sound is on. Tap to turn sound off." : "Sound is off. Tap to turn sound on.");
   // Sound.unlocked turns on after the first tap so phone browsers allow audio.
+  if (typeof syncReadControls === "function") syncReadControls();
 }
 
 // ---------- Drawn SVG art ----------
@@ -881,6 +892,9 @@ function uiIcon(name) {
     case "down": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5 V19 M6 13 L12 19 L18 13"/></svg>';
     case "retire": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 A8 8 0 1 1 8 19"/><path d="M4 8 V12 H8"/></svg>';
     case "x": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>';
+    case "play": return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z"/></svg>';
+    case "pause": return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>';
+    case "stop": return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
   }
   return "";
 }
@@ -926,6 +940,7 @@ function maybeHomeGreeting() {
 }
 
 function showView(name, opts) {
+  if (name !== "chapter") stopReading();
   if (name === "chapter" && !(opts && opts.keepReader)) {
     // reader content is filled by openChapter
   }
@@ -1098,6 +1113,7 @@ function openChapter(id) {
   if (!ch) return;
   if (!isUnlocked(ch)) { toast("This chapter opens on " + prettyDate(ch.date) + "."); return; }
   readerChapterId = id;
+  stopReading();
   renderReader();
   showView("chapter");
   Sound.sfx("sfx_page", 0.7);
@@ -1108,22 +1124,32 @@ function openChapter(id) {
 function renderReader() {
   const ch = CHAPTERS.find(function (c) { return c.id === readerChapterId; });
   if (!ch) return;
+  if (readState) stopReading();
   const wrap = document.getElementById("chapterReader");
   const doneRec = state.completed[ch.id];
+  const scene = storyScene(ch.id);
   const litSet = new Set(CHAPTERS.filter(function (c) { return state.completed[c.id]; }).map(function (c) { return c.location; }));
   let html = '<div class="reader-head"><div class="kicker">Chapter ' + ch.id + ' of ' + CHAPTERS.length + '</div>' +
     '<h1>' + esc(ch.title) + '</h1>' +
     '<div class="chip-row"><span class="chip type">' + TYPE_LABELS[ch.type] + '</span><span class="chip">' + esc(ch.location) + '</span></div></div>' +
     '<div class="reader-art">' + bannerSVG(ch.location, litSet.has(ch.location)) + '</div>' +
+    (scene
+      ? '<div class="listen-bar" id="listenBar">' +
+        '<button class="btn primary listen-play" type="button" id="readPlay">' + uiIcon("play") + '<span>Read to me</span></button>' +
+        '<button class="btn listen-pause" type="button" id="readPause" disabled>' + uiIcon("pause") + '<span>Pause</span></button>' +
+        '<button class="btn listen-stop" type="button" id="readStop" disabled>' + uiIcon("stop") + '<span>Stop</span></button>' +
+        '<span class="listen-note" id="listenNote">Line 1 of ' + scene.lines.length + '</span>' +
+        '</div>'
+      : '') +
     '<div class="beats">';
   (ch.beats || [["narrator", ch.story]]).forEach(function (b, i) {
     const who = b[0];
     const text = fillNames(b[1]);
     if (who === "narrator") {
-      html += '<p class="beat-narrator' + (i === 0 ? " drop" : "") + '">' + esc(text) + '</p>';
+      html += '<p class="beat-narrator beat-line' + (i === 0 ? " drop" : "") + '" data-beat="' + i + '">' + esc(text) + '</p>';
     } else {
       const names = { captain: "Captain", joy: "Joy", rose: "Rose", ace: "Ace", mrs: "Mrs. Claus", keeper: "The Vault Keeper", reindeer: "Blitzen" };
-      html += '<div class="beat-speech ' + who + '"><div class="who-art">' + castSVG(who) + '</div>' +
+      html += '<div class="beat-speech beat-line ' + who + '" data-beat="' + i + '"><div class="who-art">' + castSVG(who) + '</div>' +
         '<div class="say"><span class="who">' + esc(names[who] || "Elf") + '</span>' + esc(text) + '</div></div>';
     }
   });
@@ -1147,6 +1173,160 @@ function renderReader() {
       '</form>';
   }
   wrap.innerHTML = html;
+  syncReadControls();
+}
+
+// ---------- Read to me (voiced chapter scenes) ----------
+function storyScene(id) {
+  if (!storyManifest) return null;
+  const c = storyManifest[String(id)];
+  if (!c || !Array.isArray(c.lines) || !c.lines.length) return null;
+  return c;
+}
+
+function stopReadAudio() {
+  if (readState && readState.audio) {
+    try { readState.audio.pause(); } catch (e) { /* ignore */ }
+  }
+}
+
+function stopReading() {
+  readToken++;
+  stopReadAudio();
+  const wasReading = !!readState;
+  readState = null;
+  const wrap = document.getElementById("chapterReader");
+  if (wrap) {
+    wrap.classList.remove("playing");
+    wrap.querySelectorAll(".beat-line.speaking").forEach(function (el) { el.classList.remove("speaking"); });
+  }
+  if (wasReading) syncReadControls();
+}
+
+function syncReadControls() {
+  const bar = document.getElementById("listenBar");
+  if (!bar) return;
+  const show = !!state.sound && !!storyScene(readerChapterId);
+  bar.classList.toggle("hidden", !show);
+  if (!show) return;
+  const playBtn = document.getElementById("readPlay");
+  const pauseBtn = document.getElementById("readPause");
+  const stopBtn = document.getElementById("readStop");
+  const active = !!(readState && readState.chapterId === readerChapterId);
+  const paused = active && readState.paused;
+  if (playBtn) {
+    playBtn.querySelector("span").textContent = !active ? "Read to me" : (paused ? "Resume" : "Read to me");
+    playBtn.disabled = active && !paused;
+  }
+  if (pauseBtn) pauseBtn.disabled = !active || paused;
+  if (stopBtn) stopBtn.disabled = !active;
+  const note = document.getElementById("listenNote");
+  if (note) {
+    const sc = storyScene(readerChapterId);
+    if (!sc) return;
+    if (active) note.textContent = "Line " + Math.min(readState.idx + 1, sc.lines.length) + " of " + sc.lines.length;
+    else note.textContent = "Line 1 of " + sc.lines.length;
+  }
+}
+
+function startReading(fromIdx) {
+  const chId = readerChapterId;
+  const scene = storyScene(chId);
+  if (!scene || !state.sound) return;
+  stopReadAudio();
+  readToken++;
+  const token = readToken;
+  readState = { chapterId: chId, idx: fromIdx || 0, token: token, audio: null, paused: false };
+  const wrap = document.getElementById("chapterReader");
+  if (wrap) {
+    wrap.classList.add("playing");
+    wrap.querySelectorAll(".beat-line.read").forEach(function (el) { el.classList.remove("read"); });
+  }
+  playReadLine(token, readState.idx);
+}
+
+function playReadLine(token, idx) {
+  if (!readState || readState.token !== token) return;
+  const scene = storyScene(readState.chapterId);
+  if (!scene) { stopReading(); return; }
+  const wrap = document.getElementById("chapterReader");
+  const lines = scene.lines;
+  if (idx >= lines.length) { finishReading(); return; }
+  readState.idx = idx;
+  readState.paused = false;
+  if (wrap) {
+    wrap.querySelectorAll(".beat-line.speaking").forEach(function (el) { el.classList.remove("speaking"); });
+    const cur = wrap.querySelector('.beat-line[data-beat="' + idx + '"]');
+    if (cur) {
+      cur.classList.add("speaking");
+      if (cur.scrollIntoView) cur.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  syncReadControls();
+  let el = null;
+  try { el = new Audio(AUDIO_BASE + "story/" + lines[idx].file); } catch (e) { el = null; }
+  if (!el) { markLineRead(token, idx); return; }
+  readState.audio = el;
+  el.volume = 1;
+  el.addEventListener("ended", function () { markLineRead(token, idx); });
+  el.addEventListener("error", function () { markLineRead(token, idx); });
+  const pr = el.play();
+  if (pr && pr.catch) pr.catch(function () { /* blocked or missing clip: skip to next line */ if (readState && readState.token === token && !readState.paused) markLineRead(token, idx); });
+}
+
+function markLineRead(token, idx) {
+  if (!readState || readState.token !== token) return;
+  const wrap = document.getElementById("chapterReader");
+  if (wrap) {
+    const old = wrap.querySelector('.beat-line[data-beat="' + idx + '"]');
+    if (old) { old.classList.remove("speaking"); old.classList.add("read"); }
+  }
+  playReadLine(token, idx + 1);
+}
+
+function pauseReading() {
+  if (!readState || readState.paused || !readState.audio) return;
+  readState.paused = true;
+  try { readState.audio.pause(); } catch (e) { /* ignore */ }
+  const wrap = document.getElementById("chapterReader");
+  if (wrap) wrap.classList.remove("playing");
+  syncReadControls();
+}
+
+function resumeReading() {
+  if (!readState || !readState.paused) return;
+  readState.paused = false;
+  const wrap = document.getElementById("chapterReader");
+  if (wrap) wrap.classList.add("playing");
+  syncReadControls();
+  const el = readState.audio;
+  if (!el) { playReadLine(readState.token, readState.idx); return; }
+  const pr = el.play();
+  if (pr && pr.catch) pr.catch(function () { /* ignore */ });
+}
+
+function finishReading() {
+  readToken++;
+  readState = null;
+  const wrap = document.getElementById("chapterReader");
+  if (wrap) {
+    wrap.classList.remove("playing");
+    wrap.querySelectorAll(".beat-line.speaking").forEach(function (el) { el.classList.remove("speaking"); });
+  }
+  syncReadControls();
+  const box = wrap ? wrap.querySelector(".mission-box") : null;
+  if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function loadStoryManifest() {
+  if (!window.fetch) return;
+  fetch(STORY_MANIFEST_URL).then(function (r) {
+    if (!r.ok) throw new Error("manifest missing");
+    return r.json();
+  }).then(function (data) {
+    storyManifest = (data && data.chapters) ? data.chapters : {};
+    if (readerChapterId != null) renderReader();
+  }).catch(function () { storyManifest = null; });
 }
 
 // Map
@@ -1629,7 +1809,7 @@ function saveDaily(date, pi, g, l) {
   render();
   const babyKey = pi === 0 ? "rose" : "ace";
   const reactIdx = ((dayIndex(date) + pi * 3) % 6 + 6) % 6 + 1;
-  Sound.voice(babyKey + "_log_0" + reactIdx, 1, { after: "captain_log_0" + reactIdx, afterVol: 0.92 });
+  Sound.voice(babyKey + "_log_0" + reactIdx, 1, { after: "captain_log_0" + reactIdx, afterVol: 0.92, then: babyKey + "_celebrate_01", thenVol: 0.85 });
   const el = document.getElementById("daily-" + date + "-" + pi);
   if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
   if (res && res.rankUp) {
@@ -1910,9 +2090,24 @@ document.addEventListener("click", function (e) {
 document.getElementById("soundBtn").addEventListener("click", function () {
   state.sound = !state.sound;
   saveState();
+  if (!state.sound) stopReading();
   updateSoundBtn();
   if (state.sound) Sound.tap();
   toast(state.sound ? "Sound is on." : "Sound is off.");
+});
+
+// Read to me controls on a chapter page
+document.addEventListener("click", function (e) {
+  const b = e.target.closest("#readPlay, #readPause, #readStop");
+  if (!b || !state.sound) return;
+  if (b.id === "readPlay") {
+    if (readState && readState.chapterId === readerChapterId && readState.paused) resumeReading();
+    else startReading(0);
+  } else if (b.id === "readPause") {
+    pauseReading();
+  } else if (b.id === "readStop") {
+    stopReading();
+  }
 });
 
 document.getElementById("startBtn").addEventListener("click", function () {
@@ -2156,3 +2351,4 @@ document.getElementById("overlay").addEventListener("click", function (e) {
 
 render();
 maybeHomeGreeting();
+loadStoryManifest();

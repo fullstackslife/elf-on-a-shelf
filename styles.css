@@ -290,7 +290,7 @@ textarea { min-height: 96px; resize: vertical; }
 .complete-box h3 { margin: 0 0 2px; }
 .player-picks { display: flex; gap: 8px; margin: 8px 0 4px; }
 .player-pick { flex: 1; margin: 0; cursor: pointer; }
-.player-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.player-pick input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .player-pick span {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 52px; padding: 8px; border-radius: 14px;
@@ -612,6 +612,20 @@ textarea { min-height: 96px; resize: vertical; }
   .badge-grid { grid-template-columns: repeat(3, 1fr); }
   .star-art { width: 220px; }
 }
+/* Read to me (voiced chapter scenes) */
+.listen-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px; border: 2px dashed #e0c48a; border-radius: 14px; background: #fff8e8; }
+.listen-bar .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; margin: 0; padding: 8px 14px; }
+.listen-bar .btn svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.listen-bar .listen-play { font-weight: 900; }
+.listen-bar .listen-pause, .listen-bar .listen-stop { background: #fffaf0; color: #5a2a1a; border: 2px solid #d9a441; }
+.listen-bar .btn:disabled { opacity: .45; }
+.listen-note { font-size: 12px; font-weight: 800; color: #7a4a12; margin-left: auto; }
+.beat-line { border-radius: 10px; transition: background .25s, box-shadow .25s, opacity .25s; }
+.beat-line.speaking { background: #fff3c4; box-shadow: 0 0 0 3px #f0b23e; }
+.beat-speech.speaking .say { background: #fff3c4; border-color: #f0b23e; }
+.beat-line.read { opacity: .62; }
+.reader.playing .mission-box, .reader.playing .complete-box, .reader.playing .done-banner { display: none; }
+@media (max-width: 420px) { .listen-note { margin-left: 0; width: 100%; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
