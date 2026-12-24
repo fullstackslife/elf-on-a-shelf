@@ -41,7 +41,7 @@ Chapters unlock on their date. Locked chapters are visible but cannot be opened 
 
 - Plain static files: `index.html`, `styles.css`, `app.js`, and `chapters.js` (the 75 chapters, story beats, and the schedule engine). No build step and no dependencies. Display fonts load from Google Fonts with system fallbacks.
 - All art is drawn in SVG: Captain, Joy, Rose, and Ace, plus Mrs. Claus, the Vault Keeper, Blitzen the reindeer, the Wishlist Star, 12 village buildings, badges, and icons. No emoji icons and no image files. A light canvas draws falling snow.
-- Sound is a gentle WebAudio tone set with no audio files. It is off by default. The speaker button in the header turns it on and off, and the choice is saved.
+- Sound is on by default (the speaker button in the header mutes it, and the choice is saved). Audio starts after the first tap on the page so phone browsers allow it. Clips are short ElevenLabs recordings shipped in `assets/audio/` as mono 64kbps mp3 files (about 1.5 MB total): four voices for Captain, Joy, Rose, and Ace, plus six sound effects (sparkle, stamp, medal, bells, page turn, tap). No external audio hosts. If a clip fails to load, the game stays silent and keeps working.
 - All progress is saved in the browser's localStorage under one key (`elf-on-a-shelf-save-v1`) on the device you play on. Older saves from the first build load without loss. Nothing is sent anywhere.
 - The Reset Save button in Scout Settings erases everything on that device, with a confirmation first.
 - The Letter tab has a print view: tap "See and Print My Letter" and only the letter prints.

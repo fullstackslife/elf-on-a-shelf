@@ -59,7 +59,7 @@ function defaultState() {
   return {
     setupDone: false,
     elfName: "",
-    sound: false,
+    sound: true,
     players: [
       { name: "Player 1", xp: 0, wishes: [], changed: [] },
       { name: "Player 2", xp: 0, wishes: [], changed: [] }
@@ -179,46 +179,63 @@ function toast(msg) {
   t._timer = setTimeout(function () { t.classList.add("hidden"); }, 3200);
 }
 
-// ---------- Sound (WebAudio tones, no files) ----------
+// ---------- Sound (ElevenLabs voice clips and sound effects from assets/audio) ----------
+const AUDIO_BASE = "assets/audio/";
 const Sound = {
-  ctx: null,
-  on: false,
-  ensure: function () {
-    if (!this.on) return null;
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      this.ctx = new AC();
-    }
-    if (this.ctx.state === "suspended") this.ctx.resume();
-    return this.ctx;
+  unlocked: false,
+  pending: null,
+  voiceEl: null,
+  lastTap: 0,
+  unlock: function () {
+    if (this.unlocked) return;
+    this.unlocked = true;
+    const fn = this.pending;
+    this.pending = null;
+    if (fn) fn();
   },
-  note: function (freq, start, dur, gain, type) {
-    const ctx = this.ensure();
-    if (!ctx) return;
-    const t = ctx.currentTime + start;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain || 0.14, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t); osc.stop(t + dur + 0.03);
+  whenReady: function (fn) {
+    if (!state.sound) return;
+    if (!this.unlocked) { this.pending = fn; return; }
+    fn();
   },
-  tap: function () { this.note(620, 0, 0.08, 0.08, "triangle"); },
-  chapter: function () {
-    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { Sound.note(f, 0.12 + i * 0.12, 0.28, 0.13, "triangle"); });
-    this.note(1318.5, 0.62, 0.5, 0.11, "sine");
+  playFile: function (name, vol, isVoice) {
+    try {
+      if (!state.sound || !this.unlocked) return null;
+      const el = new Audio(AUDIO_BASE + name + ".mp3");
+      el.preload = "auto";
+      el.volume = vol == null ? 1 : Math.max(0, Math.min(1, vol));
+      el.addEventListener("error", function () {});
+      if (isVoice) {
+        if (this.voiceEl) { try { this.voiceEl.pause(); } catch (e) { /* ignore */ } }
+        this.voiceEl = el;
+      }
+      const pr = el.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      return el;
+    } catch (e) { return null; }
   },
-  rank: function () {
-    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { Sound.note(f, i * 0.1, 0.34, 0.13, "triangle"); });
-    this.note(523.25, 0.7, 0.8, 0.08, "sine");
-    this.note(659.25, 0.7, 0.8, 0.08, "sine");
+  voice: function (name, vol, later) {
+    const self = this;
+    this.whenReady(function () {
+      const first = self.playFile(name, vol == null ? 1 : vol, true);
+      if (first && later && later.after) {
+        first.addEventListener("ended", function () {
+          if (!state.sound) return;
+          self.playFile(later.after, later.afterVol == null ? 0.9 : later.afterVol, true);
+        });
+      }
+    });
   },
-  report: function () { this.note(783.99, 0, 0.16, 0.11, "triangle"); this.note(987.77, 0.11, 0.24, 0.11, "triangle"); },
-  wish: function () { this.note(880, 0, 0.1, 0.09, "sine"); this.note(1174.66, 0.09, 0.2, 0.09, "sine"); }
+  sfx: function (name, vol) {
+    const self = this;
+    this.whenReady(function () { self.playFile(name, vol == null ? 0.7 : vol, false); });
+  },
+  tap: function () {
+    const now = Date.now();
+    if (now - this.lastTap < 90) return;
+    this.lastTap = now;
+    this.sfx("sfx_tap", 0.55);
+  }
 };
 
 const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16.5 8.5 Q19 12 16.5 15.5"/><path d="M19 6 Q23 12 19 18"/></svg>';
@@ -230,7 +247,7 @@ function updateSoundBtn() {
   b.innerHTML = state.sound ? ICON_SOUND_ON : ICON_SOUND_OFF;
   b.setAttribute("aria-pressed", state.sound ? "true" : "false");
   b.setAttribute("aria-label", state.sound ? "Sound is on. Tap to turn sound off." : "Sound is off. Tap to turn sound on.");
-  Sound.on = !!state.sound;
+  // Sound.unlocked turns on after the first tap so phone browsers allow audio.
 }
 
 // ---------- Drawn SVG art ----------
@@ -896,6 +913,18 @@ function badgeList() {
 }
 
 // ---------- Views ----------
+let homeGreeted = false;
+let lastBells = 0;
+function maybeHomeGreeting() {
+  if (homeGreeted || !state.setupDone) return;
+  homeGreeted = true;
+  const n = dayNumber(todayStr());
+  const elves = ["captain", "joy", "rose", "ace"];
+  const elf = elves[((n % 4) + 4) % 4];
+  const idx = ((n % 4) + 4) % 4 + 1;
+  Sound.voice(elf + "_home_0" + idx);
+}
+
 function showView(name, opts) {
   if (name === "chapter" && !(opts && opts.keepReader)) {
     // reader content is filled by openChapter
@@ -907,6 +936,11 @@ function showView(name, opts) {
     b.classList.toggle("active", b.dataset.view === name);
   });
   if (!(opts && opts.noScroll)) window.scrollTo({ top: 0 });
+  if (name === "home") maybeHomeGreeting();
+  if (name === "log") {
+    const now = Date.now();
+    if (now - lastBells > 15000) { lastBells = now; Sound.sfx("sfx_bells", 0.5); }
+  }
 }
 
 function render() {
@@ -923,6 +957,17 @@ function render() {
   renderLog();
 }
 
+function syncSetupCastNames() {
+  const p1El = document.getElementById("setupCastP1");
+  const p2El = document.getElementById("setupCastP2");
+  const a = document.getElementById("setupP1");
+  const b = document.getElementById("setupP2");
+  const n1 = (a && a.value.trim()) || "Player 1";
+  const n2 = (b && b.value.trim()) || "Player 2";
+  if (p1El) p1El.textContent = "A baby elf in training. She belongs to " + n1 + ".";
+  if (p2El) p2El.textContent = "A baby elf in training. He belongs to " + n2 + ".";
+}
+
 function renderSetupElf() {
   const el = document.getElementById("setupElfArt");
   if (el) el.innerHTML = castSVG("captain", true);
@@ -931,9 +976,10 @@ function renderSetupElf() {
     grid.innerHTML =
       '<div class="cast-card captain"><div class="cast-art">' + castSVG("captain") + '</div><div><strong>Captain</strong><span>The leader. Takes Santa\'s orders and brings each chapter\'s mission.</span></div></div>' +
       '<div class="cast-card joy"><div class="cast-art">' + castSVG("joy") + '</div><div><strong>Joy</strong><span>The scout. Files the reports, brings the cheer, and stamps things.</span></div></div>' +
-      '<div class="cast-card rose"><div class="cast-art">' + castSVG("rose") + '</div><div><strong>Rose</strong><span>A baby elf in training. She belongs to Player 1.</span></div></div>' +
-      '<div class="cast-card ace"><div class="cast-art">' + castSVG("ace") + '</div><div><strong>Ace</strong><span>A baby elf in training. He belongs to Player 2.</span></div></div>';
+      '<div class="cast-card rose"><div class="cast-art">' + castSVG("rose") + '</div><div><strong>Rose</strong><span id="setupCastP1">A baby elf in training. She belongs to Player 1.</span></div></div>' +
+      '<div class="cast-card ace"><div class="cast-art">' + castSVG("ace") + '</div><div><strong>Ace</strong><span id="setupCastP2">A baby elf in training. He belongs to Player 2.</span></div></div>';
   }
+  syncSetupCastNames();
 }
 
 function elfHomeLine() {
@@ -1054,6 +1100,9 @@ function openChapter(id) {
   readerChapterId = id;
   renderReader();
   showView("chapter");
+  Sound.sfx("sfx_page", 0.7);
+  const openIdx = ((id - 1) % 5) + 1;
+  setTimeout(function () { Sound.voice("captain_open_0" + openIdx); }, 200);
 }
 
 function renderReader() {
@@ -1274,7 +1323,15 @@ function showCelebration(ch, playerIdx, res, note) {
   ov.innerHTML = html;
   ov.classList.remove("hidden");
 
-  if (res.rankUp && res.newSlots) Sound.rank(); else Sound.chapter();
+  const celWho = ch.id % 2 ? "captain" : "joy";
+  Sound.sfx("sfx_sparkle", 0.7);
+  if (res.rankUp) {
+    setTimeout(function () { Sound.sfx("sfx_medal", 0.75); }, 250);
+    setTimeout(function () { Sound.voice(celWho + "_celebrate_02"); }, 700);
+  } else {
+    setTimeout(function () { Sound.sfx("sfx_stamp", 0.85); }, 300);
+    setTimeout(function () { Sound.voice(celWho + "_celebrate_01"); }, 850);
+  }
 
   // XP count up
   const counter = document.getElementById("xpCount");
@@ -1291,6 +1348,7 @@ function showCelebration(ch, playerIdx, res, note) {
   document.getElementById("celebrateClose").addEventListener("click", function () {
     closeOverlay();
     showView("home");
+    Sound.voice("joy_close_0" + ((ch.id % 5) + 1));
   });
 }
 
@@ -1316,7 +1374,13 @@ function showReaction(type, playerIdx, res) {
   html += '<button class="btn primary big" type="button" id="reactClose">Thanks, elf!</button></div>';
   ov.innerHTML = html;
   ov.classList.remove("hidden");
-  if (res && res.rankUp) Sound.rank(); else Sound.report();
+  if (res && res.rankUp) {
+    Sound.sfx("sfx_medal", 0.75);
+    Sound.voice("joy_celebrate_02");
+  } else {
+    const rIdx = ((state.reports.length - 1) % 6 + 6) % 6 + 1;
+    Sound.voice("joy_log_0" + rIdx);
+  }
   document.getElementById("reactClose").addEventListener("click", closeOverlay);
   reactionTimer = setTimeout(closeOverlay, 6000);
 }
@@ -1520,7 +1584,21 @@ function tidyPhrase(raw, isLearn) {
   }
   t = t.trim();
   if (!t) t = clipText(raw, 58).replace(/[.!?]+$/, "");
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  return t;
+}
+
+function capFirst(s) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
+// Fill a reaction template. A phrase that starts the sentence gets a capital letter;
+// a phrase in the middle of a sentence keeps its own casing.
+function fillReaction(tpl, token, phrase) {
+  const at = tpl.indexOf(token);
+  const before = at > 0 ? tpl.slice(0, at).trim() : "";
+  const startsSentence = at === 0 || /[.!?]$/.test(before);
+  const fixed = startsSentence ? capFirst(phrase) : phrase;
+  return tpl.slice(0, at) + fixed + tpl.slice(at + token.length);
 }
 
 function buildDailyReaction(pi, date, g, l) {
@@ -1529,7 +1607,7 @@ function buildDailyReaction(pi, date, g, l) {
   const gT = tidyPhrase(g, false);
   const lT = tidyPhrase(l, true);
   return {
-    baby: baby.g[lineIdx].split("{g}").join(gT) + " " + baby.l[lineIdx].split("{l}").join(lT),
+    baby: fillReaction(baby.g[lineIdx], "{g}", gT) + " " + fillReaction(baby.l[lineIdx], "{l}", lT),
     captain: CAPTAIN_DAILY[lineIdx],
     joy: JOY_STAMPS[lineIdx]
   };
@@ -1549,7 +1627,9 @@ function saveDaily(date, pi, g, l) {
   saveState();
   calSelected = date;
   render();
-  Sound.wish();
+  const babyKey = pi === 0 ? "rose" : "ace";
+  const reactIdx = ((dayIndex(date) + pi * 3) % 6 + 6) % 6 + 1;
+  Sound.voice(babyKey + "_log_0" + reactIdx, 1, { after: "captain_log_0" + reactIdx, afterVol: 0.92 });
   const el = document.getElementById("daily-" + date + "-" + pi);
   if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
   if (res && res.rankUp) {
@@ -1571,7 +1651,8 @@ function showRankOverlay(pi, res) {
     '<p class="cel-sub">' + esc(p.name) + ' moved up a rank!' + (res.newSlots ? ' A new wish slot is open in the Letter.' : '') + '</p>' +
     '<button class="btn primary big" type="button" id="rankClose">Yay!</button></div>';
   ov.classList.remove("hidden");
-  Sound.rank();
+  Sound.sfx("sfx_medal", 0.75);
+  Sound.voice((pi === 0 ? "rose" : "ace") + "_celebrate_02");
   document.getElementById("rankClose").addEventListener("click", closeOverlay);
 }
 
@@ -1632,9 +1713,32 @@ function dailyCardHTML(date, pi) {
   return h + '</div>';
 }
 
+// Keep whatever a kid typed but has not sent yet, so filing one log never wipes the other.
+let logDrafts = {};
+function captureLogDrafts() {
+  document.querySelectorAll("form[data-daily-form]").forEach(function (f) {
+    const parts = f.dataset.dailyForm.split("|");
+    if (getEntry(parts[0], +parts[1])) return;
+    f.querySelectorAll("textarea, input").forEach(function (el) {
+      const k = f.dataset.dailyForm + "|" + el.name;
+      if (el.value) logDrafts[k] = el.value; else delete logDrafts[k];
+    });
+  });
+}
+function restoreLogDrafts(root) {
+  if (!root) return;
+  root.querySelectorAll("form[data-daily-form]").forEach(function (f) {
+    f.querySelectorAll("textarea, input").forEach(function (el) {
+      const k = f.dataset.dailyForm + "|" + el.name;
+      if (logDrafts[k] && !el.value) el.value = logDrafts[k];
+    });
+  });
+}
+
 function renderLog() {
   const view = document.getElementById("view-log");
   if (!view) return;
+  captureLogDrafts();
   const today = todayStr();
   if (calSelected === null) calSelected = today;
   if (calYear === null) { calYear = +today.slice(0, 4); calMonth = +today.slice(5, 7) - 1; }
@@ -1654,7 +1758,9 @@ function renderLog() {
       : '<p class="extra-answer">Did you do it? Tell Captain at dinner. Kind acts count even when nobody stamps them.</p>');
 
   // tonight's cards
-  document.getElementById("dailyCards").innerHTML = dailyCardHTML(today, 0) + dailyCardHTML(today, 1);
+  const cardsBox = document.getElementById("dailyCards");
+  cardsBox.innerHTML = dailyCardHTML(today, 0) + dailyCardHTML(today, 1);
+  restoreLogDrafts(cardsBox);
 
   // calendar
   document.getElementById("calMonth").textContent = monthLabel(calYear, calMonth);
@@ -1697,6 +1803,7 @@ function renderLog() {
       dh += '<div class="detail-cards">' + dailyCardHTML(calSelected, 0) + dailyCardHTML(calSelected, 1) + '</div>';
     }
     detail.innerHTML = dh;
+    restoreLogDrafts(detail);
   }
 
   // year sky
@@ -1782,6 +1889,24 @@ function renderLog() {
 })();
 
 // ---------- Events ----------
+// Audio starts after the first tap or key press, as phone browsers require.
+document.addEventListener("pointerdown", function () { Sound.unlock(); }, true);
+document.addEventListener("click", function () { Sound.unlock(); }, true);
+document.addEventListener("keydown", function () { Sound.unlock(); }, true);
+
+// One soft tap for every button, link, summary, or map building.
+document.addEventListener("click", function (e) {
+  if (!state.sound) return;
+  const b = e.target.closest("button, a, summary, .bld");
+  if (!b || b.disabled) return;
+  Sound.tap();
+});
+
+["setupP1", "setupP2"].forEach(function (id) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", syncSetupCastNames);
+});
+
 document.getElementById("soundBtn").addEventListener("click", function () {
   state.sound = !state.sound;
   saveState();
@@ -1895,7 +2020,7 @@ document.getElementById("wishForm").addEventListener("submit", function (e) {
   document.getElementById("wishText").value = "";
   document.getElementById("wishWhy").value = "";
   render();
-  Sound.wish();
+  Sound.sfx("sfx_sparkle", 0.5);
   if (res.rankUp) toast("New rank: " + RANKS[res.to].name + "! A new wish slot opened.");
   else toast("Wish added to your living letter. +" + XP_LETTER + " XP.");
 });
@@ -1919,7 +2044,7 @@ document.getElementById("wishList").addEventListener("click", function (e) {
     state.letterChanges++;
     const res = awardXP(letterPlayer, XP_LETTER);
     saveState(); render();
-    Sound.wish();
+    Sound.sfx("sfx_sparkle", 0.5);
     toast(res.rankUp ? "New rank: " + RANKS[res.to].name + "! A new wish slot opened." : "Retired with honors to Changed My Mind. +" + XP_LETTER + " XP.");
   } else if (removeBtn) {
     const i = +removeBtn.dataset.remove;
@@ -1972,6 +2097,10 @@ document.addEventListener("submit", function (e) {
   const g = form.querySelector('[name="g"]').value.trim();
   const l = form.querySelector('[name="l"]').value.trim();
   if (!g || !l) return;
+  form.querySelectorAll("textarea, input").forEach(function (el) {
+    delete logDrafts[form.dataset.dailyForm + "|" + el.name];
+    el.value = "";
+  });
   saveDaily(date, pi, g, l);
 });
 
@@ -2026,3 +2155,4 @@ document.getElementById("overlay").addEventListener("click", function (e) {
 });
 
 render();
+maybeHomeGreeting();
