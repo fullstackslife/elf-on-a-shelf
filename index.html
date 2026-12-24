@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elf on a Shelf: The Case of the Fading Wishlist Star</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">🎄 Elf on a Shelf</div>
+    <div class="subtitle">The Case of the Fading Wishlist Star</div>
+  </div>
+</header>
+
+<!-- First-run setup -->
+<section id="setupScreen" class="card setup hidden">
+  <h1>⭐ Scout Training Begins</h1>
+  <p>Santa's Wishlist Star is fading because letters get written once and never updated. Your elf is staying on as Scout Trainer to help build a <strong>living letter</strong>, one chapter at a time, all year long.</p>
+  <label>Your elf's name
+    <input id="setupElf" type="text" maxlength="30" placeholder="Example: Jingles">
+  </label>
+  <label>Player 1 name
+    <input id="setupP1" type="text" maxlength="30" placeholder="Player 1">
+  </label>
+  <label>Player 2 name
+    <input id="setupP2" type="text" maxlength="30" placeholder="Player 2">
+  </label>
+  <button id="startBtn" class="btn big primary">Start the Mission</button>
+  <p class="fineprint">No account, no sign-in. Everything is saved only on this device.</p>
+</section>
+
+<main id="app" class="hidden">
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" data-view="home">🏠 Home</button>
+    <button class="tab" data-view="chapters">📖 Chapters</button>
+    <button class="tab" data-view="map">🗺️ Map</button>
+    <button class="tab" data-view="letter">✉️ Letter</button>
+    <button class="tab" data-view="reports">📝 Reports</button>
+    <button class="tab" data-view="badges">🏅 Badges</button>
+  </nav>
+
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <div class="card star-card">
+      <h2>⭐ The Wishlist Star</h2>
+      <div class="star-meter"><div id="starFill" class="star-fill"></div></div>
+      <p id="starText" class="star-text"></p>
+      <p id="teamStats" class="muted"></p>
+      <div id="playerCards" class="player-cards"></div>
+      <p id="streakText" class="muted"></p>
+    </div>
+    <div id="currentChapter" class="card"></div>
+    <div class="card">
+      <h3>⚙️ Scout Settings</h3>
+      <label>Elf name <input id="setElf" type="text" maxlength="30"></label>
+      <label>Player 1 name <input id="setP1" type="text" maxlength="30"></label>
+      <label>Player 2 name <input id="setP2" type="text" maxlength="30"></label>
+      <button id="saveNamesBtn" class="btn">Save Names</button>
+      <button id="resetBtn" class="btn danger">Reset Save</button>
+      <p class="fineprint">Reset erases all progress, reports, and letters on this device.</p>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section id="view-chapters" class="view hidden">
+    <div class="card">
+      <h2>📖 All 75 Chapters</h2>
+      <p class="muted">A new chapter unlocks every Monday, and every day in December 2027. Missed a chapter? It stays right here. No punishment, no lost points, catch up anytime.</p>
+    </div>
+    <div id="chapterList"></div>
+  </section>
+
+  <!-- MAP -->
+  <section id="view-map" class="view hidden">
+    <div class="card">
+      <h2>🗺️ North Pole Map</h2>
+      <p class="muted">Complete a chapter at a location to light it up. Light all 12 to complete the map.</p>
+    </div>
+    <div id="mapGrid" class="map-grid"></div>
+  </section>
+
+  <!-- LETTER -->
+  <section id="view-letter" class="view hidden">
+    <div class="card">
+      <h2>✉️ Living Letter to Santa</h2>
+      <div class="switcher">
+        <button id="letterP0" class="btn switch"></button>
+        <button id="letterP1" class="btn switch"></button>
+      </div>
+      <p id="letterMeta" class="muted"></p>
+      <h3>My Wishlist <span id="slotInfo" class="muted"></span></h3>
+      <div id="wishList"></div>
+      <form id="wishForm" class="stack">
+        <input id="wishText" type="text" maxlength="80" placeholder="I wish for..." required>
+        <input id="wishWhy" type="text" maxlength="120" placeholder="Why I want it...">
+        <button class="btn primary" type="submit">Add Wish (+5 XP)</button>
+      </form>
+      <h3>🔄 Changed My Mind</h3>
+      <p class="muted">Wishes you outgrew live here, retired with honors. They are part of your story.</p>
+      <div id="changedList"></div>
+      <h3>💛 Good Things I Did This Year</h3>
+      <p class="muted">Filled in automatically from kind and helpful Elf Reports.</p>
+      <div id="deedsList"></div>
+      <button id="printBtn" class="btn big primary">🖨️ See and Print the Finished Letter</button>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="view-reports" class="view hidden">
+    <div class="card">
+      <h2>📝 File an Elf Report</h2>
+      <form id="reportForm" class="stack">
+        <label>Who is reporting?
+          <select id="reportPlayer"></select>
+        </label>
+        <label>Report type
+          <select id="reportType">
+            <option value="kind">Kind</option>
+            <option value="helpful">Helpful</option>
+            <option value="funny">Funny</option>
+            <option value="proud">Proud</option>
+          </select>
+        </label>
+        <label>What did the elf see?
+          <textarea id="reportText" rows="3" maxlength="300" placeholder="Today I..." required></textarea>
+        </label>
+        <button class="btn primary" type="submit">Send Report to the North Pole (+10 XP)</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Report Log</h3>
+      <div id="reportLog"></div>
+    </div>
+  </section>
+
+  <!-- BADGES -->
+  <section id="view-badges" class="view hidden">
+    <div class="card">
+      <h2>🏅 Scout Badges</h2>
+      <p class="muted">Badges are earned by the whole team. Nobody can lose a badge, ever.</p>
+    </div>
+    <div id="badgeGrid" class="badge-grid"></div>
+  </section>
+</main>
+
+<footer class="footer">Made with North Pole approval. Progress is saved only on this device.</footer>
+
+<!-- Printable letter: only this prints -->
+<div id="printLetter" class="print-only"></div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="chapters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
