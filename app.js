@@ -2206,7 +2206,7 @@ function initComparePanel() {
         '<button type="button" class="btn small cp-btn" data-cp="compare/before_' + r.elf + '.mp3">Before</button>' +
         '<button type="button" class="btn small primary cp-btn" data-cp="story/' + r.file + '">After</button></div>';
     }).join("") +
-    '<p class="cp-note">Chapter 1 lines. Before is the old clip. After is the new clip.</p>';
+    '<p class="cp-note">Chapter 1 lines. Before is the old pitch-shifted clip. After is the new clip at native pitch.</p>';
   document.body.appendChild(box);
   box.addEventListener("click", function (e) {
     if (e.target.closest(".cp-close")) {
