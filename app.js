@@ -1120,8 +1120,8 @@ function renderReader() {
     (scene
       ? '<div class="listen-bar" id="listenBar">' +
         '<button class="btn primary listen-play" type="button" id="readPlay">' + uiIcon("play") + '<span>Read to me</span></button>' +
-        '<button class="btn listen-pause" type="button" id="readPause" disabled>' + uiIcon("pause") + '<span>Pause</span></button>' +
-        '<button class="btn listen-stop" type="button" id="readStop" disabled>' + uiIcon("stop") + '<span>Stop</span></button>' +
+        '<button class="btn listen-pause" type="button" id="readPause" aria-label="Pause reading" disabled>' + uiIcon("pause") + '<span>Pause</span></button>' +
+        '<button class="btn listen-stop" type="button" id="readStop" aria-label="Stop reading" disabled>' + uiIcon("stop") + '<span>Stop</span></button>' +
         '<span class="listen-note" id="listenNote">Line 1 of ' + scene.lines.length + '</span>' +
         '</div>'
       : '') +
@@ -2066,7 +2066,7 @@ document.addEventListener("click", function () { Sound.unlock(); }, true);
 document.addEventListener("keydown", function () { Sound.unlock(); }, true);
 
 // One soft tap for every button, link, summary, or map building.
-const NO_TAP_SELECTOR = "#readPlay, #readPause, #readStop, #soundBtn, #celebrateClose, #reactClose, #rankClose, #printBtn, [data-open-chapter], [data-goto-view], form button[type=submit], .tab[data-view='log']";
+const NO_TAP_SELECTOR = "#readPlay, #readPause, #readStop, #soundBtn, #celebrateClose, #reactClose, #rankClose, #printBtn, [data-open-chapter], [data-goto-view], form button[type=submit], .tab[data-view='log'], #comparePanel button";
 document.addEventListener("click", function (e) {
   if (!state.sound) return;
   const b = e.target.closest("button, a, summary, .bld");
@@ -2359,6 +2359,45 @@ document.getElementById("overlay").addEventListener("click", function (e) {
   if (e.target.id === "overlay") closeOverlay();
 });
 
+// ---------- Voice compare panel (open any page with ?compare=1) ----------
+function initComparePanel() {
+  if (!/[?&]compare=1/.test(location.search)) return;
+  const rows = [
+    { elf: "joy", name: "Joy", file: "ch01_04_joy.mp3" },
+    { elf: "rose", name: "Rose", file: "ch01_05_rose.mp3" },
+    { elf: "ace", name: "Ace", file: "ch01_06_ace.mp3" }
+  ];
+  let cur = null;
+  const box = document.createElement("div");
+  box.id = "comparePanel";
+  box.className = "compare-panel";
+  box.innerHTML = '<div class="cp-head"><strong>Voice compare</strong><button type="button" class="cp-close" aria-label="Close voice compare">' + uiIcon("x") + '</button></div>' +
+    rows.map(function (r) {
+      return '<div class="cp-row"><span class="cp-name">' + r.name + '</span>' +
+        '<button type="button" class="btn small cp-btn" data-cp="compare/before_' + r.elf + '.mp3">Before</button>' +
+        '<button type="button" class="btn small primary cp-btn" data-cp="story/' + r.file + '">After</button></div>';
+    }).join("") +
+    '<p class="cp-note">Chapter 1 lines. Before is the old clip. After is the new clip.</p>';
+  document.body.appendChild(box);
+  box.addEventListener("click", function (e) {
+    if (e.target.closest(".cp-close")) {
+      if (cur) { try { cur.pause(); } catch (err) { /* ignore */ } cur = null; }
+      box.remove();
+      return;
+    }
+    const b = e.target.closest("[data-cp]");
+    if (!b) return;
+    if (cur) { try { cur.pause(); } catch (err) { /* ignore */ } }
+    try {
+      cur = new Audio(AUDIO_BASE + b.getAttribute("data-cp"));
+      cur.volume = 1;
+      const pr = cur.play();
+      if (pr && pr.catch) pr.catch(function () { /* ignore */ });
+    } catch (err) { cur = null; }
+  });
+}
+
 render();
 maybeHomeGreeting();
 loadStoryManifest();
+initComparePanel();
