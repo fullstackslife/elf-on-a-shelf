@@ -1,5 +1,5 @@
 // Elf on a Shelf: The Case of the Fading Wishlist Star
-// Single page game logic. All state lives in localStorage under one key.
+// Single page storybook game. All state lives in localStorage under one key.
 
 const SAVE_KEY = "elf-on-a-shelf-save-v1";
 const XP_CHAPTER = 20;
@@ -22,34 +22,42 @@ const TYPE_LABELS = {
   FUN: "Fun and Silly"
 };
 
-const MAP_ICONS = {
-  "Santa's Workshop": "🔨",
-  "Letter Vault": "✉️",
-  "Reindeer Stables": "🦌",
-  "Sleigh Dock": "🛷",
-  "Star Observatory": "🔭",
-  "Candy Cane Kitchen": "🍬",
-  "Toy Testing Lab": "🧸",
-  "Wrapping Room": "🎁",
-  "Nice List Library": "📚",
-  "Elf Dormitory": "🛏️",
-  "Snow Globe Garden": "🌲",
-  "Sleigh Bell Tower": "🔔"
+let uidCounter = 0;
+function nid(prefix) { uidCounter++; return prefix + uidCounter; }
+
+// Short labels for the village map (full names stay in LOCATIONS).
+const MAP_LABELS = {
+  "Santa's Workshop": "Workshop",
+  "Letter Vault": "Vault",
+  "Reindeer Stables": "Stables",
+  "Sleigh Dock": "Sleigh Dock",
+  "Star Observatory": "Observatory",
+  "Candy Cane Kitchen": "Candy Kitchen",
+  "Toy Testing Lab": "Toy Lab",
+  "Wrapping Room": "Wrapping",
+  "Nice List Library": "Library",
+  "Elf Dormitory": "Dormitory",
+  "Snow Globe Garden": "Snow Garden",
+  "Sleigh Bell Tower": "Bell Tower"
 };
 
 let state = loadState();
 let letterPlayer = 0;
+let readerChapterId = null;
+let mapSelected = null;
+let reactionTimer = null;
 
 function defaultState() {
   return {
     setupDone: false,
     elfName: "",
+    sound: false,
     players: [
       { name: "Player 1", xp: 0, wishes: [], changed: [] },
       { name: "Player 2", xp: 0, wishes: [], changed: [] }
     ],
-    completed: {},   // chapterId -> { player: index, note: "", date: "YYYY-MM-DD" }
-    reports: [],     // { id, player, type, text, date }
+    completed: {},
+    reports: [],
     letterChanges: 0
   };
 }
@@ -67,7 +75,7 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
 }
 
 function todayStr() {
@@ -83,10 +91,23 @@ function prettyDate(iso) {
   return d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
 }
 
+function shortDate(iso) {
+  const parts = iso.split("-");
+  const d = new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
+  return d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
+}
+
 function esc(s) {
   return String(s == null ? "" : s)
     .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
     .split('"').join("&quot;");
+}
+
+function fillNames(text) {
+  return String(text == null ? "" : text)
+    .split("{elf}").join(state.elfName || "the elf")
+    .split("{p1}").join(state.players[0].name)
+    .split("{p2}").join(state.players[1].name);
 }
 
 function rankIndex(xp) {
@@ -105,13 +126,19 @@ function currentChapter() {
     if (isUnlocked(ch) && !state.completed[ch.id]) return ch;
   }
   for (const ch of CHAPTERS) {
-    if (!state.completed[ch.id]) return ch; // next locked chapter
+    if (!state.completed[ch.id]) return ch;
   }
   return null;
 }
 
+function nextUnlockedTeaser() {
+  const ch = currentChapter();
+  if (!ch) return null;
+  const next = CHAPTERS.find(function (c) { return c.id > ch.id; });
+  return next ? next : null;
+}
+
 function streak() {
-  // Consecutive completed chapters counting back from the most recent unlocked one.
   let n = 0;
   const unlocked = CHAPTERS.filter(isUnlocked);
   for (let i = unlocked.length - 1; i >= 0; i--) {
@@ -121,46 +148,601 @@ function streak() {
 }
 
 function toast(msg) {
-  const t = document.getElementById("toast");
+  let t = document.getElementById("toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.className = "toast hidden";
+    document.body.appendChild(t);
+  }
   t.textContent = msg;
   t.classList.remove("hidden");
-  setTimeout(function () { t.classList.add("hidden"); }, 3200);
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function () { t.classList.add("hidden"); }, 3200);
 }
 
-function awardXP(playerIdx, amount) {
-  const before = rankIndex(state.players[playerIdx].xp);
-  state.players[playerIdx].xp += amount;
-  const after = rankIndex(state.players[playerIdx].xp);
-  if (after > before) {
-    toast("🎉 " + state.players[playerIdx].name + " leveled up to " + RANKS[after].name + "! New wish slot unlocked in the Letter.");
+// ---------- Sound (WebAudio tones, no files) ----------
+const Sound = {
+  ctx: null,
+  on: false,
+  ensure: function () {
+    if (!this.on) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return this.ctx;
+  },
+  note: function (freq, start, dur, gain, type) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain || 0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + dur + 0.03);
+  },
+  tap: function () { this.note(620, 0, 0.08, 0.08, "triangle"); },
+  chapter: function () {
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { Sound.note(f, 0.12 + i * 0.12, 0.28, 0.13, "triangle"); });
+    this.note(1318.5, 0.62, 0.5, 0.11, "sine");
+  },
+  rank: function () {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { Sound.note(f, i * 0.1, 0.34, 0.13, "triangle"); });
+    this.note(523.25, 0.7, 0.8, 0.08, "sine");
+    this.note(659.25, 0.7, 0.8, 0.08, "sine");
+  },
+  report: function () { this.note(783.99, 0, 0.16, 0.11, "triangle"); this.note(987.77, 0.11, 0.24, 0.11, "triangle"); },
+  wish: function () { this.note(880, 0, 0.1, 0.09, "sine"); this.note(1174.66, 0.09, 0.2, 0.09, "sine"); }
+};
+
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16.5 8.5 Q19 12 16.5 15.5"/><path d="M19 6 Q23 12 19 18"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16.5 9.5 L21.5 14.5"/><path d="M21.5 9.5 L16.5 14.5"/></svg>';
+
+function updateSoundBtn() {
+  const b = document.getElementById("soundBtn");
+  if (!b) return;
+  b.innerHTML = state.sound ? ICON_SOUND_ON : ICON_SOUND_OFF;
+  b.setAttribute("aria-pressed", state.sound ? "true" : "false");
+  b.setAttribute("aria-label", state.sound ? "Sound is on. Tap to turn sound off." : "Sound is off. Tap to turn sound on.");
+  Sound.on = !!state.sound;
+}
+
+// ---------- Drawn SVG art ----------
+function starPath(cx, cy, R, r, points, rot) {
+  let d = "";
+  const n = points * 2;
+  for (let i = 0; i < n; i++) {
+    const rad = (i % 2 === 0) ? R : r;
+    const a = (Math.PI / points) * i - Math.PI / 2 + (rot || 0);
+    d += (i === 0 ? "M" : "L") + (cx + Math.cos(a) * rad).toFixed(2) + " " + (cy + Math.sin(a) * rad).toFixed(2) + " ";
   }
+  return d + "Z";
 }
 
-// ---------- Badges ----------
+function elfInner(mood) {
+  mood = mood || "happy";
+  const g = nid("e");
+  let eyes, mouth, armR;
+  if (mood === "cheer") {
+    eyes = '<path d="M45 57 Q50 50 55 57" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>' +
+           '<path d="M65 57 Q70 50 75 57" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>';
+    mouth = '<path d="M49 69 Q60 84 71 69 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.5"/><path d="M53 75 Q60 79 67 75" stroke="#f58a8a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    armR = '<path d="M80 97 Q96 90 99 76" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="73" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>';
+  } else if (mood === "wow") {
+    eyes = '<circle cx="50" cy="56" r="5.5" fill="#fff"/><circle cx="50" cy="56" r="3.4" fill="#2a1a12"/><circle cx="51.2" cy="54.8" r="1.2" fill="#fff"/>' +
+           '<circle cx="70" cy="56" r="5.5" fill="#fff"/><circle cx="70" cy="56" r="3.4" fill="#2a1a12"/><circle cx="71.2" cy="54.8" r="1.2" fill="#fff"/>';
+    mouth = '<ellipse cx="60" cy="73" rx="5" ry="5.5" fill="#7a1f1f"/>';
+    armR = '<path d="M80 98 Q95 103 97 114" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/><circle cx="98" cy="117" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>';
+  } else {
+    eyes = '<circle cx="50" cy="56" r="4.4" fill="#2a1a12"/><circle cx="51.3" cy="54.6" r="1.4" fill="#fff"/>' +
+           '<circle cx="70" cy="56" r="4.4" fill="#2a1a12"/><circle cx="71.3" cy="54.6" r="1.4" fill="#fff"/>';
+    mouth = '<path d="M50 69 Q60 78 70 69" fill="none" stroke="#5a2a1a" stroke-width="3" stroke-linecap="round"/>';
+    armR = '<path d="M80 98 Q95 103 97 114" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/><circle cx="98" cy="117" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>';
+  }
+  return '<defs>' +
+    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d93541"/><stop offset="1" stop-color="#8f1520"/></linearGradient>' +
+    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa065"/><stop offset="1" stop-color="#157045"/></linearGradient>' +
+    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="135" rx="30" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
+    // legs and boots
+    '<rect x="44" y="116" width="10" height="14" rx="4" fill="#2c7a4f"/>' +
+    '<rect x="66" y="116" width="10" height="14" rx="4" fill="#2c7a4f"/>' +
+    '<path d="M41 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
+    '<path d="M64 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
+    // left arm
+    '<path d="M40 97 Q25 102 27 114" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/>' +
+    '<circle cx="27" cy="117" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    armR +
+    // tunic
+    '<path d="M40 90 Q60 82 80 90 L86 120 Q60 129 34 120 Z" fill="url(#' + g + 'coat)" stroke="#0f5232" stroke-width="2"/>' +
+    '<rect x="35" y="107" width="50" height="8" rx="2" fill="#3a2414"/>' +
+    '<rect x="54" y="105.5" width="12" height="11" rx="2.5" fill="none" stroke="#ffd166" stroke-width="3"/>' +
+    // collar
+    '<path d="M37 90 L44 97 L50 89 L56 97 L62 89 L68 97 L74 89 L81 97 L84 89 Q60 82 37 90 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2" stroke-linejoin="round"/>' +
+    // ears
+    '<path d="M32 55 L17 47 Q17 56 29 64 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M88 55 L103 47 Q103 56 91 64 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
+    // head
+    '<circle cx="60" cy="58" r="30" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    // hat
+    '<path d="M31 45 Q34 20 62 3 Q90 19 89 45 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="' + starPath(62, 27, 8, 3.4, 5, 0.15) + '" fill="#ffd166" stroke="#c98a14" stroke-width="1"/>' +
+    '<path d="M29 45 Q60 33 91 45 Q92 52 88 52 Q60 42 32 52 Q28 52 29 45 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    '<circle cx="65" cy="6" r="7" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    // face
+    '<circle cx="44" cy="66" r="5.5" fill="#f58a8a" opacity=".5"/>' +
+    '<circle cx="76" cy="66" r="5.5" fill="#f58a8a" opacity=".5"/>' +
+    eyes +
+    '<ellipse cx="60" cy="64" rx="4.5" ry="3.6" fill="#e8a07e"/>' +
+    mouth;
+}
+
+function elfSVG(mood, bob) {
+  return '<svg viewBox="0 0 120 140" role="img" aria-label="Your elf" class="' + (bob ? "elf-bob" : "") + '">' + elfInner(mood) + '</svg>';
+}
+
+function mrsInner() {
+  const g = nid("m");
+  return '<defs><radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient></defs>' +
+    '<ellipse cx="60" cy="135" rx="32" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
+    '<path d="M34 131 Q30 98 44 86 L76 86 Q90 98 86 131 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2"/>' +
+    '<path d="M50 92 Q60 88 70 92 L78 131 L42 131 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.5"/>' +
+    '<path d="M42 96 Q28 106 30 118" fill="none" stroke="#b3202a" stroke-width="11" stroke-linecap="round"/><circle cx="30" cy="121" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M78 96 Q92 106 90 118" fill="none" stroke="#b3202a" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="121" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<circle cx="60" cy="58" r="30" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    '<path d="M30 60 Q26 26 60 24 Q94 26 90 60 Q86 38 60 36 Q34 38 30 60 Z" fill="#d9dce8" stroke="#aeb3c7" stroke-width="1.5"/>' +
+    '<circle cx="60" cy="22" r="11" fill="#d9dce8" stroke="#aeb3c7" stroke-width="1.5"/>' +
+    '<path d="M36 88 Q60 80 84 88 L80 96 Q60 90 40 96 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2"/>' +
+    '<circle cx="44" cy="68" r="5.5" fill="#f58a8a" opacity=".5"/><circle cx="76" cy="68" r="5.5" fill="#f58a8a" opacity=".5"/>' +
+    '<circle cx="49" cy="57" r="9" fill="none" stroke="#6b5b4b" stroke-width="2.2"/><circle cx="71" cy="57" r="9" fill="none" stroke="#6b5b4b" stroke-width="2.2"/>' +
+    '<path d="M58 57 H62" stroke="#6b5b4b" stroke-width="2.2"/>' +
+    '<circle cx="49" cy="57" r="3.2" fill="#2a1a12"/><circle cx="71" cy="57" r="3.2" fill="#2a1a12"/>' +
+    '<path d="M51 72 Q60 79 69 72" fill="none" stroke="#8a3a2a" stroke-width="2.8" stroke-linecap="round"/>';
+}
+
+function keeperInner() {
+  const g = nid("k");
+  return '<defs><radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#eeb98f"/></radialGradient></defs>' +
+    '<ellipse cx="60" cy="135" rx="30" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
+    '<path d="M40 131 L37 82 Q60 70 83 82 L80 131 Z" fill="#3d5a9c" stroke="#243a70" stroke-width="2"/>' +
+    // pockets with pencils
+    '<rect x="46" y="96" width="12" height="11" rx="2" fill="#2c4580" stroke="#1d3162" stroke-width="1.2"/><path d="M50 96 V88" stroke="#f2b33d" stroke-width="2.4" stroke-linecap="round"/><path d="M55 96 V90" stroke="#e06c5a" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<rect x="62" y="107" width="12" height="11" rx="2" fill="#2c4580" stroke="#1d3162" stroke-width="1.2"/><path d="M66 107 V99" stroke="#7fd0a0" stroke-width="2.4" stroke-linecap="round"/><path d="M71 107 V101" stroke="#f2b33d" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M38 90 Q24 102 27 116" fill="none" stroke="#3d5a9c" stroke-width="11" stroke-linecap="round"/><circle cx="27" cy="119" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M82 90 Q98 96 97 108" fill="none" stroke="#3d5a9c" stroke-width="11" stroke-linecap="round"/><circle cx="97" cy="111" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M97 116 V124" stroke="#d9a441" stroke-width="3"/><circle cx="97" cy="116" r="3.4" fill="none" stroke="#d9a441" stroke-width="2.4"/>' +
+    '<circle cx="60" cy="54" r="25" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    '<path d="M34 46 Q36 24 60 24 Q84 24 86 46 Q60 38 34 46 Z" fill="#3d5a9c" stroke="#243a70" stroke-width="2"/>' +
+    '<path d="' + starPath(60, 32, 5, 2.1, 5, 0) + '" fill="#ffd166"/>' +
+    '<circle cx="50" cy="55" r="8" fill="none" stroke="#2a3a5c" stroke-width="2"/><circle cx="70" cy="55" r="8" fill="none" stroke="#2a3a5c" stroke-width="2"/><path d="M58 55 H62" stroke="#2a3a5c" stroke-width="2"/>' +
+    '<circle cx="50" cy="55" r="2.8" fill="#2a1a12"/><circle cx="70" cy="55" r="2.8" fill="#2a1a12"/>' +
+    '<circle cx="43" cy="66" r="4.5" fill="#f58a8a" opacity=".45"/><circle cx="77" cy="66" r="4.5" fill="#f58a8a" opacity=".45"/>' +
+    '<path d="M53 69 Q60 74 67 69" fill="none" stroke="#8a3a2a" stroke-width="2.6" stroke-linecap="round"/>';
+}
+
+function reindeerInner() {
+  return '<ellipse cx="60" cy="134" rx="34" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
+    // legs
+    '<rect x="38" y="108" width="9" height="24" rx="4" fill="#8a5a32"/><rect x="73" y="108" width="9" height="24" rx="4" fill="#8a5a32"/>' +
+    '<rect x="52" y="112" width="9" height="20" rx="4" fill="#a06c3e"/><rect x="62" y="112" width="9" height="20" rx="4" fill="#a06c3e"/>' +
+    // body
+    '<ellipse cx="60" cy="102" rx="31" ry="22" fill="#a8703f" stroke="#7a4a22" stroke-width="2"/>' +
+    '<ellipse cx="60" cy="112" rx="16" ry="9" fill="#e2c19e" opacity=".8"/>' +
+    // antlers
+    '<path d="M44 44 Q36 30 30 24 M38 34 Q30 34 25 30 M40 38 Q46 26 44 16" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/>' +
+    '<path d="M76 44 Q84 30 90 24 M82 34 Q90 34 95 30 M80 38 Q74 26 76 16" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/>' +
+    // ears
+    '<ellipse cx="35" cy="54" rx="8" ry="5" fill="#b97b47" stroke="#7a4a22" stroke-width="1.5" transform="rotate(-25 35 54)"/>' +
+    '<ellipse cx="85" cy="54" rx="8" ry="5" fill="#b97b47" stroke="#7a4a22" stroke-width="1.5" transform="rotate(25 85 54)"/>' +
+    // head
+    '<circle cx="60" cy="62" r="25" fill="#b97b47" stroke="#7a4a22" stroke-width="2"/>' +
+    '<ellipse cx="60" cy="74" rx="14" ry="10.5" fill="#e8c9a8" stroke="#c9a17c" stroke-width="1.5"/>' +
+    '<circle cx="60" cy="70" r="5" fill="#e23b3b" stroke="#a31515" stroke-width="1.2"/>' +
+    '<circle cx="49" cy="58" r="3.6" fill="#2a1a12"/><circle cx="50" cy="57" r="1.2" fill="#fff"/>' +
+    '<circle cx="71" cy="58" r="3.6" fill="#2a1a12"/><circle cx="72" cy="57" r="1.2" fill="#fff"/>' +
+    '<circle cx="43" cy="68" r="4.5" fill="#f58a8a" opacity=".4"/><circle cx="77" cy="68" r="4.5" fill="#f58a8a" opacity=".4"/>' +
+    '<path d="M53 80 Q60 84 67 80" fill="none" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/>';
+}
+
+function castSVG(who) {
+  if (who === "mrs") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + mrsInner() + '</svg>';
+  if (who === "keeper") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + keeperInner() + '</svg>';
+  if (who === "reindeer") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + reindeerInner() + '</svg>';
+  return elfSVG("happy");
+}
+
+// Wishlist Star
+function starSVG(progress) {
+  const pct = Math.max(0, Math.min(1, progress));
+  const visual = Math.pow(pct, 0.35);
+  const g = nid("st");
+  const coreOpacity = (0.32 + 0.68 * visual).toFixed(2);
+  const greyOpacity = ((1 - visual) * 0.72).toFixed(2);
+  const glowOpacity = (0.12 + 0.88 * visual).toFixed(2);
+  let sparks = "";
+  const spots = [[28, 52], [206, 46], [40, 152], [208, 160], [120, 14], [66, 204], [176, 206], [222, 104]];
+  spots.forEach(function (s, i) {
+    const on = i < Math.max(1, Math.round(visual * spots.length));
+    sparks += '<path class="spark" style="animation-delay:' + (i * 0.35).toFixed(2) + 's" d="' + starPath(s[0], s[1], 7, 2.6, 4, 0) + '" fill="#ffe9a0" opacity="' + (on ? (0.45 + 0.55 * visual).toFixed(2) : "0.12") + '"/>';
+  });
+  return '<svg viewBox="0 0 240 240" role="img" aria-label="Wishlist Star">' +
+    '<defs>' +
+    '<radialGradient id="' + g + 'halo"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".9"/><stop offset="0.55" stop-color="#ffc94d" stop-opacity=".35"/><stop offset="1" stop-color="#ffc94d" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="' + g + 'fill" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.45" stop-color="#ffd166"/><stop offset="1" stop-color="#e8930c"/></radialGradient>' +
+    '<filter id="' + g + 'blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>' +
+    '</defs>' +
+    '<circle class="star-glow" cx="120" cy="120" r="116" fill="url(#' + g + 'halo)" opacity="' + glowOpacity + '"/>' +
+    '<path d="' + starPath(120, 122, 80, 35, 5, 0) + '" fill="#ffcf5c" opacity="' + glowOpacity + '" filter="url(#' + g + 'blur)"/>' +
+    '<g opacity="' + coreOpacity + '">' +
+    '<path d="' + starPath(120, 122, 80, 35, 5, 0) + '" fill="url(#' + g + 'fill)" stroke="#fff3c4" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="' + starPath(120, 122, 80, 35, 5, 0) + '" fill="#4a5578" opacity="' + greyOpacity + '"/>' +
+    '<path d="M104 108 Q112 96 126 94" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="' + (0.25 + 0.6 * visual).toFixed(2) + '"/>' +
+    '</g>' +
+    sparks +
+    '</svg>';
+}
+
+// Building art. Local coords: base at y=0, about 70 wide and up to 78 tall.
+const BUILDINGS = [
+  { // 0 Santa's Workshop
+    name: "Santa's Workshop",
+    draw: function () {
+      return '<rect x="16" y="-66" width="11" height="22" fill="#8c4a2f"/><rect x="14" y="-70" width="15" height="6" rx="2" fill="#fff6e8"/>' +
+        '<rect x="-32" y="-42" width="64" height="42" fill="#c96f4a" stroke="#7a3d24" stroke-width="2"/>' +
+        '<path d="M-38 -42 L-22 -58 L-6 -42 L10 -58 L26 -42 L38 -44 L38 -40 L-38 -40 Z" fill="#b3463f" stroke="#7a2420" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-36 -44 Q-22 -58 -6 -44 Q10 -60 26 -44 Q33 -48 37 -44" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="0" cy="-26" r="9" fill="#ffd66b" stroke="#7a3d24" stroke-width="2"/><path d="M0 -34 V-18 M-8 -26 H8" stroke="#7a3d24" stroke-width="2"/>' +
+        '<rect x="-9" y="-17" width="18" height="17" rx="2" fill="#6b3a22"/><circle cx="5" cy="-8" r="1.6" fill="#ffd166"/>' +
+        '<rect x="-26" y="-30" width="11" height="12" rx="1.5" fill="#ffd66b" stroke="#7a3d24" stroke-width="1.6"/><rect x="15" y="-30" width="11" height="12" rx="1.5" fill="#ffd66b" stroke="#7a3d24" stroke-width="1.6"/>';
+    }
+  },
+  { // 1 Letter Vault
+    name: "Letter Vault",
+    draw: function () {
+      return '<rect x="-25" y="-50" width="50" height="50" fill="#9aa7c4" stroke="#5a6688" stroke-width="2"/>' +
+        '<path d="M-29 -50 Q0 -76 29 -50 Z" fill="#7f8db0" stroke="#4d5a7d" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-24 -54 Q0 -72 24 -54" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-25 -38 H25 M-25 -26 H25 M-25 -14 H25" stroke="#7d8aac" stroke-width="1.5"/>' +
+        '<rect x="-11" y="-46" width="22" height="5" rx="2.5" fill="#2a3558" stroke="#d9a441" stroke-width="1.5"/>' +
+        '<circle cx="0" cy="-19" r="13" fill="#d9a441" stroke="#8a5a12" stroke-width="2.5"/><circle cx="0" cy="-22" r="3.6" fill="#4a2f0a"/><path d="M-2.4 -20 L2.4 -20 L3.4 -11 L-3.4 -11 Z" fill="#4a2f0a"/>' +
+        '<circle cx="-17" cy="-8" r="2" fill="#ffd166"/><circle cx="17" cy="-8" r="2" fill="#ffd166"/>';
+    }
+  },
+  { // 2 Reindeer Stables
+    name: "Reindeer Stables",
+    draw: function () {
+      return '<rect x="-32" y="-36" width="64" height="36" fill="#b8433a" stroke="#7a2420" stroke-width="2"/>' +
+        '<path d="M-37 -36 L-23 -54 L23 -54 L37 -36 Z" fill="#8c2f2a" stroke="#5e1c18" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-30 -40 Q-22 -54 -12 -54 H12 Q22 -54 30 -40" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-13 0 V-16 A13 13 0 0 1 13 -16 V0 Z" fill="#ffcf7a" stroke="#5e2a14" stroke-width="2.5"/><path d="M0 -4 V-28" stroke="#5e2a14" stroke-width="2"/><path d="M-13 -14 H13" stroke="#5e2a14" stroke-width="2"/>' +
+        '<path d="M-8 -46 Q-13 -55 -18 -54 M-8 -46 Q-6 -56 -1 -58 M8 -46 Q13 -55 18 -54 M8 -46 Q6 -56 1 -58" fill="none" stroke="#ffe9b8" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<rect x="-28" y="-26" width="9" height="10" fill="#ffd66b" stroke="#5e1c18" stroke-width="1.5"/><rect x="19" y="-26" width="9" height="10" fill="#ffd66b" stroke="#5e1c18" stroke-width="1.5"/>';
+    }
+  },
+  { // 3 Sleigh Dock
+    name: "Sleigh Dock",
+    draw: function () {
+      return '<rect x="-38" y="-10" width="76" height="8" rx="2" fill="#8a5a34" stroke="#5a361c" stroke-width="2"/>' +
+        '<rect x="-32" y="-2" width="6" height="10" fill="#6b4423"/><rect x="26" y="-2" width="6" height="10" fill="#6b4423"/>' +
+        '<path d="M-26 -22 Q-32 -6 4 -6 L26 -6 Q32 -6 30 -14" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-22 -26 L14 -28 L25 -16 L-26 -15 Z" fill="#c0272d" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-22 -26 Q-30 -34 -24 -40 Q-18 -44 -16 -36" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-16 -16 H16 M-10 -22 H8" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M34 -10 V-46" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/><path d="M34 -46 Q44 -46 44 -34" stroke="#6b4423" stroke-width="3" fill="none"/>' +
+        '<rect x="40" y="-36" width="10" height="13" rx="2.5" fill="#ffd66b" stroke="#8a5a12" stroke-width="1.5"/><path d="M42 -36 Q45 -40 48 -36" fill="none" stroke="#8a5a12" stroke-width="1.5"/>';
+    }
+  },
+  { // 4 Star Observatory
+    name: "Star Observatory",
+    draw: function () {
+      return '<rect x="-27" y="-28" width="54" height="28" fill="#d8d2c4" stroke="#8a8474" stroke-width="2"/>' +
+        '<path d="M-30 -28 A30 27 0 0 1 30 -28 Z" fill="#8fa0c9" stroke="#4d5a7d" stroke-width="2"/>' +
+        '<path d="M-25 -32 Q0 -56 25 -32" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-2 -34 L22 -56" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="-58" r="6" fill="#bfe0f5" stroke="#5a7aa8" stroke-width="2"/>' +
+        '<rect x="-18" y="-20" width="15" height="20" rx="2" fill="#6b3a22"/><circle cx="14" cy="-14" r="6" fill="#ffd66b" stroke="#8a5a12" stroke-width="1.6"/>' +
+        '<path d="M0 -49 L1.8 -44 L7 -43.4 L3 -39.8 L4 -34.6 L0 -37.4 L-4 -34.6 L-3 -39.8 L-7 -43.4 L-1.8 -44 Z" fill="#ffd166"/>';
+    }
+  },
+  { // 5 Candy Cane Kitchen
+    name: "Candy Cane Kitchen",
+    draw: function () {
+      return '<rect x="12" y="-62" width="10" height="18" fill="#c96f4a" stroke="#7a3d24" stroke-width="1.6"/><rect x="10" y="-66" width="14" height="6" rx="2" fill="#fff6e8"/>' +
+        '<rect x="-26" y="-34" width="52" height="34" fill="#e2a86b" stroke="#8a5a2c" stroke-width="2"/>' +
+        '<path d="M-33 -34 L0 -58 L33 -34 Z" fill="#fff3e0" stroke="#c9a17c" stroke-width="2" stroke-linejoin="round"/>' +
+        '<circle cx="-14" cy="-42" r="3" fill="#f06b8a"/><circle cx="0" cy="-48" r="3" fill="#5fc08a"/><circle cx="14" cy="-42" r="3" fill="#f06b8a"/>' +
+        '<path d="M-7 0 V-18 A7 7 0 0 1 7 -18 V0 Z" fill="#8a4a22" stroke="#5a2f12" stroke-width="2"/><circle cx="4" cy="-9" r="1.5" fill="#ffd166"/>' +
+        '<rect x="-20" y="-26" width="8" height="8" rx="4" fill="#ffd66b"/><rect x="12" y="-26" width="8" height="8" rx="4" fill="#ffd66b"/>' +
+        '<path d="M-33 -6 V-24 Q-33 -30 -38 -28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-33 -6 V-24" stroke="#d93541" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/>' +
+        '<path d="M34 -6 V-24 Q34 -30 39 -28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M34 -6 V-24" stroke="#d93541" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/>';
+    }
+  },
+  { // 6 Toy Testing Lab
+    name: "Toy Testing Lab",
+    draw: function () {
+      return '<rect x="-30" y="-44" width="60" height="44" fill="#5f9482" stroke="#2f5a4c" stroke-width="2"/>' +
+        '<rect x="-34" y="-50" width="68" height="8" rx="3" fill="#fff6e8" stroke="#c9c0ad" stroke-width="1.6"/>' +
+        '<rect x="-22" y="-34" width="24" height="16" rx="2" fill="#ffd66b" stroke="#2f5a4c" stroke-width="2"/>' +
+        '<path d="M-10 -30 l3 5 l5 -1 l-3 5 l3 5 l-5 -1 l-3 5 l-3 -5 l-5 1 l3 -5 l-3 -5 l5 1 Z" fill="#5f9482"/>' +
+        '<rect x="10" y="-30" width="14" height="30" rx="2" fill="#6b3a22"/><circle cx="21" cy="-15" r="1.5" fill="#ffd166"/>' +
+        '<circle cx="-10" cy="-9" r="5.5" fill="#c98a5a" stroke="#7a4a22" stroke-width="1.5"/><circle cx="-15" cy="-15" r="2.6" fill="#c98a5a" stroke="#7a4a22" stroke-width="1.2"/><circle cx="-5" cy="-15" r="2.6" fill="#c98a5a" stroke="#7a4a22" stroke-width="1.2"/><circle cx="-12" cy="-9" r="1" fill="#2a1a12"/><circle cx="-8" cy="-9" r="1" fill="#2a1a12"/>';
+    }
+  },
+  { // 7 Wrapping Room
+    name: "Wrapping Room",
+    draw: function () {
+      return '<rect x="-28" y="-36" width="56" height="36" fill="#f0d9b5" stroke="#a5854f" stroke-width="2"/>' +
+        '<path d="M-34 -36 L0 -56 L34 -36 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-28 -38 Q0 -58 28 -38" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="-6" y="-36" width="12" height="36" fill="#f2b33d" stroke="#b07a12" stroke-width="1.6"/>' +
+        '<path d="M-1 -54 Q-16 -66 -20 -56 Q-16 -48 -1 -52 Z" fill="#f2b33d" stroke="#b07a12" stroke-width="1.8"/>' +
+        '<path d="M1 -54 Q16 -66 20 -56 Q16 -48 1 -52 Z" fill="#f2b33d" stroke="#b07a12" stroke-width="1.8"/>' +
+        '<circle cx="0" cy="-54" r="4" fill="#ffd166" stroke="#b07a12" stroke-width="1.6"/>' +
+        '<rect x="-21" y="-28" width="10" height="10" fill="#ffd66b" stroke="#a5854f" stroke-width="1.5"/><rect x="11" y="-28" width="10" height="10" fill="#ffd66b" stroke="#a5854f" stroke-width="1.5"/>';
+    }
+  },
+  { // 8 Nice List Library
+    name: "Nice List Library",
+    draw: function () {
+      return '<rect x="-30" y="-44" width="60" height="44" fill="#e8dcc3" stroke="#9a8a6a" stroke-width="2"/>' +
+        '<path d="M-35 -44 L0 -62 L35 -44 Z" fill="#c9b48e" stroke="#7a6a4a" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-29 -46 Q0 -64 29 -46" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-8 -51 Q-3 -55 0 -52 Q3 -55 8 -51 L8 -44 Q3 -47 0 -45 Q-3 -47 -8 -44 Z" fill="#fffaf0" stroke="#7a6a4a" stroke-width="1.5"/>' +
+        '<rect x="-24" y="-36" width="8" height="34" fill="#fbf4e4" stroke="#9a8a6a" stroke-width="1.6"/><rect x="-4" y="-36" width="8" height="34" fill="#fbf4e4" stroke="#9a8a6a" stroke-width="1.6"/><rect x="16" y="-36" width="8" height="34" fill="#fbf4e4" stroke="#9a8a6a" stroke-width="1.6"/>' +
+        '<rect x="-35" y="-4" width="70" height="4" fill="#b8a582"/><rect x="-32" y="0" width="64" height="4" fill="#9a8a6a"/>' +
+        '<rect x="-14" y="-10" width="28" height="7" fill="#b3202a"/><rect x="-18" y="-3" width="36" height="4" fill="#d9c7a2"/>';
+    }
+  },
+  { // 9 Elf Dormitory
+    name: "Elf Dormitory",
+    draw: function () {
+      return '<rect x="-22" y="-54" width="44" height="54" fill="#d76a5a" stroke="#8a3a2e" stroke-width="2"/>' +
+        '<path d="M-28 -54 L0 -78 L28 -54 Z" fill="#3f7d5c" stroke="#234a34" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-24 -56 Q0 -76 24 -56" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="-13" y="-47" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/><rect x="3" y="-47" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/>' +
+        '<rect x="-13" y="-31" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/><rect x="3" y="-31" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/>' +
+        '<path d="M-6 0 V-16 A6 6 0 0 1 6 -16 V0 Z" fill="#6b3a22"/><circle cx="3" cy="-8" r="1.4" fill="#ffd166"/>';
+    }
+  },
+  { // 10 Snow Globe Garden
+    name: "Snow Globe Garden",
+    draw: function () {
+      return '<rect x="-20" y="-12" width="40" height="12" rx="3" fill="#8a6a4a" stroke="#4f3a24" stroke-width="2"/>' +
+        '<rect x="-14" y="-18" width="28" height="7" rx="2" fill="#d9a441" stroke="#8a5a12" stroke-width="1.6"/>' +
+        '<circle cx="0" cy="-42" r="26" fill="#bfe0f5" stroke="#e8f4ff" stroke-width="3"/>' +
+        '<path d="M-12 -26 L-12 -42 L-2 -60 L8 -42 L8 -26 Z" fill="#2f7d55" stroke="#1c5a3b" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M-10 -38 Q-2 -52 6 -38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="12" cy="-34" r="6" fill="#fff" stroke="#c9d6e6" stroke-width="1.4"/><circle cx="14" cy="-40" r="4" fill="#fff" stroke="#c9d6e6" stroke-width="1.4"/>' +
+        '<circle cx="-16" cy="-36" r="1.8" fill="#fff"/><circle cx="-8" cy="-50" r="1.8" fill="#fff"/><circle cx="16" cy="-24" r="1.8" fill="#fff"/><circle cx="2" cy="-22" r="1.8" fill="#fff"/>';
+    }
+  },
+  { // 11 Sleigh Bell Tower
+    name: "Sleigh Bell Tower",
+    draw: function () {
+      return '<rect x="-16" y="-58" width="32" height="58" fill="#d8d2c4" stroke="#8a8474" stroke-width="2"/>' +
+        '<path d="M-23 -58 L0 -80 L23 -58 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M-19 -60 Q0 -78 19 -60" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-9 -30 V-46 A9 9 0 0 1 9 -46 V-30 Z" fill="#3a2a1a"/>' +
+        '<path d="M-6 -35 Q-6 -46 0 -47 Q6 -46 6 -35 L8 -33 H-8 Z" fill="#ffd166" stroke="#8a5a12" stroke-width="1.6"/><circle cx="0" cy="-32" r="2" fill="#8a5a12"/>' +
+        '<rect x="-9" y="-16" width="18" height="16" rx="2" fill="#6b4423"/><circle cx="5" cy="-8" r="1.5" fill="#ffd166"/>' +
+        '<path d="M-16 -50 H16 M-16 -24 H16" stroke="#a8a292" stroke-width="1.6"/>' +
+        '<circle cx="-16" cy="-4" r="4" fill="#fff"/><circle cx="16" cy="-4" r="4" fill="#fff"/>';
+    }
+  }
+];
+
+function buildingArt(locIndex) {
+  const b = BUILDINGS[locIndex] || BUILDINGS[0];
+  return b.draw();
+}
+
+// Illustrated map of the North Pole village
+const MAP_POSITIONS = [
+  [66, 164, 0.92], [180, 158, 0.96], [294, 166, 0.92],
+  [58, 262, 0.82], [139, 256, 0.86], [221, 260, 0.84], [302, 254, 0.82],
+  [66, 362, 0.9], [180, 356, 0.94], [294, 362, 0.9],
+  [122, 456, 0.92], [240, 452, 0.94]
+];
+
+function mapSVG(litSet) {
+  const halo = nid("mh");
+  let blds = "";
+  LOCATIONS.forEach(function (loc, i) {
+    const idx = BUILDINGS.findIndex(function (b) { return b.name === loc; });
+    const art = buildingArt(idx < 0 ? i : idx);
+    const p = MAP_POSITIONS[i];
+    const lit = litSet.has(loc);
+    const sel = mapSelected === loc;
+    let label = MAP_LABELS[loc] || loc;
+    blds += '<g class="bld' + (lit ? " lit" : "") + (sel ? " selected" : "") + '" data-loc="' + esc(loc) + '" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')">' +
+      '<ellipse class="b-halo" cx="0" cy="-4" rx="46" ry="16" fill="none" stroke="#ffe29a" stroke-width="3" stroke-dasharray="7 6"/>' +
+      '<ellipse class="b-glow" cx="0" cy="-26" rx="48" ry="44" fill="url(#' + halo + ')"/>' +
+      '<g class="b-art">' + art + '</g>' +
+      '<text class="b-label" y="20">' + esc(label) + '</text>' +
+      '</g>';
+  });
+  let stars = "";
+  const starSpots = [[22, 24], [58, 62], [104, 18], [150, 48], [210, 22], [252, 58], [300, 20], [338, 70], [82, 90], [268, 92], [190, 84], [332, 34]];
+  starSpots.forEach(function (s, i) {
+    stars += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + (i % 3 === 0 ? 2 : 1.3) + '" fill="#fff" opacity="' + (i % 2 ? 0.75 : 0.45) + '"/>';
+  });
+  return '<svg viewBox="0 0 360 500" role="img" aria-label="North Pole village map">' +
+    '<defs>' +
+    '<linearGradient id="' + halo + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="m' + halo + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d24"/><stop offset="0.6" stop-color="#16275e"/><stop offset="1" stop-color="#243b82"/></linearGradient>' +
+    '<linearGradient id="m' + halo + 'snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf2fd"/><stop offset="1" stop-color="#a9c1e4"/></linearGradient>' +
+    '</defs>' +
+    '<rect width="360" height="500" fill="url(#m' + halo + 'sky)"/>' +
+    stars +
+    '<circle cx="312" cy="40" r="20" fill="#fff6d8" opacity=".95"/><circle cx="304" cy="34" r="16" fill="#16275e"/>' +
+    '<path d="M0 128 Q90 92 180 122 Q270 92 360 128 V500 H0 Z" fill="url(#m' + halo + 'snow)"/>' +
+    '<path d="M0 232 Q110 200 210 228 Q290 206 360 232 V500 H0 Z" fill="#f4f8ff" opacity=".55"/>' +
+    '<path d="M0 336 Q120 306 230 332 Q310 314 360 336 V500 H0 Z" fill="#ffffff" opacity=".5"/>' +
+    // tiny pines
+    '<g opacity=".9"><path d="M22 200 L32 176 L42 200 Z" fill="#2f6b50"/><path d="M26 190 L32 176 L38 190 Z" fill="#fff"/><rect x="30" y="200" width="4" height="8" fill="#5a3a22"/>' +
+    '<path d="M322 300 L333 272 L344 300 Z" fill="#2f6b50"/><path d="M327 288 L333 272 L339 288 Z" fill="#fff"/><rect x="331" y="300" width="4" height="8" fill="#5a3a22"/>' +
+    '<path d="M14 404 L26 374 L38 404 Z" fill="#2f6b50"/><path d="M19 392 L26 374 L33 392 Z" fill="#fff"/><rect x="24" y="404" width="4" height="9" fill="#5a3a22"/>' +
+    '<path d="M326 420 L338 390 L350 420 Z" fill="#2f6b50"/><path d="M331 408 L338 390 L345 408 Z" fill="#fff"/><rect x="336" y="420" width="4" height="9" fill="#5a3a22"/></g>' +
+    blds +
+    '</svg>';
+}
+
+// Small night scene banner for the chapter reader
+function bannerSVG(location, lit) {
+  const idx = BUILDINGS.findIndex(function (b) { return b.name === location; });
+  const art = buildingArt(idx < 0 ? 0 : idx);
+  const g = nid("bn");
+  let stars = "";
+  for (let i = 0; i < 16; i++) {
+    const x = (i * 53 + 17) % 350 + 5;
+    const y = (i * 29 + 9) % 70 + 6;
+    stars += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 3 === 0 ? 1.8 : 1.1) + '" fill="#fff" opacity="' + (i % 2 ? 0.8 : 0.5) + '"/>';
+  }
+  return '<svg viewBox="0 0 360 132" role="img" aria-label="' + esc(location) + ' at night">' +
+    '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1334"/><stop offset="0.65" stop-color="#1b2f6e"/><stop offset="1" stop-color="#31509c"/></linearGradient>' +
+    '<radialGradient id="' + g + 'l"><stop offset="0" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>' +
+    '<rect width="360" height="132" fill="url(#' + g + ')"/>' + stars +
+    '<circle cx="318" cy="30" r="18" fill="#fff6d8"/><circle cx="311" cy="25" r="15" fill="#12204e"/>' +
+    '<path d="M0 102 Q90 84 180 98 Q280 82 360 102 V132 H0 Z" fill="#dfeaf8"/>' +
+    '<ellipse cx="252" cy="92" rx="66" ry="48" fill="url(#' + g + 'l)"/>' +
+    '<g transform="translate(252 116) scale(1.18)">' + art + '</g>' +
+    '<g transform="translate(34 56) scale(0.52)">' + elfInner("happy") + '</g>' +
+    '<g fill="#fff" opacity=".9"><circle cx="30" cy="24" r="2"/><circle cx="78" cy="52" r="1.6"/><circle cx="130" cy="20" r="1.8"/><circle cx="168" cy="46" r="1.5"/><circle cx="212" cy="18" r="1.8"/><circle cx="92" cy="80" r="1.6"/><circle cx="160" cy="86" r="1.4"/><circle cx="286" cy="58" r="1.8"/><circle cx="342" cy="84" r="1.6"/><circle cx="18" cy="72" r="1.5"/></g>' +
+    '</svg>';
+}
+
+function stampSVG() {
+  return '<svg viewBox="0 0 110 110" aria-hidden="true">' +
+    '<defs><path id="stampArc" d="M 18 58 A 37 37 0 1 1 92 58"/></defs>' +
+    '<circle cx="55" cy="55" r="50" fill="rgba(255,250,240,.86)" stroke="#b3202a" stroke-width="3.5"/>' +
+    '<circle cx="55" cy="55" r="43" fill="none" stroke="#b3202a" stroke-width="1.6" stroke-dasharray="3 2.4"/>' +
+    '<text fill="#b3202a" font-size="10.5" font-weight="900" font-family="Nunito, Arial, sans-serif" letter-spacing="1.2"><textPath href="#stampArc" startOffset="50%" text-anchor="middle">RECEIVED</textPath></text>' +
+    '<text x="55" y="55" text-anchor="middle" fill="#b3202a" font-size="13.5" font-weight="900" font-family="Nunito, Arial, sans-serif" letter-spacing="0.8">NORTH POLE</text>' +
+    '<text x="55" y="70" text-anchor="middle" fill="#b3202a" font-size="9" font-weight="800" font-family="Nunito, Arial, sans-serif">' + esc(prettyDate(todayStr()).toUpperCase()) + '</text>' +
+    '<path d="M31 77 L33.4 82.6 L39.4 83.2 L34.8 87.2 L36.2 93.2 L31 90 L25.8 93.2 L27.2 87.2 L22.6 83.2 L28.6 82.6 Z" fill="#b3202a"/>' +
+    '<path d="M79 77 L81.4 82.6 L87.4 83.2 L82.8 87.2 L84.2 93.2 L79 90 L73.8 93.2 L75.2 87.2 L70.6 83.2 L76.6 82.6 Z" fill="#b3202a"/>' +
+    '</svg>';
+}
+
+function medalSVG() {
+  const g = nid("md");
+  return '<svg viewBox="0 0 120 140" aria-hidden="true">' +
+    '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#f2b33d"/><stop offset="1" stop-color="#c9861a"/></linearGradient></defs>' +
+    '<path d="M36 6 L52 56 L60 44 L68 56 L84 6 L70 6 L60 32 L50 6 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="84" r="40" fill="url(#' + g + ')" stroke="#a86e10" stroke-width="3"/>' +
+    '<circle cx="60" cy="84" r="32" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="4 3"/>' +
+    '<path d="' + starPath(60, 86, 22, 9.6, 5, 0) + '" fill="#fffaf0" stroke="#c9861a" stroke-width="2" stroke-linejoin="round"/>' +
+    '</svg>';
+}
+
+function sparkSVG(color) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + starPath(12, 12, 11, 4, 4, 0) + '" fill="' + (color || "#ffd166") + '"/></svg>';
+}
+
+function badgeArt(id) {
+  const star = function (cx, cy, R, r) { return '<path d="' + starPath(cx, cy, R, r, 5, 0) + '" fill="#ffd166" stroke="#c9861a" stroke-width="2" stroke-linejoin="round"/>'; };
+  switch (id) {
+    case "first-report":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="34" height="46" rx="4" fill="#fffaf0" stroke="#8a6a3a" stroke-width="3"/><path d="M21 20 H41 M21 28 H41 M21 36 H34" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/><path d="M38 44 L52 30 L57 35 L43 49 L36 50 Z" fill="#f2b33d" stroke="#a86e10" stroke-width="2" stroke-linejoin="round"/></svg>';
+    case "three-chapters":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14 Q19 10 32 17 Q45 10 58 14 V50 Q45 46 32 53 Q19 46 6 50 Z" fill="#fffaf0" stroke="#8a6a3a" stroke-width="3" stroke-linejoin="round"/><path d="M32 17 V53" stroke="#8a6a3a" stroke-width="3"/>' + star(32, 30, 9, 4) + '</svg>';
+    case "kindness-5":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 Q8 38 8 22 Q8 8 21 8 Q29 8 32 17 Q35 8 43 8 Q56 8 56 22 Q56 38 32 54 Z" fill="#e4586b" stroke="#9c2238" stroke-width="3" stroke-linejoin="round"/></svg>';
+    case "funny-5":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#ffd166" stroke="#b07a12" stroke-width="3"/><circle cx="23" cy="27" r="3.4" fill="#3a2410"/><circle cx="41" cy="27" r="3.4" fill="#3a2410"/><path d="M19 37 Q32 50 45 37" fill="none" stroke="#3a2410" stroke-width="3.6" stroke-linecap="round"/><path d="M14 18 Q20 12 27 16" fill="none" stroke="#3a2410" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    case "letter-5":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="16" width="50" height="34" rx="4" fill="#fffaf0" stroke="#8a6a3a" stroke-width="3"/><path d="M7 20 L32 38 L57 20" fill="none" stroke="#8a6a3a" stroke-width="3"/><circle cx="32" cy="38" r="6" fill="#b3202a"/></svg>';
+    case "map-complete":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 16 L21 10 L43 16 L58 10 V48 L43 54 L21 48 L6 54 Z" fill="#cfe3c2" stroke="#3f6b4a" stroke-width="3" stroke-linejoin="round"/><path d="M21 10 V48 M43 16 V54" stroke="#3f6b4a" stroke-width="3"/><path d="M32 22 Q40 22 40 31 Q40 38 32 46 Q24 38 24 31 Q24 22 32 22 Z" fill="#e4586b" stroke="#9c2238" stroke-width="2.4"/><circle cx="32" cy="31" r="3.4" fill="#fffaf0"/></svg>';
+    case "half-star": {
+      const hid = nid("h");
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="' + hid + '"><rect x="0" y="0" width="32" height="64"/></clipPath></defs>' +
+        '<path d="' + starPath(32, 30, 24, 10.5, 5, 0) + '" fill="#5c6788" stroke="#38446a" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="' + starPath(32, 30, 24, 10.5, 5, 0) + '" fill="#ffd166" stroke="#c9861a" stroke-width="2.6" stroke-linejoin="round" clip-path="url(#' + hid + ')"/></svg>';
+    }
+    case "finale":
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#1c2d63" stroke="#f0b23e" stroke-width="3"/>' + star(32, 32, 20, 8.6) + '<circle cx="14" cy="16" r="2" fill="#fff"/><circle cx="51" cy="18" r="2" fill="#fff"/><circle cx="49" cy="48" r="2" fill="#fff"/><circle cx="15" cy="46" r="2" fill="#fff"/></svg>';
+  }
+  return '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffd166"/></svg>';
+}
+
+function reportIcon(type) {
+  const wrap = function (inner) { return '<svg class="rt-icon" viewBox="0 0 40 40" aria-hidden="true">' + inner + '</svg>'; };
+  if (type === "kind") return wrap('<circle cx="20" cy="20" r="18" fill="#ffe1e6"/><path d="M20 31 Q8 23 8 15 Q8 9 14 9 Q18 9 20 13 Q22 9 26 9 Q32 9 32 15 Q32 23 20 31 Z" fill="#e4586b" stroke="#9c2238" stroke-width="1.6"/>');
+  if (type === "helpful") return wrap('<circle cx="20" cy="20" r="18" fill="#e2f3e8"/><path d="' + starPath(20, 20, 12, 5.2, 5, 0) + '" fill="#2f9a63" stroke="#1c6b45" stroke-width="1.6" stroke-linejoin="round"/>');
+  if (type === "funny") return wrap('<circle cx="20" cy="20" r="18" fill="#fff0c9"/><circle cx="14.5" cy="17" r="2.2" fill="#4a3210"/><circle cx="25.5" cy="17" r="2.2" fill="#4a3210"/><path d="M12 23 Q20 31 28 23" fill="none" stroke="#4a3210" stroke-width="2.4" stroke-linecap="round"/>');
+  return wrap('<circle cx="20" cy="20" r="18" fill="#e3e9ff"/><path d="M13 9 H23 V19 Q23 23 18 23 Q13 23 13 19 Z" fill="#f2b33d" stroke="#a86e10" stroke-width="1.6"/><path d="M15 23 V29 H21 V23" fill="none" stroke="#a86e10" stroke-width="1.8"/><rect x="12" y="29" width="12" height="4" rx="1.5" fill="#c9861a"/></svg>');
+}
+
+function uiIcon(name) {
+  switch (name) {
+    case "lock": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 A4 4 0 0 1 16 8 V11"/></svg>';
+    case "pin": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 Q5 13 5 9 A7 7 0 0 1 19 9 Q19 13 12 21 Z"/><circle cx="12" cy="9" r="2.6"/></svg>';
+    case "check": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 L10 18 L20 6"/></svg>';
+    case "chev": return '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>';
+    case "scroll": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 H17 L19 6 V20 H7 Z"/><path d="M10 9 H16 M10 13 H16 M10 17 H14"/></svg>';
+    case "up": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19 V5 M6 11 L12 5 L18 11"/></svg>';
+    case "down": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5 V19 M6 13 L12 19 L18 13"/></svg>';
+    case "retire": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 A8 8 0 1 1 8 19"/><path d="M4 8 V12 H8"/></svg>';
+    case "x": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>';
+  }
+  return "";
+}
+
+// ---------- XP and badges ----------
+function awardXP(playerIdx, amount) {
+  const p = state.players[playerIdx];
+  const before = rankIndex(p.xp);
+  const beforeSlots = wishSlots(p.xp);
+  p.xp += amount;
+  const after = rankIndex(p.xp);
+  return { from: before, to: after, rankUp: after > before, newSlots: wishSlots(p.xp) > beforeSlots };
+}
+
 function badgeList() {
   const reports = state.reports;
-  const kindCount = reports.filter(r => r.type === "kind" || r.type === "helpful").length;
-  const funnyCount = reports.filter(r => r.type === "funny").length;
-  const litLocations = new Set(
-    CHAPTERS.filter(ch => state.completed[ch.id]).map(ch => ch.location)
-  );
+  const kindCount = reports.filter(function (r) { return r.type === "kind" || r.type === "helpful"; }).length;
+  const funnyCount = reports.filter(function (r) { return r.type === "funny"; }).length;
+  const litLocations = new Set(CHAPTERS.filter(function (ch) { return state.completed[ch.id]; }).map(function (ch) { return ch.location; }));
   return [
-    { id: "first-report", icon: "📝", name: "First Report Filed", desc: "File your very first Elf Report.", earned: reports.length >= 1 },
-    { id: "three-chapters", icon: "📖", name: "Hat Trick of Chapters", desc: "Complete 3 chapters.", earned: completedCount() >= 3 },
-    { id: "kindness-5", icon: "💛", name: "Kindness x5", desc: "File 5 kind or helpful reports.", earned: kindCount >= 5 },
-    { id: "funny-5", icon: "😂", name: "Funny x5", desc: "File 5 funny reports.", earned: funnyCount >= 5 },
-    { id: "letter-5", icon: "✉️", name: "Letter Updater x5", desc: "Make 5 changes to a living letter.", earned: state.letterChanges >= 5 },
-    { id: "map-complete", icon: "🗺️", name: "Map Complete", desc: "Light up all 12 North Pole locations.", earned: litLocations.size >= LOCATIONS.length },
-    { id: "half-star", icon: "🌟", name: "Half a Star", desc: "Complete half of all 75 chapters.", earned: completedCount() >= 38 },
-    { id: "finale", icon: "⭐", name: "The Star Relit", desc: "Complete the final chapter on Christmas Day 2027.", earned: !!state.completed[CHAPTERS.length] }
+    { id: "first-report", name: "First Report Filed", desc: "File your very first Elf Report.", earned: reports.length >= 1 },
+    { id: "three-chapters", name: "Hat Trick of Chapters", desc: "Complete 3 chapters.", earned: completedCount() >= 3 },
+    { id: "kindness-5", name: "Kindness x5", desc: "File 5 kind or helpful reports.", earned: kindCount >= 5 },
+    { id: "funny-5", name: "Funny x5", desc: "File 5 funny reports.", earned: funnyCount >= 5 },
+    { id: "letter-5", name: "Letter Updater x5", desc: "Make 5 changes to your living letter.", earned: state.letterChanges >= 5 },
+    { id: "map-complete", name: "Village Lit Up", desc: "Light all 12 North Pole places.", earned: litLocations.size >= LOCATIONS.length },
+    { id: "half-star", name: "Half a Star", desc: "Complete half of all 75 chapters.", earned: completedCount() >= 38 },
+    { id: "finale", name: "The Star Relit", desc: "Complete the final chapter on Christmas Day 2027.", earned: !!state.completed[CHAPTERS.length] }
   ];
 }
 
-// ---------- Rendering ----------
+// ---------- Views ----------
+function showView(name, opts) {
+  if (name === "chapter" && !(opts && opts.keepReader)) {
+    // reader content is filled by openChapter
+  }
+  document.querySelectorAll(".view").forEach(function (v) { v.classList.add("hidden"); });
+  const target = document.getElementById("view-" + name);
+  if (target) target.classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.view === name);
+  });
+  if (!(opts && opts.noScroll)) window.scrollTo({ top: 0 });
+}
+
 function render() {
   document.getElementById("setupScreen").classList.toggle("hidden", state.setupDone);
   document.getElementById("app").classList.toggle("hidden", !state.setupDone);
-  if (!state.setupDone) return;
+  updateSoundBtn();
+  if (!state.setupDone) { renderSetupElf(); return; }
   renderHome();
   renderChapters();
   renderMap();
@@ -169,25 +751,61 @@ function render() {
   renderBadges();
 }
 
+function renderSetupElf() {
+  const el = document.getElementById("setupElfArt");
+  if (el && !el.innerHTML) el.innerHTML = elfSVG("happy", true);
+}
+
+function elfHomeLine() {
+  const done = completedCount();
+  const ch = currentChapter();
+  if (!ch) return "All 75 chapters are done and the Star is blazing. You are officially amazing. Same time next year?";
+  if (!isUnlocked(ch)) {
+    return done === 0 ? "The Star needs its first spark. Chapter 1 is ready right now. Tap it!" :
+      "Great work! Chapter " + ch.id + " opens on " + shortDate(ch.date) + ". I will keep the cocoa warm.";
+  }
+  if (ch.id === 1) return "Tonight the Star needs its first spark. Chapter 1, " + ch.title + ", is waiting for you.";
+  if (ch.type === "REPORT") return "Chapter " + ch.id + " is ready. I brought my best pencil. Let us fill the log!";
+  if (ch.type === "KINDNESS") return "Chapter " + ch.id + " is ready. Someone near you could use a hand today.";
+  if (ch.type === "LETTER") return "Chapter " + ch.id + " is ready. Let us open that living letter and add a spark.";
+  return "Chapter " + ch.id + " is ready. Time for something silly. I am very good at silly.";
+}
+
+const HOME_ELF_LINES = [
+  "Boop! That is my nose. Do not boop the hat. The hat is fragile.",
+  "I have been practicing my happy dance. Watch this. No, this is the warm up.",
+  "Fun elf fact: marshmallows count as a food group at the North Pole.",
+  "If you get stuck, tap me again. I will say something wise. Or about cocoa.",
+  "The Star likes it when you read together. Just saying."
+];
+let elfTapIdx = 0;
+
 function renderHome() {
   const done = completedCount();
-  const pct = Math.round((done / CHAPTERS.length) * 100);
-  document.getElementById("starFill").style.width = pct + "%";
-  document.getElementById("starText").textContent =
-    "⭐ Star power: " + pct + "% (" + done + " of " + CHAPTERS.length + " sparks restored)";
-  document.getElementById("teamStats").textContent =
-    "Team Sparkle XP: " + teamXP() + " · Elf on duty: " + state.elfName;
+  const pct = done / CHAPTERS.length;
+  const pctText = Math.round(pct * 100);
+  document.getElementById("starArt").innerHTML = starSVG(pct);
+  document.getElementById("starText").textContent = "Star power: " + pctText + "% (" + done + " of " + CHAPTERS.length + " sparks lit)";
+  document.getElementById("teamStats").textContent = "Team Sparkle XP: " + teamXP() + "  |  Elf on duty: " + state.elfName;
+  document.getElementById("homeElfArt").innerHTML = elfSVG("happy", true);
+  document.getElementById("elfBubbleText").textContent = elfHomeLine();
+
   document.getElementById("playerCards").innerHTML = state.players.map(function (p) {
-    const next = RANKS[rankIndex(p.xp) + 1];
-    return '<div class="player-card"><strong>' + esc(p.name) + '</strong><br>' +
-      '<span class="rank">' + rankName(p.xp) + '</span><br>' +
-      p.xp + " XP" + (next ? ' · Next rank at ' + next.xp + " XP" : " · Top rank!") +
-      "<br>Wish slots: " + wishSlots(p.xp) + "</div>";
+    const idx = rankIndex(p.xp);
+    const next = RANKS[idx + 1];
+    const prevXp = RANKS[idx].xp;
+    const pctToNext = next ? Math.max(4, Math.round(((p.xp - prevXp) / (next.xp - prevXp)) * 100)) : 100;
+    return '<div class="player-card"><span class="pname">' + esc(p.name) + '</span>' +
+      '<span class="rank">' + rankName(p.xp) + '</span>' +
+      '<div class="xpbar"><i style="width:' + pctToNext + '%"></i></div>' +
+      '<span class="xpnum">' + p.xp + ' XP' + (next ? ' &middot; next rank at ' + next.xp : ' &middot; top rank!') + '</span>' +
+      '<span class="xpnum">' + wishSlots(p.xp) + ' wish slots</span></div>';
   }).join("");
+
   const s = streak();
   document.getElementById("streakText").textContent = s > 0
-    ? "🔥 Chapter streak: " + s + " in a row. Keep the sparks coming."
-    : "Complete a chapter to start a streak.";
+    ? "Chapter streak: " + s + " in a row. Keep the sparks coming."
+    : "Finish a chapter to start a streak.";
 
   document.getElementById("setElf").value = state.elfName;
   document.getElementById("setP1").value = state.players[0].name;
@@ -196,59 +814,141 @@ function renderHome() {
   const box = document.getElementById("currentChapter");
   const ch = currentChapter();
   if (!ch) {
-    box.innerHTML = "<h2>⭐ Mission Complete</h2><p>All 75 chapters are done and the Wishlist Star is at full glow. Same time next year, Scouts.</p>";
-  } else if (!isUnlocked(ch)) {
-    box.innerHTML = "<h2>⏳ Next Chapter Unlocks Soon</h2>" + chapterCardHTML(ch, false);
-  } else {
-    box.innerHTML = "<h2>🎄 Your Current Chapter</h2>" + chapterCardHTML(ch, true);
+    box.innerHTML = '<div class="kicker">Mission Complete</div><h2>All 75 Chapters Done</h2><p>The Wishlist Star is at full glow. Same time next year, Scouts.</p>';
+    return;
   }
+  const unlocked = isUnlocked(ch);
+  const nextCh = nextUnlockedTeaser();
+  let html = '<div class="kicker">' + (done === 0 ? "Tonight's Episode" : (unlocked ? "Next Episode" : "Coming Soon")) + '</div>' +
+    '<div class="chip-row"><span class="chip type">Chapter ' + ch.id + ' of ' + CHAPTERS.length + '</span><span class="chip">' + TYPE_LABELS[ch.type] + '</span></div>' +
+    '<h2>' + esc(ch.title) + '</h2>' +
+    '<p class="teaser-meta">' + esc(ch.location) + ' &middot; ' + (unlocked ? "Ready now" : "Opens " + prettyDate(ch.date)) + '</p>';
+  if (unlocked) {
+    const firstLine = ch.beats && ch.beats[0] ? fillNames(ch.beats[0][1]) : ch.story;
+    html += '<p>' + esc(firstLine) + '</p>' +
+      '<button class="btn big primary" type="button" data-open-chapter="' + ch.id + '">Read Chapter ' + ch.id + '</button>';
+  } else {
+    html += '<p>This chapter opens on ' + prettyDate(ch.date) + '. No peeking. Elf rules.</p>' +
+      '<button class="btn big ghost" type="button" disabled>Locked until ' + shortDate(ch.date) + '</button>';
+  }
+  if (nextCh && nextCh.id !== ch.id) {
+    html += '<p class="teaser-next"><strong>Next time:</strong> Chapter ' + nextCh.id + ', ' + esc(nextCh.title) + ', opens ' + shortDate(nextCh.date) + '.</p>';
+  }
+  box.innerHTML = html;
 }
 
-function chapterCardHTML(ch, showForm) {
+function chapterItemHTML(ch) {
   const doneRec = state.completed[ch.id];
   const unlocked = isUnlocked(ch);
-  let html = '<div class="chapter-head"><span class="chapter-num">Chapter ' + ch.id + " of " + CHAPTERS.length + '</span>' +
-    '<span class="chip type">' + TYPE_LABELS[ch.type] + "</span></div>" +
-    "<h3>" + esc(ch.title) + "</h3>" +
-    '<p class="muted">📍 ' + esc(ch.location) + " · Unlocks " + prettyDate(ch.date) + "</p>";
-  if (!unlocked) {
-    html += '<p><span class="chip locked-chip">🔒 Locked</span></p><p class="muted">This chapter opens on ' + prettyDate(ch.date) + ". No peeking. Elf rules.</p>";
-    return html;
-  }
-  html += "<p>" + esc(ch.story) + "</p><p><strong>Mission:</strong> " + esc(ch.mission) + "</p>";
-  if (doneRec) {
-    html += '<p><span class="chip">✔ Done</span> Completed by ' + esc(state.players[doneRec.player].name) +
-      (doneRec.note ? ' · "' + esc(doneRec.note) + '"' : "") + "</p>";
-  } else if (showForm) {
-    html += '<form class="complete-form" data-complete="' + ch.id + '">' +
-      '<label>Who did this mission? <select name="player">' +
-      state.players.map((p, i) => '<option value="' + i + '">' + esc(p.name) + "</option>").join("") +
-      '</select></label>' +
-      '<label>Quick note (optional) <input name="note" type="text" maxlength="120" placeholder="We did it by..."></label>' +
-      '<button class="btn primary" type="submit">Complete Chapter (+' + XP_CHAPTER + " XP)</button></form>";
-  }
-  return html;
+  const cls = doneRec ? "done" : (unlocked ? "" : "locked");
+  let meta;
+  if (doneRec) meta = "Done by " + state.players[doneRec.player].name + " &middot; " + esc(ch.location);
+  else if (unlocked) meta = TYPE_LABELS[ch.type] + " &middot; " + esc(ch.location) + " &middot; Ready now";
+  else meta = "Opens " + prettyDate(ch.date) + " &middot; " + esc(ch.location);
+  return '<button class="chapter-item ' + cls + '" type="button" data-open-chapter="' + ch.id + '"' + (unlocked ? "" : " disabled") + '>' +
+    '<span class="num">' + (doneRec ? uiIcon("check") : (unlocked ? ch.id : uiIcon("lock"))) + '</span>' +
+    '<span class="ci-body"><span class="ci-title">' + esc(ch.title) + '</span><span class="ci-meta">' + meta + '</span></span>' +
+    (unlocked ? uiIcon("chev") : "") + '</button>';
 }
 
 function renderChapters() {
-  document.getElementById("chapterList").innerHTML = CHAPTERS.map(function (ch) {
-    const doneRec = state.completed[ch.id];
-    const cls = doneRec ? "done" : (isUnlocked(ch) ? "" : "locked");
-    return '<div class="card chapter-card ' + cls + '">' + chapterCardHTML(ch, true) + "</div>";
-  }).join("");
+  document.getElementById("chapterList").innerHTML = CHAPTERS.map(chapterItemHTML).join("");
 }
 
+// Chapter reader
+function openChapter(id) {
+  const ch = CHAPTERS.find(function (c) { return c.id === id; });
+  if (!ch) return;
+  if (!isUnlocked(ch)) { toast("This chapter opens on " + prettyDate(ch.date) + "."); return; }
+  readerChapterId = id;
+  renderReader();
+  showView("chapter");
+}
+
+function renderReader() {
+  const ch = CHAPTERS.find(function (c) { return c.id === readerChapterId; });
+  if (!ch) return;
+  const wrap = document.getElementById("chapterReader");
+  const doneRec = state.completed[ch.id];
+  const litSet = new Set(CHAPTERS.filter(function (c) { return state.completed[c.id]; }).map(function (c) { return c.location; }));
+  let html = '<div class="reader-head"><div class="kicker">Chapter ' + ch.id + ' of ' + CHAPTERS.length + '</div>' +
+    '<h1>' + esc(ch.title) + '</h1>' +
+    '<div class="chip-row"><span class="chip type">' + TYPE_LABELS[ch.type] + '</span><span class="chip">' + esc(ch.location) + '</span></div></div>' +
+    '<div class="reader-art">' + bannerSVG(ch.location, litSet.has(ch.location)) + '</div>' +
+    '<div class="beats">';
+  (ch.beats || [["narrator", ch.story]]).forEach(function (b, i) {
+    const who = b[0];
+    const text = fillNames(b[1]);
+    if (who === "narrator") {
+      html += '<p class="beat-narrator' + (i === 0 ? " drop" : "") + '">' + esc(text) + '</p>';
+    } else {
+      const names = { elf: state.elfName, mrs: "Mrs. Claus", keeper: "The Vault Keeper", reindeer: "Blitzen" };
+      html += '<div class="beat-speech ' + who + '"><div class="who-art">' + castSVG(who) + '</div>' +
+        '<div class="say"><span class="who">' + esc(names[who] || "Elf") + '</span>' + esc(text) + '</div></div>';
+    }
+  });
+  html += '</div>' +
+    '<div class="mission-box"><div class="m-label">' + uiIcon("scroll") + 'Your Mission</div><p>' + esc(fillNames(ch.mission)) + '</p></div>';
+
+  if (doneRec) {
+    html += '<div class="done-banner"><strong>Mission complete!</strong>Done by ' + esc(state.players[doneRec.player].name) + ' on ' + prettyDate(doneRec.date) +
+      (doneRec.note ? '.<br>Note: "' + esc(doneRec.note) + '"' : '.') + '<br>A spark is glowing because of this chapter.</div>';
+  } else {
+    html += '<form class="complete-box" data-complete="' + ch.id + '">' +
+      '<h3>Mission done?</h3><p class="muted small">Pick who did it. Then send the news to the North Pole.</p>' +
+      '<div class="player-picks">' +
+      state.players.map(function (p, i) {
+        return '<label class="player-pick"><input type="radio" name="player" value="' + i + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(p.name) + '</span></label>';
+      }).join("") +
+      '</div>' +
+      '<label for="noteInput">Quick note for your elf (optional)</label>' +
+      '<input id="noteInput" name="note" type="text" maxlength="120" placeholder="We did it by...">' +
+      '<button class="btn primary big" type="submit">Mission Done! Send to the North Pole (+' + XP_CHAPTER + ' XP)</button>' +
+      '</form>';
+  }
+  wrap.innerHTML = html;
+}
+
+// Map
 function renderMap() {
-  const lit = new Set(CHAPTERS.filter(ch => state.completed[ch.id]).map(ch => ch.location));
-  document.getElementById("mapGrid").innerHTML = LOCATIONS.map(function (loc) {
-    const on = lit.has(loc);
-    return '<div class="map-cell' + (on ? " lit" : "") + '"><span class="map-icon">' + (MAP_ICONS[loc] || "⭐") +
-      "</span>" + esc(loc) + "<br>" + (on ? "✨ Lit up" : "Still dark") + "</div>";
-  }).join("");
+  const lit = new Set(CHAPTERS.filter(function (ch) { return state.completed[ch.id]; }).map(function (ch) { return ch.location; }));
+  document.getElementById("mapArt").innerHTML = mapSVG(lit) +
+    '<div class="map-legend"><span>' + lit.size + ' of ' + LOCATIONS.length + ' places lit</span><span>Tap a building</span></div>';
+  renderMapInfo();
 }
 
+function renderMapInfo() {
+  const box = document.getElementById("mapInfo");
+  if (!mapSelected) {
+    box.innerHTML = '<p class="muted">Most of the village is dark tonight. Finish a chapter at a place to light it up. Tap any building to see its name.</p>';
+    return;
+  }
+  const loc = mapSelected;
+  const chs = CHAPTERS.filter(function (c) { return c.location === loc; });
+  const doneChs = chs.filter(function (c) { return state.completed[c.id]; });
+  const lit = doneChs.length > 0;
+  let html = '<div class="mi-title">' + esc(loc) + '</div>';
+  if (lit) {
+    const first = doneChs[0];
+    html += '<p class="mi-chapter">Lit by Chapter ' + first.id + ': ' + esc(first.title) + '</p>';
+    if (doneChs.length > 1) {
+      html += '<p class="muted small">Also visited in ' + doneChs.slice(1, 4).map(function (c) { return "Chapter " + c.id; }).join(", ") + (doneChs.length > 4 ? " and more." : ".") + '</p>';
+    }
+    if (chs.length > doneChs.length) {
+      const nextHere = chs.find(function (c) { return !state.completed[c.id]; });
+      html += '<p class="muted small">Next visit here: Chapter ' + nextHere.id + ', ' + esc(nextHere.title) + ' (' + prettyDate(nextHere.date) + ').</p>';
+    }
+    html += '<button class="btn small" type="button" data-open-chapter="' + first.id + '">Read Chapter ' + first.id + ' Again</button>';
+  } else {
+    const nextHere = chs[0];
+    html += '<p class="muted">Still dark. It lights up when you finish Chapter ' + nextHere.id + ': ' + esc(nextHere.title) + ' (opens ' + prettyDate(nextHere.date) + ').</p>';
+  }
+  box.innerHTML = html;
+}
+
+// Letter
 function deedsFor(playerIdx) {
-  return state.reports.filter(r => r.player === playerIdx && (r.type === "kind" || r.type === "helpful"));
+  return state.reports.filter(function (r) { return r.player === playerIdx && (r.type === "kind" || r.type === "helpful"); });
 }
 
 function renderLetter() {
@@ -258,86 +958,229 @@ function renderLetter() {
   document.getElementById("letterP0").classList.toggle("active", letterPlayer === 0);
   document.getElementById("letterP1").classList.toggle("active", letterPlayer === 1);
   const slots = wishSlots(p.xp);
-  document.getElementById("letterMeta").textContent =
-    p.name + " · " + rankName(p.xp) + " · Letter updates made by the team: " + state.letterChanges;
-  document.getElementById("slotInfo").textContent =
-    "(" + p.wishes.length + " of " + slots + " slots used · level up to earn more)";
+  document.getElementById("letterMeta").textContent = rankName(p.xp) + "  |  " + p.xp + " XP  |  Team letter updates: " + state.letterChanges;
+  document.getElementById("slotInfo").textContent = "(" + p.wishes.length + " of " + slots + " slots used)";
 
   const wl = document.getElementById("wishList");
   if (!p.wishes.length) {
-    wl.innerHTML = '<p class="muted">No wishes yet. Add the first one below.</p>';
+    wl.innerHTML = '<p class="empty">No wishes yet. Write your first one below. The Vault Keeper is watching with her pencil ready.</p>';
   } else {
     wl.innerHTML = p.wishes.map(function (w, i) {
-      return '<div class="wish"><div class="wish-body"><strong>' + (i + 1) + ". " + esc(w.text) + "</strong>" +
-        (w.why ? '<div class="wish-why">Why: ' + esc(w.why) + "</div>" : '<div class="wish-why">No "why" yet. The Vault Keeper notices these things.</div>') +
+      return '<div class="wish"><div class="wish-body"><span class="wish-text">' + (i + 1) + '. ' + esc(w.text) + '</span>' +
+        (w.why ? '<div class="wish-why">Why: ' + esc(w.why) + '</div>' : '<div class="wish-why">No "why" yet. The Vault Keeper notices these things.</div>') +
         '</div><div class="wish-actions">' +
-        '<button class="btn small" data-move="-1" data-idx="' + i + '" ' + (i === 0 ? "disabled" : "") + '>⬆ Up</button>' +
-        '<button class="btn small" data-move="1" data-idx="' + i + '" ' + (i === p.wishes.length - 1 ? "disabled" : "") + '>⬇ Down</button>' +
-        '<button class="btn small" data-changed="' + i + '">🔄 Changed my mind</button>' +
-        '<button class="btn small danger" data-remove="' + i + '">Remove</button>' +
-        "</div></div>";
+        '<button class="btn small" type="button" data-move="-1" data-idx="' + i + '" ' + (i === 0 ? "disabled" : "") + ' aria-label="Move wish up">' + uiIcon("up") + '</button>' +
+        '<button class="btn small" type="button" data-move="1" data-idx="' + i + '" ' + (i === p.wishes.length - 1 ? "disabled" : "") + ' aria-label="Move wish down">' + uiIcon("down") + '</button>' +
+        '<button class="btn small" type="button" data-changed="' + i + '" aria-label="Changed my mind about this wish">' + uiIcon("retire") + '</button>' +
+        '<button class="btn small danger" type="button" data-remove="' + i + '" aria-label="Remove this wish">' + uiIcon("x") + '</button>' +
+        '</div></div>';
     }).join("");
   }
   document.querySelector('#wishForm button[type="submit"]').disabled = p.wishes.length >= slots;
 
   const cl = document.getElementById("changedList");
   cl.innerHTML = p.changed.length
-    ? p.changed.map(c => '<div class="changed-item">🔄 ' + esc(c.text) + (c.why ? ' <span class="muted">(was: ' + esc(c.why) + ")</span>" : "") + "</div>").join("")
-    : '<p class="muted">Nothing here yet. Outgrown wishes retire here with honors.</p>';
+    ? p.changed.map(function (c) { return '<div class="changed-item">' + esc(c.text) + (c.why ? ' <span class="muted">(was: ' + esc(c.why) + ')</span>' : '') + '</div>'; }).join("")
+    : '<p class="empty">Nothing here yet. Outgrown wishes rest here with honors.</p>';
 
   const deeds = deedsFor(letterPlayer);
   document.getElementById("deedsList").innerHTML = deeds.length
-    ? deeds.map(d => '<div class="deed">💛 ' + esc(d.text) + ' <span class="report-meta">(' + prettyDate(d.date) + ")</span></div>").join("")
-    : '<p class="muted">No deeds logged yet. File a kind or helpful Elf Report and it will appear here automatically.</p>';
+    ? deeds.map(function (d) {
+        return '<div class="deed">' + reportIcon(d.type) + ' ' + esc(d.text) + ' <span class="report-meta">(' + prettyDate(d.date) + ')</span></div>';
+      }).join("")
+    : '<p class="empty">No deeds logged yet. File a Kind or Helpful Elf Report and it will show up here by itself.</p>';
 }
 
 function renderReports() {
   const sel = document.getElementById("reportPlayer");
-  sel.innerHTML = state.players.map((p, i) => '<option value="' + i + '">' + esc(p.name) + "</option>").join("");
+  const prev = sel.value;
+  sel.innerHTML = state.players.map(function (p, i) { return '<option value="' + i + '">' + esc(p.name) + '</option>'; }).join("");
+  if (prev && state.players[+prev]) sel.value = prev;
   const log = document.getElementById("reportLog");
   if (!state.reports.length) {
-    log.innerHTML = '<p class="muted">No reports yet. The North Pole is listening.</p>';
+    log.innerHTML = '<p class="empty">No reports yet. The North Pole is listening.</p>';
     return;
   }
-  const icons = { kind: "💛", helpful: "🤝", funny: "😂", proud: "🏆" };
   log.innerHTML = state.reports.slice().reverse().map(function (r) {
-    return '<div class="report-item">' + (icons[r.type] || "📝") + " <strong>" + esc(state.players[r.player].name) + "</strong> · " +
-      esc(r.type) + "<br>" + esc(r.text) +
-      '<div class="report-meta">' + prettyDate(r.date) + "</div></div>";
+    return '<div class="report-item"><div class="report-head">' + reportIcon(r.type) + '<strong>' + esc(state.players[r.player].name) + '</strong> <span class="report-meta">' + esc(TYPE_LABELS_REPORT[r.type] || r.type) + '</span></div>' +
+      esc(r.text) + '<div class="report-meta">' + prettyDate(r.date) + '</div></div>';
   }).join("");
 }
+
+const TYPE_LABELS_REPORT = { kind: "Kind", helpful: "Helpful", funny: "Funny", proud: "Proud" };
 
 function renderBadges() {
   document.getElementById("badgeGrid").innerHTML = badgeList().map(function (b) {
-    return '<div class="badge' + (b.earned ? " earned" : "") + '"><span class="badge-icon">' + b.icon + "</span>" +
-      "<strong>" + esc(b.name) + "</strong><p>" + esc(b.desc) + "</p><p>" + (b.earned ? "✔ Earned" : "Not yet") + "</p></div>";
+    return '<div class="badge' + (b.earned ? " earned" : "") + '"><div class="badge-art">' + badgeArt(b.id) + '</div>' +
+      '<strong>' + esc(b.name) + '</strong><p>' + esc(b.desc) + '</p>' +
+      '<span class="badge-state">' + (b.earned ? "Earned" : "Not yet") + '</span></div>';
   }).join("");
 }
 
+// ---------- Printable letter ----------
 function buildPrintLetter() {
   const p = state.players[letterPlayer];
   const deeds = deedsFor(letterPlayer);
-  let html = "<h1>✉️ A Letter to Santa</h1>" +
-    "<p>Dear Santa,</p>" +
-    "<p>This is my living letter. I have been updating it all year with help from " + esc(state.elfName) + ", my Scout Trainer elf, so it says what I really mean.</p>" +
-    "<h2>My Wishlist</h2>";
+  let html = '<div class="pl-head">NORTH POLE POST</div><h1>A Letter to Santa</h1>' +
+    '<p>Dear Santa,</p>' +
+    '<p>This is my living letter. I have been updating it all year with help from ' + esc(state.elfName) + ', my Scout Trainer elf, so it says what I really mean.</p>' +
+    '<h2>My Wishlist</h2>';
   html += p.wishes.length
-    ? "<ol>" + p.wishes.map(w => "<li><strong>" + esc(w.text) + "</strong>" + (w.why ? " · Why I want it: " + esc(w.why) : "") + "</li>").join("") + "</ol>"
-    : "<p>(Still deciding. A scout is honest about that.)</p>";
-  html += "<h2>Things I Changed My Mind About</h2>";
+    ? '<ol>' + p.wishes.map(function (w) { return '<li><strong>' + esc(w.text) + '</strong>' + (w.why ? ' &middot; Why I want it: ' + esc(w.why) : '') + '</li>'; }).join("") + '</ol>'
+    : '<p>(Still deciding. A scout is honest about that.)</p>';
+  html += '<h2>Things I Changed My Mind About</h2>';
   html += p.changed.length
-    ? "<ul>" + p.changed.map(c => "<li>" + esc(c.text) + "</li>").join("") + "</ul>"
-    : "<p>None yet. I am growing into my list.</p>";
-  html += "<h2>Good Things I Did This Year</h2>";
+    ? '<ul>' + p.changed.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join("") + '</ul>'
+    : '<p>None yet. I am growing into my list.</p>';
+  html += '<h2>Good Things I Did This Year</h2>';
   html += deeds.length
-    ? "<ul>" + deeds.map(d => "<li>" + esc(d.text) + "</li>").join("") + "</ul>"
-    : "<p>See my Elf Reports, filed at the North Pole all year.</p>";
-  html += "<p>Thank you, Santa. Merry Christmas!</p><p>Signed, <strong>" + esc(p.name) + "</strong>, " + rankName(p.xp) + "</p>" +
-    "<p>Sparkle XP earned: " + p.xp + " · Chapters completed by the team: " + completedCount() + " of " + CHAPTERS.length + "</p>";
+    ? '<ul>' + deeds.map(function (d) { return '<li>' + esc(d.text) + '</li>'; }).join("") + '</ul>'
+    : '<p>See my Elf Reports, filed at the North Pole all year.</p>';
+  html += '<p>Thank you, Santa. Merry Christmas!</p><p>Signed, <strong>' + esc(p.name) + '</strong>, ' + rankName(p.xp) + '</p>' +
+    '<p>Sparkle XP earned: ' + p.xp + ' &middot; Chapters completed by the team: ' + completedCount() + ' of ' + CHAPTERS.length + '</p>';
   document.getElementById("printLetter").innerHTML = html;
 }
 
+// ---------- Overlays ----------
+function closeOverlay() {
+  const ov = document.getElementById("overlay");
+  ov.classList.add("hidden");
+  ov.innerHTML = "";
+  if (reactionTimer) { clearTimeout(reactionTimer); reactionTimer = null; }
+}
+
+function sparkleField() {
+  let html = '<div class="cel-sparkles">';
+  const pos = [[8, 10], [86, 8], [4, 48], [90, 46], [12, 82], [84, 84], [48, 4], [30, 90], [70, 92]];
+  const cols = ["#ffd166", "#fff3c4", "#ff9f5a", "#ffe29a"];
+  pos.forEach(function (p, i) {
+    html += '<span style="position:absolute;left:' + p[0] + '%;top:' + p[1] + '%;width:' + (i % 2 ? 20 : 14) + 'px;height:' + (i % 2 ? 20 : 14) + 'px;animation-delay:' + (i * 0.22) + 's">' + sparkSVG(cols[i % 4]) + '</span>';
+  });
+  return html + '</div>';
+}
+
+function showCelebration(ch, playerIdx, res, note) {
+  const ov = document.getElementById("overlay");
+  const p = state.players[playerIdx];
+  let html = '<div class="celebrate-card">' + sparkleField() +
+    '<div class="stamp">' + stampSVG() + '</div>' +
+    '<div class="cel-elf">' + elfSVG("cheer", true) + '</div>' +
+    '<div class="cel-title">Spark Restored!</div>' +
+    '<p class="cel-sub">Chapter ' + ch.id + ': ' + esc(ch.title) + '</p>' +
+    '<p class="cel-player">' + esc(p.name) + ' did the mission' + (note ? ': "' + esc(note) + '"' : '.') + '</p>' +
+    '<div class="cel-xp">' + sparkSVG("#f2b33d") + '<span id="xpCount">0</span><span style="font-size:22px"> XP</span></div>';
+  if (res.rankUp) {
+    html += '<div class="medal-wrap">' + medalSVG() + '</div>' +
+      '<div class="rank-line">New rank: ' + esc(RANKS[res.to].name) + '</div>' +
+      '<p class="cel-sub">' + esc(p.name) + ' moved up a rank!' + (res.newSlots ? ' A new wish slot is open in the Letter.' : '') + '</p>';
+  } else {
+    const next = RANKS[rankIndex(p.xp) + 1];
+    html += '<p class="cel-player">' + (next ? 'Next rank: ' + esc(next.name) + ' at ' + next.xp + ' XP. You are at ' + p.xp + '.' : 'Top rank reached!') + '</p>';
+  }
+  html += '<button class="btn primary big" type="button" id="celebrateClose">Back to Home</button>' +
+    '<p class="cel-player" style="margin-top:10px">The Wishlist Star just got a little brighter.</p>' +
+    '</div>';
+  ov.innerHTML = html;
+  ov.classList.remove("hidden");
+
+  if (res.rankUp && res.newSlots) Sound.rank(); else Sound.chapter();
+
+  // XP count up
+  const counter = document.getElementById("xpCount");
+  const start = performance.now();
+  const dur = 900;
+  function tick(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const val = Math.round(XP_CHAPTER * (1 - Math.pow(1 - t, 3)));
+    if (counter) counter.textContent = val;
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  document.getElementById("celebrateClose").addEventListener("click", function () {
+    closeOverlay();
+    showView("home");
+  });
+}
+
+const REPORT_REACTIONS = {
+  kind: ["Ooh, that is a warm one. I felt the Star go bzzt in a good way.", "Kind on purpose. Mrs. Claus would raise one eyebrow in approval.", "A kind heart report. I am writing that one in my best handwriting."],
+  helpful: ["You helped before anyone asked. That is top level scout work.", "Helpful report received. I did a small happy spin. You missed it.", "That is the kind of news the North Pole frames on the wall."],
+  funny: ["Ha! I laughed so hard my hat fell off. It does that.", "Report filed under Very Silly. The elves will love this one.", "That is funny. I am telling the reindeer. They need the laugh."],
+  proud: ["Proud of that one? Good. I am proud of it too.", "That is a proud report. The Star felt that spark for sure.", "Big moment. Big spark. Keep them coming."]
+};
+
+function showReaction(type, playerIdx, res) {
+  const ov = document.getElementById("overlay");
+  const p = state.players[playerIdx];
+  const lines = REPORT_REACTIONS[type] || REPORT_REACTIONS.kind;
+  const line = lines[Math.floor(Math.random() * lines.length)];
+  let html = '<div class="react-card">' +
+    '<div class="react-elf">' + elfSVG(res && res.rankUp ? "cheer" : "wow", true) + '</div>' +
+    '<div class="bubble">' + esc(line) + '<span class="bubble-tail"></span></div>' +
+    '<p class="cel-sub" style="margin-top:12px">+' + XP_REPORT + ' Sparkle XP for ' + esc(p.name) + '</p>';
+  if (res && res.rankUp) {
+    html += '<div class="medal-wrap">' + medalSVG() + '</div><div class="rank-line">New rank: ' + esc(RANKS[res.to].name) + '</div>';
+  }
+  html += '<button class="btn primary big" type="button" id="reactClose">Thanks, elf!</button></div>';
+  ov.innerHTML = html;
+  ov.classList.remove("hidden");
+  if (res && res.rankUp) Sound.rank(); else Sound.report();
+  document.getElementById("reactClose").addEventListener("click", closeOverlay);
+  reactionTimer = setTimeout(closeOverlay, 6000);
+}
+
+// ---------- Snow ----------
+(function snow() {
+  const canvas = document.getElementById("snow");
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0, flakes = [], raf = null;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(18, Math.min(44, Math.round(w / 10)));
+    flakes = [];
+    for (let i = 0; i < count; i++) {
+      flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.55, ph: Math.random() * 6.28, drift: (Math.random() - 0.5) * 0.3 });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#ffffff";
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.ph += 0.02; f.y += f.v; f.x += Math.sin(f.ph) * 0.3 + f.drift * 0.3;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      if (f.x < -4) f.x = w + 4; else if (f.x > w + 4) f.x = -4;
+      ctx.globalAlpha = 0.25 + 0.5 * (f.r / 3.2);
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop() { draw(); raf = requestAnimationFrame(loop); }
+  resize();
+  window.addEventListener("resize", function () { resize(); if (reduce) draw(); });
+  if (reduce) { draw(); return; }
+  loop();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; }
+    else if (!raf) loop();
+  });
+})();
+
 // ---------- Events ----------
+document.getElementById("soundBtn").addEventListener("click", function () {
+  state.sound = !state.sound;
+  saveState();
+  updateSoundBtn();
+  if (state.sound) Sound.tap();
+  toast(state.sound ? "Sound is on." : "Sound is off.");
+});
+
 document.getElementById("startBtn").addEventListener("click", function () {
   const elf = document.getElementById("setupElf").value.trim();
   const p1 = document.getElementById("setupP1").value.trim();
@@ -348,34 +1191,70 @@ document.getElementById("startBtn").addEventListener("click", function () {
   state.setupDone = true;
   saveState();
   render();
-  toast("⭐ Mission started. Chapter 1 is waiting on Home.");
+  showView("home");
+  Sound.tap();
+  toast("Welcome aboard! Chapter 1 is waiting on Home.");
 });
 
 document.querySelectorAll(".tab").forEach(function (btn) {
   btn.addEventListener("click", function () {
-    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
-    document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
-    document.getElementById("view-" + btn.dataset.view).classList.remove("hidden");
-    window.scrollTo({ top: 0 });
+    if (btn.dataset.view === "chapters") { readerChapterId = null; }
+    showView(btn.dataset.view);
+    Sound.tap();
   });
 });
 
-// Chapter completion (event delegation covers Home and Chapters views)
+document.getElementById("homeElfBtn").addEventListener("click", function () {
+  document.getElementById("elfBubbleText").textContent = HOME_ELF_LINES[elfTapIdx % HOME_ELF_LINES.length];
+  elfTapIdx++;
+  document.getElementById("homeElfArt").innerHTML = elfSVG(elfTapIdx % 2 ? "wow" : "happy", true);
+  Sound.tap();
+});
+
+document.getElementById("readerBack").addEventListener("click", function () {
+  showView("chapters");
+});
+
+// Open chapter buttons (home teaser, chapter list, map info)
+document.addEventListener("click", function (e) {
+  const opener = e.target.closest("[data-open-chapter]");
+  if (!opener) return;
+  openChapter(+opener.dataset.openChapter);
+});
+
+// Page turn sound on chapter open is skipped to keep taps quiet.
+
+// Map building taps
+document.getElementById("mapArt").addEventListener("click", function (e) {
+  const g = e.target.closest(".bld");
+  if (!g) return;
+  const loc = g.getAttribute("data-loc");
+  mapSelected = loc;
+  const lit = new Set(CHAPTERS.filter(function (ch) { return state.completed[ch.id]; }).map(function (ch) { return ch.location; }));
+  document.getElementById("mapArt").innerHTML = mapSVG(lit) +
+    '<div class="map-legend"><span>' + lit.size + ' of ' + LOCATIONS.length + ' places lit</span><span>Tap a building</span></div>';
+  renderMapInfo();
+  Sound.tap();
+});
+
+// Chapter completion
 document.addEventListener("submit", function (e) {
   const form = e.target.closest("form[data-complete]");
   if (!form) return;
   e.preventDefault();
   const id = +form.dataset.complete;
   if (state.completed[id]) return;
-  const playerIdx = +form.querySelector('[name="player"]').value;
+  const ch = CHAPTERS.find(function (c) { return c.id === id; });
+  const playerIdx = +(form.querySelector('[name="player"]:checked') || { value: 0 }).value;
   const note = form.querySelector('[name="note"]').value.trim();
   state.completed[id] = { player: playerIdx, note: note, date: todayStr() };
-  awardXP(playerIdx, XP_CHAPTER);
+  const res = awardXP(playerIdx, XP_CHAPTER);
   saveState();
   render();
-  toast("⭐ Chapter complete! +" + XP_CHAPTER + " XP for " + state.players[playerIdx].name + ". One more spark restored.");
+  showCelebration(ch, playerIdx, res, note);
 });
 
+// Report form
 document.getElementById("reportForm").addEventListener("submit", function (e) {
   e.preventDefault();
   const playerIdx = +document.getElementById("reportPlayer").value;
@@ -383,13 +1262,14 @@ document.getElementById("reportForm").addEventListener("submit", function (e) {
   const text = document.getElementById("reportText").value.trim();
   if (!text) return;
   state.reports.push({ id: Date.now(), player: playerIdx, type: type, text: text, date: todayStr() });
-  awardXP(playerIdx, XP_REPORT);
+  const res = awardXP(playerIdx, XP_REPORT);
   saveState();
   document.getElementById("reportText").value = "";
   render();
-  toast("📝 Report filed at the North Pole. +" + XP_REPORT + " XP.");
+  showReaction(type, playerIdx, res);
 });
 
+// Letter: add wish
 document.getElementById("wishForm").addEventListener("submit", function (e) {
   e.preventDefault();
   const p = state.players[letterPlayer];
@@ -402,12 +1282,14 @@ document.getElementById("wishForm").addEventListener("submit", function (e) {
   }
   p.wishes.push({ text: text, why: why });
   state.letterChanges++;
-  awardXP(letterPlayer, XP_LETTER);
+  const res = awardXP(letterPlayer, XP_LETTER);
   saveState();
   document.getElementById("wishText").value = "";
   document.getElementById("wishWhy").value = "";
   render();
-  toast("✉️ Wish added to the living letter. +" + XP_LETTER + " XP.");
+  Sound.wish();
+  if (res.rankUp) toast("New rank: " + RANKS[res.to].name + "! A new wish slot opened.");
+  else toast("Wish added to your living letter. +" + XP_LETTER + " XP.");
 });
 
 document.getElementById("wishList").addEventListener("click", function (e) {
@@ -427,9 +1309,10 @@ document.getElementById("wishList").addEventListener("click", function (e) {
     const item = p.wishes.splice(i, 1)[0];
     p.changed.push(item);
     state.letterChanges++;
-    awardXP(letterPlayer, XP_LETTER);
+    const res = awardXP(letterPlayer, XP_LETTER);
     saveState(); render();
-    toast("🔄 Retired with honors to Changed My Mind. +" + XP_LETTER + " XP.");
+    Sound.wish();
+    toast(res.rankUp ? "New rank: " + RANKS[res.to].name + "! A new wish slot opened." : "Retired with honors to Changed My Mind. +" + XP_LETTER + " XP.");
   } else if (removeBtn) {
     const i = +removeBtn.dataset.remove;
     p.wishes.splice(i, 1);
@@ -458,12 +1341,22 @@ document.getElementById("saveNamesBtn").addEventListener("click", function () {
 
 document.getElementById("resetBtn").addEventListener("click", function () {
   if (!window.confirm("Reset everything? All chapters, XP, reports, badges, and letters on this device will be erased. This cannot be undone.")) return;
+  const sound = state.sound;
   localStorage.removeItem(SAVE_KEY);
   state = defaultState();
+  state.sound = sound;
   letterPlayer = 0;
+  mapSelected = null;
+  readerChapterId = null;
   saveState();
   render();
+  showView("home");
   window.scrollTo({ top: 0 });
+});
+
+// Close overlay when tapping the dark backdrop (not the card)
+document.getElementById("overlay").addEventListener("click", function (e) {
+  if (e.target.id === "overlay") closeOverlay();
 });
 
 render();

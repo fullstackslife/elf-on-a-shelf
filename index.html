@@ -2,134 +2,176 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1430">
 <title>Elf on a Shelf: The Case of the Fading Wishlist Star</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">🎄 Elf on a Shelf</div>
-    <div class="subtitle">The Case of the Fading Wishlist Star</div>
+    <svg class="brand-star" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="15" fill="#ffd166" opacity=".16"/>
+      <path d="M20 5 L24.3 14.6 L34.8 15.9 L26.9 23 L29 33.4 L20 28.2 L11 33.4 L13.1 23 L5.2 15.9 L15.7 14.6 Z" fill="#ffd166" stroke="#fff3c4" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-wrap">
+      <div class="brand">Elf on a Shelf</div>
+      <div class="subtitle">The Case of the Fading Wishlist Star</div>
+    </div>
+    <button id="soundBtn" class="sound-btn" type="button" aria-label="Sound is off. Tap to turn sound on." aria-pressed="false"></button>
   </div>
 </header>
 
 <!-- First-run setup -->
-<section id="setupScreen" class="card setup hidden">
-  <h1>⭐ Scout Training Begins</h1>
-  <p>Santa's Wishlist Star is fading because letters get written once and never updated. Your elf is staying on as Scout Trainer to help build a <strong>living letter</strong>, one chapter at a time, all year long.</p>
-  <label>Your elf's name
-    <input id="setupElf" type="text" maxlength="30" placeholder="Example: Jingles">
-  </label>
-  <label>Player 1 name
-    <input id="setupP1" type="text" maxlength="30" placeholder="Player 1">
-  </label>
-  <label>Player 2 name
-    <input id="setupP2" type="text" maxlength="30" placeholder="Player 2">
-  </label>
-  <button id="startBtn" class="btn big primary">Start the Mission</button>
-  <p class="fineprint">No account, no sign-in. Everything is saved only on this device.</p>
+<section id="setupScreen" class="setup hidden">
+  <div class="setup-elf">
+    <div id="setupElfArt" class="elf-art"></div>
+    <div class="bubble bubble-setup">
+      <strong>Hi! I am your elf.</strong>
+      The North Pole sent me to live at your house. What should the kids call me?
+      <span class="bubble-tail"></span>
+    </div>
+  </div>
+  <div class="paper setup-paper">
+    <h1 class="display">Scout Training Begins</h1>
+    <p>Santa's Wishlist Star is fading. Kids write one letter and never update it. So Santa sends an elf to help you build a <strong>living letter</strong>, one chapter at a time, all year long.</p>
+    <label for="setupElf">Your elf's name</label>
+    <input id="setupElf" type="text" maxlength="30" placeholder="Example: Jingles" autocomplete="off">
+    <label for="setupP1">Player 1 name</label>
+    <input id="setupP1" type="text" maxlength="30" placeholder="Player 1" autocomplete="off">
+    <label for="setupP2">Player 2 name</label>
+    <input id="setupP2" type="text" maxlength="30" placeholder="Player 2" autocomplete="off">
+    <button id="startBtn" class="btn big primary" type="button">Start the Adventure</button>
+    <p class="fineprint">No account. No sign-in. Everything is saved only on this device.</p>
+  </div>
 </section>
 
 <main id="app" class="hidden">
-  <nav class="tabs" aria-label="Main">
-    <button class="tab active" data-view="home">🏠 Home</button>
-    <button class="tab" data-view="chapters">📖 Chapters</button>
-    <button class="tab" data-view="map">🗺️ Map</button>
-    <button class="tab" data-view="letter">✉️ Letter</button>
-    <button class="tab" data-view="reports">📝 Reports</button>
-    <button class="tab" data-view="badges">🏅 Badges</button>
-  </nav>
-
   <!-- HOME -->
   <section id="view-home" class="view">
-    <div class="card star-card">
-      <h2>⭐ The Wishlist Star</h2>
-      <div class="star-meter"><div id="starFill" class="star-fill"></div></div>
-      <p id="starText" class="star-text"></p>
-      <p id="teamStats" class="muted"></p>
+    <div class="hero">
+      <div class="hero-elf">
+        <button id="homeElfBtn" class="elf-btn" type="button" aria-label="Tap your elf">
+          <span id="homeElfArt" class="elf-art"></span>
+        </button>
+        <div id="elfBubble" class="bubble" aria-live="polite"><span id="elfBubbleText"></span><span class="bubble-tail"></span></div>
+      </div>
+      <div class="star-stage">
+        <div id="starArt" class="star-art"></div>
+        <p id="starText" class="star-text"></p>
+        <p id="teamStats" class="hero-sub"></p>
+      </div>
       <div id="playerCards" class="player-cards"></div>
-      <p id="streakText" class="muted"></p>
+      <p id="streakText" class="streak"></p>
     </div>
-    <div id="currentChapter" class="card"></div>
-    <div class="card">
-      <h3>⚙️ Scout Settings</h3>
-      <label>Elf name <input id="setElf" type="text" maxlength="30"></label>
-      <label>Player 1 name <input id="setP1" type="text" maxlength="30"></label>
-      <label>Player 2 name <input id="setP2" type="text" maxlength="30"></label>
-      <button id="saveNamesBtn" class="btn">Save Names</button>
-      <button id="resetBtn" class="btn danger">Reset Save</button>
+
+    <div id="currentChapter" class="paper chapter-teaser"></div>
+
+    <details class="paper settings">
+      <summary>Scout Settings</summary>
+      <label for="setElf">Elf name</label>
+      <input id="setElf" type="text" maxlength="30" autocomplete="off">
+      <label for="setP1">Player 1 name</label>
+      <input id="setP1" type="text" maxlength="30" autocomplete="off">
+      <label for="setP2">Player 2 name</label>
+      <input id="setP2" type="text" maxlength="30" autocomplete="off">
+      <button id="saveNamesBtn" class="btn" type="button">Save Names</button>
+      <button id="resetBtn" class="btn danger" type="button">Reset Save</button>
       <p class="fineprint">Reset erases all progress, reports, and letters on this device.</p>
+    </details>
+  </section>
+
+  <!-- CHAPTER READER -->
+  <section id="view-chapter" class="view hidden">
+    <div class="reader-bar">
+      <button id="readerBack" class="btn ghost" type="button">All Chapters</button>
     </div>
+    <article id="chapterReader" class="paper reader"></article>
   </section>
 
   <!-- CHAPTERS -->
   <section id="view-chapters" class="view hidden">
-    <div class="card">
-      <h2>📖 All 75 Chapters</h2>
-      <p class="muted">A new chapter unlocks every Monday, and every day in December 2027. Missed a chapter? It stays right here. No punishment, no lost points, catch up anytime.</p>
+    <div class="paper">
+      <h2 class="display">The Whole Story</h2>
+      <p class="muted">A new chapter opens every Monday, then every day in December 2027. Missed one? It waits right here. No lost points. No punishment. Catch up any time.</p>
     </div>
-    <div id="chapterList"></div>
+    <div id="chapterList" class="chapter-list"></div>
   </section>
 
   <!-- MAP -->
   <section id="view-map" class="view hidden">
-    <div class="card">
-      <h2>🗺️ North Pole Map</h2>
-      <p class="muted">Complete a chapter at a location to light it up. Light all 12 to complete the map.</p>
+    <div class="paper">
+      <h2 class="display">North Pole Village</h2>
+      <p class="muted">Every finished chapter lights one building. Finish a chapter at a place to warm it up. Light all 12 to finish the map.</p>
     </div>
-    <div id="mapGrid" class="map-grid"></div>
+    <div class="map-wrap">
+      <div id="mapArt" class="map-art"></div>
+    </div>
+    <div id="mapInfo" class="paper map-info" aria-live="polite"></div>
   </section>
 
   <!-- LETTER -->
   <section id="view-letter" class="view hidden">
-    <div class="card">
-      <h2>✉️ Living Letter to Santa</h2>
-      <div class="switcher">
-        <button id="letterP0" class="btn switch"></button>
-        <button id="letterP1" class="btn switch"></button>
+    <div class="stationery">
+      <div class="north-pole-seal">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M30 12 L34.5 23.5 L46.5 24.6 L37.2 32.3 L40.2 44 L30 37.6 L19.8 44 L22.8 32.3 L13.5 24.6 L25.5 23.5 Z" fill="#b91c1c"/></svg>
+        <span>North Pole</span>
       </div>
-      <p id="letterMeta" class="muted"></p>
-      <h3>My Wishlist <span id="slotInfo" class="muted"></span></h3>
+      <h2 class="display letter-title">My Living Letter to Santa</h2>
+      <p class="letter-sub">A letter that grows up with me</p>
+      <div class="switcher">
+        <button id="letterP0" class="btn switch" type="button"></button>
+        <button id="letterP1" class="btn switch" type="button"></button>
+      </div>
+      <p id="letterMeta" class="muted center"></p>
+
+      <h3>My Wishlist <span id="slotInfo" class="muted small"></span></h3>
       <div id="wishList"></div>
       <form id="wishForm" class="stack">
-        <input id="wishText" type="text" maxlength="80" placeholder="I wish for..." required>
-        <input id="wishWhy" type="text" maxlength="120" placeholder="Why I want it...">
+        <label for="wishText">I wish for...</label>
+        <input id="wishText" type="text" maxlength="80" placeholder="A telescope that really works" required>
+        <label for="wishWhy">Why I want it...</label>
+        <input id="wishWhy" type="text" maxlength="120" placeholder="So I can see the moon up close">
         <button class="btn primary" type="submit">Add Wish (+5 XP)</button>
       </form>
-      <h3>🔄 Changed My Mind</h3>
-      <p class="muted">Wishes you outgrew live here, retired with honors. They are part of your story.</p>
+
+      <h3>Changed My Mind</h3>
+      <p class="muted small">Wishes I outgrew rest here with honors. They are part of my story.</p>
       <div id="changedList"></div>
-      <h3>💛 Good Things I Did This Year</h3>
-      <p class="muted">Filled in automatically from kind and helpful Elf Reports.</p>
+
+      <h3>Good Things I Did This Year</h3>
+      <p class="muted small">Filled in by itself from my kind and helpful Elf Reports.</p>
       <div id="deedsList"></div>
-      <button id="printBtn" class="btn big primary">🖨️ See and Print the Finished Letter</button>
+      <button id="printBtn" class="btn big primary" type="button">See and Print My Letter</button>
     </div>
   </section>
 
   <!-- REPORTS -->
   <section id="view-reports" class="view hidden">
-    <div class="card">
-      <h2>📝 File an Elf Report</h2>
+    <div class="paper">
+      <h2 class="display">File an Elf Report</h2>
+      <p class="muted">Tell your elf what he missed. Reports earn 10 Sparkle XP.</p>
       <form id="reportForm" class="stack">
-        <label>Who is reporting?
-          <select id="reportPlayer"></select>
-        </label>
-        <label>Report type
-          <select id="reportType">
-            <option value="kind">Kind</option>
-            <option value="helpful">Helpful</option>
-            <option value="funny">Funny</option>
-            <option value="proud">Proud</option>
-          </select>
-        </label>
-        <label>What did the elf see?
-          <textarea id="reportText" rows="3" maxlength="300" placeholder="Today I..." required></textarea>
-        </label>
-        <button class="btn primary" type="submit">Send Report to the North Pole (+10 XP)</button>
+        <label for="reportPlayer">Who is reporting?</label>
+        <select id="reportPlayer"></select>
+        <label for="reportType">What kind of report is it?</label>
+        <select id="reportType">
+          <option value="kind">Kind</option>
+          <option value="helpful">Helpful</option>
+          <option value="funny">Funny</option>
+          <option value="proud">Proud</option>
+        </select>
+        <label for="reportText">What did the elf see?</label>
+        <textarea id="reportText" rows="3" maxlength="300" placeholder="Today I..." required></textarea>
+        <button class="btn primary big" type="submit">Send Report to the North Pole (+10 XP)</button>
       </form>
     </div>
-    <div class="card">
+    <div class="paper">
       <h3>Report Log</h3>
       <div id="reportLog"></div>
     </div>
@@ -137,12 +179,39 @@
 
   <!-- BADGES -->
   <section id="view-badges" class="view hidden">
-    <div class="card">
-      <h2>🏅 Scout Badges</h2>
-      <p class="muted">Badges are earned by the whole team. Nobody can lose a badge, ever.</p>
+    <div class="paper">
+      <h2 class="display">Scout Badges</h2>
+      <p class="muted">The whole team earns these. Nobody can lose a badge. Ever.</p>
     </div>
     <div id="badgeGrid" class="badge-grid"></div>
   </section>
+
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" data-view="home" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11" /><path d="M5 10 V20 H19 V10" /><path d="M10 20 V14 H14 V20" /></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-view="chapters" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5 C6 4 9 4 12 6 C15 4 18 4 20 5 V19 C18 18 15 18 12 20 C9 18 6 18 4 19 Z" /><path d="M12 6 V20" /></svg>
+      <span>Story</span>
+    </button>
+    <button class="tab" data-view="map" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6 L9 4 L15 6 L21 4 V18 L15 20 L9 18 L3 20 Z" /><path d="M9 4 V18" /><path d="M15 6 V20" /></svg>
+      <span>Map</span>
+    </button>
+    <button class="tab" data-view="letter" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7 L12 13 L21 7" /></svg>
+      <span>Letter</span>
+    </button>
+    <button class="tab" data-view="reports" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 H15 L19 7 V21 H5 Z" /><path d="M15 3 V7 H19" /><path d="M8 12 H16" /><path d="M8 16 H14" /></svg>
+      <span>Reports</span>
+    </button>
+    <button class="tab" data-view="badges" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5" /><path d="M8.5 13 L7 21 L12 18.5 L17 21 L15.5 13" /></svg>
+      <span>Badges</span>
+    </button>
+  </nav>
 </main>
 
 <footer class="footer">Made with North Pole approval. Progress is saved only on this device.</footer>
@@ -150,7 +219,8 @@
 <!-- Printable letter: only this prints -->
 <div id="printLetter" class="print-only"></div>
 
-<div id="toast" class="toast hidden"></div>
+<!-- Celebration and reaction layer -->
+<div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-live="polite"></div>
 
 <script src="chapters.js"></script>
 <script src="app.js"></script>
