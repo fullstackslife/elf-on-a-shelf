@@ -47,6 +47,13 @@
      "file": "ch01_09_captain.mp3",
      "who": "captain",
      "text": "Tonight is mission one. It is easy, and it matters the most. Ready?"
+    },
+    {
+     "file": "ch01_10_narrator.mp3",
+     "who": "narrator",
+     "text": "File your very first Elf Report. Tap Reports, pick your name, then write one thing that changed for you this year. Something you like now that you did not like before. Then tap Send.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -99,6 +106,13 @@
      "file": "ch02_09_joy.mp3",
      "who": "joy",
      "text": "And I do love a good stamp. Go on, Scouts. Make somebody's day bigger."
+    },
+    {
+     "file": "ch02_10_narrator.mp3",
+     "who": "narrator",
+     "text": "Do one kind act today, on purpose. Then file an Elf Report about it. Tap Reports, pick Kind or Helpful, and tell Captain what happened.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -151,6 +165,13 @@
      "file": "ch03_09_captain.mp3",
      "who": "captain",
      "text": "Your mission: open the Letter tab and add your first wish. Say what you want and why you want it."
+    },
+    {
+     "file": "ch03_10_narrator.mp3",
+     "who": "narrator",
+     "text": "Open the Letter tab and add your first wish. Say what you want and why you want it. Then come back and mark this chapter done.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -191,6 +212,13 @@
      "file": "ch04_07_joy.mp3",
      "who": "joy",
      "text": "Funny reports get read out loud at the Dock. Make us laugh, Scouts!"
+    },
+    {
+     "file": "ch04_08_narrator.mp3",
+     "who": "narrator",
+     "text": "File a Funny Elf Report about the funniest thing that happened at your house this week. Do your best funny voice when you retell it to someone.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -236,6 +264,13 @@
      "file": "ch05_08_joy.mp3",
      "who": "joy",
      "text": "Write it all down for me. I will stamp the clues and pin them to the board. I love a good board."
+    },
+    {
+     "file": "ch05_09_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report about one small mystery, mess, or mix-up at home. Give Captain all the clues you have.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -281,6 +316,13 @@
      "file": "ch06_08_joy.mp3",
      "who": "joy",
      "text": "The big gold stamp! It is my favorite one. Go and earn it, Scouts!"
+    },
+    {
+     "file": "ch06_09_narrator.mp3",
+     "who": "narrator",
+     "text": "Notice someone who could use help. Help them before they ask. Then file a Kind or Helpful Elf Report about what you did.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -321,6 +363,13 @@
      "file": "ch07_07_joy.mp3",
      "who": "joy",
      "text": "Make them true, Scouts. Kind words should fit the person, like a good hat fits an elf. Mine fits. Most of the time."
+    },
+    {
+     "file": "ch07_08_narrator.mp3",
+     "who": "narrator",
+     "text": "Give three real compliments today. They have to be specific, not just 'nice shirt.' File a Kind Elf Report when the third one lands.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -357,6 +406,13 @@
      "file": "ch08_06_joy.mp3",
      "who": "joy",
      "text": "Then I stamp the new wish. No hearts needed. Just clear words. But hearts are nice too."
+    },
+    {
+     "file": "ch08_07_narrator.mp3",
+     "who": "narrator",
+     "text": "Read your letter like it belongs to a stranger. Update one wish: change it, sharpen it, or explain the 'why' better. Then mark this chapter done.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -397,6 +453,13 @@
      "file": "ch09_07_joy.mp3",
      "who": "joy",
      "text": "Aim carefully, Scouts. Then tell me who got hit the best. I will stamp the score."
+    },
+    {
+     "file": "ch09_08_narrator.mp3",
+     "who": "narrator",
+     "text": "Run a compliment cannon at home: take turns firing one kind, true thing at each person until everyone has been hit at least twice. Report how it went.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -432,6 +495,13 @@
      "file": "ch10_06_captain.mp3",
      "who": "captain",
      "text": "Your mission: file an Elf Report about a moment this week that made you feel good. Then Joy will stamp it and we will watch the sky."
+    },
+    {
+     "file": "ch10_07_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report about a moment this week that made you feel good: big, small, or snack-related. Then watch the sky.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -457,6 +527,13 @@
      "file": "ch11_04_joy.mp3",
      "who": "joy",
      "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    },
+    {
+     "file": "ch11_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Water challenge: build the best boat you can from stuff at home and float it in a sink or tub. Report whether it sailed or sank with honor.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -482,6 +559,13 @@
      "file": "ch12_04_joy.mp3",
      "who": "joy",
      "text": "Joy here! Send me the report and I will stamp it with the gold star. Go on, Scouts!"
+    },
+    {
+     "file": "ch12_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report: what is one thing you have changed your mind about lately: a food, a hobby, a show, anything?",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -507,6 +591,13 @@
      "file": "ch13_04_joy.mp3",
      "who": "joy",
      "text": "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"
+    },
+    {
+     "file": "ch13_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Move one wish you have outgrown to your 'Changed My Mind' list. It is not deleted. It is retired with honors.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -532,6 +623,13 @@
      "file": "ch14_04_joy.mp3",
      "who": "joy",
      "text": "Joy here. Captain will be proud, and I will be loud about it. Finish the mission and tell me how it went!"
+    },
+    {
+     "file": "ch14_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Take care of something living this week: a plant, a pet, a younger kid, a garden patch. Report what you did.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -557,6 +655,13 @@
      "file": "ch15_04_joy.mp3",
      "who": "joy",
      "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    },
+    {
+     "file": "ch15_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Get outside and fly something: a kite, a paper plane, a frisbee, a very aerodynamic hat. Report your best flight.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -582,6 +687,13 @@
      "file": "ch16_04_joy.mp3",
      "who": "joy",
      "text": "Joy here! Do the silly thing, then tell me all about it. I will stamp it with the giggle stamp!"
+    },
+    {
+     "file": "ch16_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Hold your own Reindeer Games at home: a race, a balance challenge, and a longest-jump contest. Report the most ridiculous result.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   },
@@ -607,6 +719,1884 @@
      "file": "ch17_04_joy.mp3",
      "who": "joy",
      "text": "Joy, report desk! I have the stamp warmed up and the ink is dry. Write it down and send it my way."
+    },
+    {
+     "file": "ch17_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report about something you have been practicing or getting better at, even a little.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "18": {
+   "title": "The Wish That Grew",
+   "lines": [
+    {
+     "file": "ch18_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. The Vault Keeper is sharpening pencils. Read the scene, then do the mission."
+    },
+    {
+     "file": "ch18_02_narrator.mp3",
+     "who": "narrator",
+     "text": "In the Nice List Library there is a whole shelf of wishes that grew up with their kids: a toy truck that became a real toolbox, a costume that became a stage. Wishes are allowed to level up."
+    },
+    {
+     "file": "ch18_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star knows the difference."
+    },
+    {
+     "file": "ch18_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Take your time and write it true. Then tell me, and I will stamp it with a star."
+    },
+    {
+     "file": "ch18_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Pick one wish on your letter and level it up: make it more specific, bigger, or closer to what you really want.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "19": {
+   "title": "Carrots for the Whole Team",
+   "lines": [
+    {
+     "file": "ch19_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Kindness is a scout skill. We practice it. This week's mission is below."
+    },
+    {
+     "file": "ch19_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Someone left victory carrots for every reindeer, even the ones who lost, and the Stables went quiet in a good way. The mystery donor was never found."
+    },
+    {
+     "file": "ch19_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy has a strong suspicion it was Mrs. Claus, who denies everything while smiling."
+    },
+    {
+     "file": "ch19_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! One kind act, one report, one big gold stamp. Go on, Scouts!"
+    },
+    {
+     "file": "ch19_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Do a secret kind act for someone, and do not tell them it was you. You may tell Joy. Elves keep secrets professionally.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "20": {
+   "title": "Toy Workshop Tour",
+   "lines": [
+    {
+     "file": "ch20_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders for this week: write it down. Your mission is an Elf Report. Joy has the pencil ready."
+    },
+    {
+     "file": "ch20_02_narrator.mp3",
+     "who": "narrator",
+     "text": "May is when the Workshop opens its doors for scout tours, and Joy got the good clipboard. Every toy on the line started as somebody's wish, written down clearly."
+    },
+    {
+     "file": "ch20_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Vague wishes, the foreman says, make wobbly toys."
+    },
+    {
+     "file": "ch20_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Send me the report and I will stamp it with the gold star. Go on, Scouts!"
+    },
+    {
+     "file": "ch20_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report reviewing a toy or game you own like a Workshop inspector: what is great, what is broken, what would you redesign?",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "21": {
+   "title": "The Wobbly Prototype",
+   "lines": [
+    {
+     "file": "ch21_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a letter is allowed to grow up when you do. This week we update yours."
+    },
+    {
+     "file": "ch21_02_narrator.mp3",
+     "who": "narrator",
+     "text": "A prototype came off the line with square wheels, because the wish just said 'a fast car' and nothing else. The engineers fixed it, but they pinned the wish to the wall as a warning."
+    },
+    {
+     "file": "ch21_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Details matter. Santa reads the fine print."
+    },
+    {
+     "file": "ch21_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"
+    },
+    {
+     "file": "ch21_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Add a 'why I want it' to every wish on your letter that is missing one. No wish leaves the Vault without a reason.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "22": {
+   "title": "Assembly Line Race",
+   "lines": [
+    {
+     "file": "ch22_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Yes, this one counts. Yes, it is supposed to be silly. Off you go."
+    },
+    {
+     "file": "ch22_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The elves ran the assembly line backwards for fun and produced a teddy bear wearing its own gift wrap. Quality control called it 'pre-wrapped' and shipped it to the display shelf."
+    },
+    {
+     "file": "ch22_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy calls that a success with confidence."
+    },
+    {
+     "file": "ch22_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Make Captain smile. Make me laugh. Then tell us both how it went. Stamp is ready!"
+    },
+    {
+     "file": "ch22_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Build something today: blocks, cardboard, code, a sandwich with structural integrity. Report what you built and whether it survived.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "23": {
+   "title": "The Kindness Inspection",
+   "lines": [
+    {
+     "file": "ch23_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Kindness is a scout skill. We practice it. This week's mission is below."
+    },
+    {
+     "file": "ch23_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Every toy gets inspected before it ships, and this month the Workshop started inspecting days, too. A day passes inspection if somebody in it was helped on purpose."
+    },
+    {
+     "file": "ch23_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy volunteered your house for a spot check."
+    },
+    {
+     "file": "ch23_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! One kind act, one report, one big gold stamp. Go on, Scouts!"
+    },
+    {
+     "file": "ch23_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Pass today's inspection: help somebody on purpose, then file the report so it goes on record.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "24": {
+   "title": "Spare Parts, Big Heart",
+   "lines": [
+    {
+     "file": "ch24_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. This week's orders are simple: be kind on purpose. One small act, then send Joy the report."
+    },
+    {
+     "file": "ch24_02_narrator.mp3",
+     "who": "narrator",
+     "text": "At the back of the Workshop is a bin of spare parts, and an elf named Sprocket builds free toys from it for kids who need a boost. Nobody assigned him that job."
+    },
+    {
+     "file": "ch24_03_narrator.mp3",
+     "who": "narrator",
+     "text": "He just started, and the Star noticed before anyone else did."
+    },
+    {
+     "file": "ch24_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the kind thing, tell me about it, and I will stamp it gold. You have got this, Scouts!"
+    },
+    {
+     "file": "ch24_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Give something of yours a second life: donate it, pass it to a younger kid, or fix it instead of tossing it. Report what you chose.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "25": {
+   "title": "Summer at the North Pole",
+   "lines": [
+    {
+     "file": "ch25_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a good laugh tops up the Star too. This week's mission is pure fun."
+    },
+    {
+     "file": "ch25_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Summer at the Pole means twenty-four hours of daylight and elves who refuse to sleep like it is a competitive sport. The Star runs on stored sparkle this time of year, and every report tops it up."
+    },
+    {
+     "file": "ch25_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy is wearing sunglasses over a winter hat."
+    },
+    {
+     "file": "ch25_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, fun desk! Silly missions count double in my book. Go and enjoy it, then send the report!"
+    },
+    {
+     "file": "ch25_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Have a longest-day adventure: stay outside as late as you are allowed and report the best thing you saw after dinner.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "26": {
+   "title": "The Reindeer Pool Party",
+   "lines": [
+    {
+     "file": "ch26_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."
+    },
+    {
+     "file": "ch26_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The reindeer got a pool, and Rudolph cannonballed so hard the splash reached the Sleigh Dock. Summer reports are the Observatory's favorite, because happy news travels fast in daylight."
+    },
+    {
+     "file": "ch26_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy is on lifeguard duty with a whistle he loves too much."
+    },
+    {
+     "file": "ch26_04_joy.mp3",
+     "who": "joy",
+     "text": "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"
+    },
+    {
+     "file": "ch26_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report about your best summer moment so far, in full detail. Snacks involved must be named.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "27": {
+   "title": "Halfway to Christmas Checkpoint",
+   "lines": [
+    {
+     "file": "ch27_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Clear wishes make happy elves. This week's mission is a letter update."
+    },
+    {
+     "file": "ch27_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper hung a sign in the Letter Vault: HALFWAY THERE. Letters that get checked at halfway almost always end up better than letters written in a December panic."
+    },
+    {
+     "file": "ch27_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Yours is officially a work in progress, which is the best kind."
+    },
+    {
+     "file": "ch27_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"
+    },
+    {
+     "file": "ch27_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Do a halfway check of your letter: rank your wishes in true order, top wish at the top. No ties allowed. Santa can tell.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "28": {
+   "title": "Lemonade Stand Diplomacy",
+   "lines": [
+    {
+     "file": "ch28_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. This week's orders are simple: be kind on purpose. One small act, then send Joy the report."
+    },
+    {
+     "file": "ch28_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Two elf crews set up rival lemonade stands and nearly started the Great Citrus Disagreement of June. It ended when one crew started giving the other crew free refills."
+    },
+    {
+     "file": "ch28_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star did a little loop-de-loop, which the Observatory logged as 'extremely pleased.'"
+    },
+    {
+     "file": "ch28_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the kind thing, tell me about it, and I will stamp it gold. You have got this, Scouts!"
+    },
+    {
+     "file": "ch28_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Share something of yours without being asked: a snack, a turn, the good seat. Report how it went.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "29": {
+   "title": "Christmas in July Kickoff",
+   "lines": [
+    {
+     "file": "ch29_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a good laugh tops up the Star too. This week's mission is pure fun."
+    },
+    {
+     "file": "ch29_02_narrator.mp3",
+     "who": "narrator",
+     "text": "July at the Pole means one thing: Christmas in July, the elves' favorite excuse to wear shorts with bells on them. There is a parade, a barbecue, and a tree decorated with beach towels."
+    },
+    {
+     "file": "ch29_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star always brightens this month. It likes a party with a purpose."
+    },
+    {
+     "file": "ch29_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, fun desk! Silly missions count double in my book. Go and enjoy it, then send the report!"
+    },
+    {
+     "file": "ch29_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Hold a tiny Christmas in July at home: one decoration up, one holiday snack, one Christmas song at full volume. Report the reviews.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "30": {
+   "title": "The Sunburned Snowman",
+   "lines": [
+    {
+     "file": "ch30_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."
+    },
+    {
+     "file": "ch30_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Snow Globe Garden keeps one snowman all summer under a magic shade, and this year he requested sunglasses and a fan. Even snowmen update their wish lists when the season changes."
+    },
+    {
+     "file": "ch30_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy wrote that down and underlined it twice."
+    },
+    {
+     "file": "ch30_04_joy.mp3",
+     "who": "joy",
+     "text": "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"
+    },
+    {
+     "file": "ch30_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report: has summer changed anything you want? New hobby, new sport, new obsession? Put it in the log.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "31": {
+   "title": "Mid-Year Wish Swap",
+   "lines": [
+    {
+     "file": "ch31_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Clear wishes make happy elves. This week's mission is a letter update."
+    },
+    {
+     "file": "ch31_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Christmas in July has a tradition called the Wish Swap, where scouts trade out one stale wish for a fresh one. The Vault gets busy, the pencils wear down, and the Star throws off sparks like a sparkler."
+    },
+    {
+     "file": "ch31_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Tradition says the swap has to be honest, not strategic."
+    },
+    {
+     "file": "ch31_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"
+    },
+    {
+     "file": "ch31_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Swap one wish: move a stale one to 'Changed My Mind' and add a fresh wish in its place.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "32": {
+   "title": "The Parade of Kindness",
+   "lines": [
+    {
+     "file": "ch32_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. This week's orders are simple: be kind on purpose. One small act, then send Joy the report."
+    },
+    {
+     "file": "ch32_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Christmas in July parade has one rule: every float has to be carrying something to give away. Candy, compliments, cold drinks, it all counts."
+    },
+    {
+     "file": "ch32_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The crowd favorite was a float that handed out shade, which was just an elf with a very large umbrella."
+    },
+    {
+     "file": "ch32_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the kind thing, tell me about it, and I will stamp it gold. You have got this, Scouts!"
+    },
+    {
+     "file": "ch32_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Join the parade from home: give away three small things today, one of which must be a compliment.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "33": {
+   "title": "Sleigh Maintenance Month",
+   "lines": [
+    {
+     "file": "ch33_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, this week we need a report from your house. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch33_02_narrator.mp3",
+     "who": "narrator",
+     "text": "August is when the Sleigh Dock crew takes Santa's sleigh apart down to the last bell, checks everything, and argues about cup holders. Big jobs get done in small checks, the crew chief says."
+    },
+    {
+     "file": "ch33_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy has adopted this as a life philosophy and a report style."
+    },
+    {
+     "file": "ch33_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, report desk! I have the stamp warmed up and the ink is dry. Write it down and send it my way."
+    },
+    {
+     "file": "ch33_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Do a maintenance check on something you own: a bike, a backpack, a game controller, your desk. Report what you fixed, cleaned, or found living in there.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "34": {
+   "title": "The Bell That Would Not Ring",
+   "lines": [
+    {
+     "file": "ch34_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Yes, this one counts. Yes, it is supposed to be silly. Off you go."
+    },
+    {
+     "file": "ch34_02_narrator.mp3",
+     "who": "narrator",
+     "text": "One sleigh bell went silent, and the whole Bell Tower crew tried everything: polishing, shaking, stern lectures. It rang again the moment an elf told it a joke, which the crew has officially recorded as 'percussive humor repair.'"
+    },
+    {
+     "file": "ch34_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star approves of this science."
+    },
+    {
+     "file": "ch34_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Make Captain smile. Make me laugh. Then tell us both how it went. Stamp is ready!"
+    },
+    {
+     "file": "ch34_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Learn one new joke and deploy it at dinner. Report the laugh rating out of ten, honestly graded.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "35": {
+   "title": "Grease, Gears, and Goals",
+   "lines": [
+    {
+     "file": "ch35_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Clear wishes make happy elves. This week's mission is a letter update."
+    },
+    {
+     "file": "ch35_02_narrator.mp3",
+     "who": "narrator",
+     "text": "While the sleigh is apart, the crew also tunes up the Letter Vault's sorting gears, and they found wishes from your letter stuck in the wrong order. Order matters, the chief engineer says."
+    },
+    {
+     "file": "ch35_03_narrator.mp3",
+     "who": "narrator",
+     "text": "When Santa reads top-down, the top should be the truth."
+    },
+    {
+     "file": "ch35_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"
+    },
+    {
+     "file": "ch35_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Re-rank your whole letter from most-wanted to least. If a wish no longer deserves its spot, demote it without mercy.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "36": {
+   "title": "The Pit Crew Pact",
+   "lines": [
+    {
+     "file": "ch36_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. This week's orders are simple: be kind on purpose. One small act, then send Joy the report."
+    },
+    {
+     "file": "ch36_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Sleigh Dock pit crew made a pact: nobody struggles alone with a heavy lift, ever. It started with a dropped toolbox and ended with the fastest sleigh rebuild in Pole history."
+    },
+    {
+     "file": "ch36_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy wrote the pact on the workshop wall in gold paint."
+    },
+    {
+     "file": "ch36_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the kind thing, tell me about it, and I will stamp it gold. You have got this, Scouts!"
+    },
+    {
+     "file": "ch36_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Be pit crew for someone today: jump in on their chore, carry the heavy thing, hold the flashlight like a professional.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "37": {
+   "title": "Polishing the Runners",
+   "lines": [
+    {
+     "file": "ch37_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, this week we need a report from your house. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch37_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Polishing sleigh runners takes forever and makes a difference nobody sees until it matters. A lot of good work is like that, Joy says, quietly filing a report about it."
+    },
+    {
+     "file": "ch37_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Observatory agreed and added a small, steady spark."
+    },
+    {
+     "file": "ch37_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, report desk! I have the stamp warmed up and the ink is dry. Write it down and send it my way."
+    },
+    {
+     "file": "ch37_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report about something you did that nobody noticed, but that mattered. Joy notices. It is in the log now.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "38": {
+   "title": "Production Season Begins",
+   "lines": [
+    {
+     "file": "ch38_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."
+    },
+    {
+     "file": "ch38_02_narrator.mp3",
+     "who": "narrator",
+     "text": "September first, the Workshop whistle blows, and toy production officially begins. The elves work from letters, and the clearest letters get built first."
+    },
+    {
+     "file": "ch38_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Yours is in the system, and the line crew has opinions about it already."
+    },
+    {
+     "file": "ch38_04_joy.mp3",
+     "who": "joy",
+     "text": "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"
+    },
+    {
+     "file": "ch38_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report on your first weeks back at school or your fall routine: what is new, what is hard, what is surprisingly good?",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "39": {
+   "title": "Quality Control Catastrophe",
+   "lines": [
+    {
+     "file": "ch39_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Even leaders get silly orders sometimes. This week's mission is below."
+    },
+    {
+     "file": "ch39_02_narrator.mp3",
+     "who": "narrator",
+     "text": "A batch of toy robots came off the line doing everything backwards, including walking, talking, and one memorable attempt at sitting. Quality Control caught it because they test everything like it matters."
+    },
+    {
+     "file": "ch39_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The robots now moonwalk, and kids apparently love it."
+    },
+    {
+     "file": "ch39_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    },
+    {
+     "file": "ch39_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Test a toy or game you own like Quality Control: find one flaw and one hidden feature. Report both, officially.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "40": {
+   "title": "The Assembly Line Letter Check",
+   "lines": [
+    {
+     "file": "ch40_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders: open that living letter and make it say what you really mean. Here is your mission."
+    },
+    {
+     "file": "ch40_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Mid-production, the foreman does a letter check, because building the wrong wish at full speed helps nobody. A few letters got sent back with a friendly note: 'Is this still true?'"
+    },
+    {
+     "file": "ch40_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Yours arrived at your house in elf form, wearing a hard hat."
+    },
+    {
+     "file": "ch40_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Add the wish, save the changes, and I will stamp the page. Clear words are my favorite words!"
+    },
+    {
+     "file": "ch40_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Answer the foreman honestly: is every wish on your letter still true? Update, swap, or re-rank at least one thing.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "41": {
+   "title": "Extra Shift, Extra Heart",
+   "lines": [
+    {
+     "file": "ch41_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a kind act done on purpose charges a spark faster than anything. Here is your mission."
+    },
+    {
+     "file": "ch41_02_narrator.mp3",
+     "who": "narrator",
+     "text": "During production season the elves take extra shifts, and the night crew leaves snacks and notes for the morning crew, who leave jokes for the night crew. Nobody remembers who started it."
+    },
+    {
+     "file": "ch41_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Everybody refuses to stop. The Star burns brightest over the Workshop in September."
+    },
+    {
+     "file": "ch41_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheer desk! Kind acts are my favorite kind of mail. Send it in and I will stamp it twice."
+    },
+    {
+     "file": "ch41_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Leave a surprise note or snack for someone in your house to find. Sign it with a mysterious symbol, not your name.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "42": {
+   "title": "Costume Department Chaos",
+   "lines": [
+    {
+     "file": "ch42_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Yes, this one counts. Yes, it is supposed to be silly. Off you go."
+    },
+    {
+     "file": "ch42_02_narrator.mp3",
+     "who": "narrator",
+     "text": "October means the Pole's costume department opens, and every elf wants to be a reindeer, which the reindeer find flattering and confusing. Donner wore a vampire cape for a week and committed to the bit completely."
+    },
+    {
+     "file": "ch42_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star flickered with what the Observatory calls 'spooky joy.'"
+    },
+    {
+     "file": "ch42_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Make Captain smile. Make me laugh. Then tell us both how it went. Stamp is ready!"
+    },
+    {
+     "file": "ch42_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Design or test your Halloween costume, or invent one for Rose and Ace. Report the concept and its scare-or-laugh rating.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "43": {
+   "title": "The Haunted Wrapping Room",
+   "lines": [
+    {
+     "file": "ch43_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. A scout who writes things down remembers them twice. This week's mission is an Elf Report."
+    },
+    {
+     "file": "ch43_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Someone keeps rustling paper in the empty Wrapping Room at night, and the scout elves are investigating with flashlights and bravery of varying quality. Early evidence points to a mouse with excellent taste in ribbon."
+    },
+    {
+     "file": "ch43_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy requests a report from your own haunted headquarters."
+    },
+    {
+     "file": "ch43_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain reads every report. I stamp every report. Together we make it official!"
+    },
+    {
+     "file": "ch43_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report: what is the spookiest, strangest, or most unexplained thing at your house right now?",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "44": {
+   "title": "Letters in Disguise",
+   "lines": [
+    {
+     "file": "ch44_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders: open that living letter and make it say what you really mean. Here is your mission."
+    },
+    {
+     "file": "ch44_02_narrator.mp3",
+     "who": "narrator",
+     "text": "A wish in costume is still a wish, the Vault Keeper says, squinting at a letter where 'something cool' is wearing a fake mustache. Vague wishes are just specific wishes in disguise."
+    },
+    {
+     "file": "ch44_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault's job is to unmask them before December."
+    },
+    {
+     "file": "ch44_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Add the wish, save the changes, and I will stamp the page. Clear words are my favorite words!"
+    },
+    {
+     "file": "ch44_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Unmask your vaguest wish: rewrite it so specifically that an elf could shop for it blindfolded.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "45": {
+   "title": "Trick-or-Treat Training",
+   "lines": [
+    {
+     "file": "ch45_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a kind act done on purpose charges a spark faster than anything. Here is your mission."
+    },
+    {
+     "file": "ch45_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Scout elves do trick-or-treat training in October, and the hardest skill is not the costume or the candy strategy. It is making sure nobody in the group gets left behind, scared, or out of candy while others swim in it."
+    },
+    {
+     "file": "ch45_03_narrator.mp3",
+     "who": "narrator",
+     "text": "That, Joy says, is the whole exam."
+    },
+    {
+     "file": "ch45_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheer desk! Kind acts are my favorite kind of mail. Send it in and I will stamp it twice."
+    },
+    {
+     "file": "ch45_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Look out for someone smaller, newer, or shyer this week. Share candy, include them, or walk with them. Report it.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "46": {
+   "title": "The Gratitude Ledger",
+   "lines": [
+    {
+     "file": "ch46_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Somebody near you could use a hand this week. Read the scene, then do the mission."
+    },
+    {
+     "file": "ch46_02_narrator.mp3",
+     "who": "narrator",
+     "text": "In November the Nice List Library opens the Gratitude Ledger, a book so heavy it has its own table. Every entry is a thank-you somebody actually said out loud."
+    },
+    {
+     "file": "ch46_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star leans toward the Library all month, like a plant toward light."
+    },
+    {
+     "file": "ch46_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain will be proud, and I will be loud about it. Finish the mission and tell me how it went!"
+    },
+    {
+     "file": "ch46_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Say a real thank-you to three people today, out loud, for specific things. Then add your entry to the report log.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "47": {
+   "title": "Production Crunch Begins",
+   "lines": [
+    {
+     "file": "ch47_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. A scout who writes things down remembers them twice. This week's mission is an Elf Report."
+    },
+    {
+     "file": "ch47_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The production crunch is real: lists flying, bells ringing, elves napping in ten-minute shifts inside a canoe for some reason. In the middle of the rush, the foreman checks the letters one more time."
+    },
+    {
+     "file": "ch47_03_narrator.mp3",
+     "who": "narrator",
+     "text": "A letter updated in November is worth two written in a panic."
+    },
+    {
+     "file": "ch47_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain reads every report. I stamp every report. Together we make it official!"
+    },
+    {
+     "file": "ch47_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report: what are you most looking forward to about this December? Be specific. Elves run on specifics.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "48": {
+   "title": "The Final Letter Review",
+   "lines": [
+    {
+     "file": "ch48_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders: open that living letter and make it say what you really mean. Here is your mission."
+    },
+    {
+     "file": "ch48_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper has begun the final reviews, reading each living letter end to end, including the 'Changed My Mind' page, which she calls the most honest page in the building. Growth, she says, is the whole point of the exercise."
+    },
+    {
+     "file": "ch48_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Your letter is nearly ready to shine."
+    },
+    {
+     "file": "ch48_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Add the wish, save the changes, and I will stamp the page. Clear words are my favorite words!"
+    },
+    {
+     "file": "ch48_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Read your full letter out loud, wishes, whys, changed-my-minds and all. Fix anything that no longer sounds like you.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "49": {
+   "title": "Benchwarmers and Bell Ringers",
+   "lines": [
+    {
+     "file": "ch49_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a kind act done on purpose charges a spark faster than anything. Here is your mission."
+    },
+    {
+     "file": "ch49_02_narrator.mp3",
+     "who": "narrator",
+     "text": "During crunch time, the elves who are not on the line ring bells, fetch cocoa, and keep everyone's spirits up, and the line crew swears the toys come out better because of it. Support is not the side job."
+    },
+    {
+     "file": "ch49_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Support is a job."
+    },
+    {
+     "file": "ch49_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheer desk! Kind acts are my favorite kind of mail. Send it in and I will stamp it twice."
+    },
+    {
+     "file": "ch49_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Be a bell ringer for someone busy or stressed at home: fetch, cheer, tidy, or take something off their list.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "50": {
+   "title": "The Night Before the Finale",
+   "lines": [
+    {
+     "file": "ch50_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Yes, this one counts. Yes, it is supposed to be silly. Off you go."
+    },
+    {
+     "file": "ch50_02_narrator.mp3",
+     "who": "narrator",
+     "text": "On the last night of November, the Observatory elves polish the Star's dome and tell stories about every spark earned this year, including yours. Tomorrow, December begins, and the Star gets a new chapter every single day."
+    },
+    {
+     "file": "ch50_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy is, officially, too excited to sleep."
+    },
+    {
+     "file": "ch50_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Make Captain smile. Make me laugh. Then tell us both how it went. Stamp is ready!"
+    },
+    {
+     "file": "ch50_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Get finale-ready: pick your favorite report you filed all year and re-read it. Report one thing you are proud of from this whole season.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "51": {
+   "title": "Finale Day 1: The Star Wakes Up",
+   "lines": [
+    {
+     "file": "ch51_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. A scout who writes things down remembers them twice. This week's mission is an Elf Report."
+    },
+    {
+     "file": "ch51_02_narrator.mp3",
+     "who": "narrator",
+     "text": "December first, the Wishlist Star opened one eye, saw the pile of sparks you earned all year, and sat bolt upright. The Observatory went wild."
+    },
+    {
+     "file": "ch51_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Twenty-five days, twenty-five chapters, and the Star could go fully bright for the first time in years."
+    },
+    {
+     "file": "ch51_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain reads every report. I stamp every report. Together we make it official!"
+    },
+    {
+     "file": "ch51_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Kick off the finale with an Elf Report: what is the number one thing you want Santa to know about you this year?",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "52": {
+   "title": "Finale Day 2: Spark Delivery",
+   "lines": [
+    {
+     "file": "ch52_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. This week's orders are simple: be kind on purpose. One small act, then send Joy the report."
+    },
+    {
+     "file": "ch52_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The first batch of sparks was carried to the Star by a relay of elves, reindeer, and one very fast penguin volunteer. Every spark had a name tag: the report, mission, or kind act that earned it."
+    },
+    {
+     "file": "ch52_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Yours were in the front row."
+    },
+    {
+     "file": "ch52_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the kind thing, tell me about it, and I will stamp it gold. You have got this, Scouts!"
+    },
+    {
+     "file": "ch52_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Earn a fresh spark the fast way: one kind act today, done before dinner, reported before bed.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "53": {
+   "title": "Finale Day 3: The Letter Gets a Spine",
+   "lines": [
+    {
+     "file": "ch53_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a letter is allowed to grow up when you do. This week we update yours."
+    },
+    {
+     "file": "ch53_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper bound your living letter into a real book with a red spine and your name in gold. A year's worth of wishes, updates, and changes of mind, all in one place."
+    },
+    {
+     "file": "ch53_03_narrator.mp3",
+     "who": "narrator",
+     "text": "She says it is the best-smelling book in the Vault, which is a high compliment from a person who smells books professionally."
+    },
+    {
+     "file": "ch53_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"
+    },
+    {
+     "file": "ch53_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Check your letter's wish order one more time. The top three are the ones Santa reads first, so make them count.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "54": {
+   "title": "Finale Day 4: Reindeer Weather Report",
+   "lines": [
+    {
+     "file": "ch54_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Yes, this one counts. Yes, it is supposed to be silly. Off you go."
+    },
+    {
+     "file": "ch54_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The reindeer issued their official December weather report: cold, sparkly, with a chance of cookies. Flight conditions are excellent."
+    },
+    {
+     "file": "ch54_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Vixen added a note that the team has been training all year and expects snacks at the usual stops, which is less a report and more a reminder."
+    },
+    {
+     "file": "ch54_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Make Captain smile. Make me laugh. Then tell us both how it went. Stamp is ready!"
+    },
+    {
+     "file": "ch54_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Write the weather report for Christmas Eve at your house, reindeer style: conditions, snack forecast, and landing advice.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "55": {
+   "title": "Finale Day 5: The Toy Line Hums",
+   "lines": [
+    {
+     "file": "ch55_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. A scout who writes things down remembers them twice. This week's mission is an Elf Report."
+    },
+    {
+     "file": "ch55_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Workshop line is humming at full speed now, and the elves sing while they work, mostly on key. Every station has a letter open for reference."
+    },
+    {
+     "file": "ch55_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Somewhere in that happy noise, things from your list are taking shape. Probably."
+    },
+    {
+     "file": "ch55_04_narrator.mp3",
+     "who": "narrator",
+     "text": "Elves never confirm."
+    },
+    {
+     "file": "ch55_05_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain reads every report. I stamp every report. Together we make it official!"
+    },
+    {
+     "file": "ch55_06_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report about something you made, built, or improved this year that you are proud of.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "56": {
+   "title": "Finale Day 6: Cocoa Quality Control",
+   "lines": [
+    {
+     "file": "ch56_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders this week are silly ones. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch56_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Cocoa Quality Control is the most contested job at the Pole in December, and this year it went to an elf who takes it extremely seriously. Every mug gets graded."
+    },
+    {
+     "file": "ch56_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Every marshmallow gets counted. Your house has been scheduled for a surprise inspection."
+    },
+    {
+     "file": "ch56_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the silly thing, then tell me all about it. I will stamp it with the giggle stamp!"
+    },
+    {
+     "file": "ch56_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Run cocoa quality control at home: make or supervise the best hot drink you can and grade it like a professional. Report the score.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "57": {
+   "title": "Finale Day 7: One Week Brighter",
+   "lines": [
+    {
+     "file": "ch57_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a kind act done on purpose charges a spark faster than anything. Here is your mission."
+    },
+    {
+     "file": "ch57_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Seven days into the finale, the Star is measurably brighter, and the Observatory has the charts to prove it. The biggest jumps, the charts show, always come right after kindness missions."
+    },
+    {
+     "file": "ch57_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The elves have stopped pretending that is a coincidence."
+    },
+    {
+     "file": "ch57_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheer desk! Kind acts are my favorite kind of mail. Send it in and I will stamp it twice."
+    },
+    {
+     "file": "ch57_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Do the kind act you have been meaning to do all week. You know the one. Report it when it is done.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "58": {
+   "title": "Finale Day 8: The Changed-My-Mind Exhibit",
+   "lines": [
+    {
+     "file": "ch58_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. The Vault Keeper is sharpening pencils. Read the scene, then do the mission."
+    },
+    {
+     "file": "ch58_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault opened a tiny museum exhibit: famous changed-my-minds from letters past. A request for a trumpet, retired by a kid who discovered drums."
+    },
+    {
+     "file": "ch58_03_narrator.mp3",
+     "who": "narrator",
+     "text": "A pet rock, upgraded to a real garden. Your exhibit card is waiting, and the museum takes growth very seriously."
+    },
+    {
+     "file": "ch58_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Take your time and write it true. Then tell me, and I will stamp it with a star."
+    },
+    {
+     "file": "ch58_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Make sure your 'Changed My Mind' list is complete. Anything you outgrew this year belongs in the exhibit, not in Santa's workshop queue.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "59": {
+   "title": "Finale Day 9: Sleigh Bell Rehearsal",
+   "lines": [
+    {
+     "file": "ch59_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Even leaders get silly orders sometimes. This week's mission is below."
+    },
+    {
+     "file": "ch59_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Bell Tower crew rehearsed the Christmas Eve bell sequence, which is forty bells, zero mistakes, and one dramatic pause. It sounded like the sky was clearing its throat."
+    },
+    {
+     "file": "ch59_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy cried a little and blamed the cold."
+    },
+    {
+     "file": "ch59_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    },
+    {
+     "file": "ch59_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Make some music: sing, hum, drum on a table, or perform one Christmas song for an audience of any size. Report the review.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "60": {
+   "title": "Finale Day 10: The Nice List Draft",
+   "lines": [
+    {
+     "file": "ch60_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders for this week: write it down. Your mission is an Elf Report. Joy has the pencil ready."
+    },
+    {
+     "file": "ch60_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Nice List Library published its first draft, and it is not a ranking, whatever the rumors say. It is a storybook: one page per kid, written from a year of reports."
+    },
+    {
+     "file": "ch60_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Your page is longer than you think. Joy checked."
+    },
+    {
+     "file": "ch60_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Send me the report and I will stamp it with the gold star. Go on, Scouts!"
+    },
+    {
+     "file": "ch60_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File the report Joy will use for your Nice List page: your three best moments of the year, in order.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "61": {
+   "title": "Finale Day 11: Wrapping Paper Emergency",
+   "lines": [
+    {
+     "file": "ch61_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a good laugh tops up the Star too. This week's mission is pure fun."
+    },
+    {
+     "file": "ch61_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Wrapping Room ran out of the good tape for exactly eleven minutes, and the elves now refer to it as the Great Stickiness Crisis. They wrapped three presents using only ribbon, confidence, and one sticky note."
+    },
+    {
+     "file": "ch61_03_narrator.mp3",
+     "who": "narrator",
+     "text": "All three held. Legends were made."
+    },
+    {
+     "file": "ch61_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, fun desk! Silly missions count double in my book. Go and enjoy it, then send the report!"
+    },
+    {
+     "file": "ch61_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Wrap something: a gift, a snack, a random household object for comedy. Report whether your wrap job would survive the sleigh.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "62": {
+   "title": "Finale Day 12: The Star at Half Power",
+   "lines": [
+    {
+     "file": "ch62_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Somebody near you could use a hand this week. Read the scene, then do the mission."
+    },
+    {
+     "file": "ch62_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Halfway through the finale, the Star crossed half power and lit up the whole Snow Globe Garden at noon. The garden elves blinked at their suddenly glowing flowers."
+    },
+    {
+     "file": "ch62_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Half a star, it turns out, is already a lot of light. The other half is up to December."
+    },
+    {
+     "file": "ch62_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain will be proud, and I will be loud about it. Finish the mission and tell me how it went!"
+    },
+    {
+     "file": "ch62_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Light up someone's day at half power or better: help, cheer, or surprise one person before bedtime.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "63": {
+   "title": "Finale Day 13: Thirteen Days of December",
+   "lines": [
+    {
+     "file": "ch63_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Clear wishes make happy elves. This week's mission is a letter update."
+    },
+    {
+     "file": "ch63_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper does a thirteen-day check on every finale letter, comparing it to the letter from last December. Yours is almost unrecognizable, in the good way: clearer, kinder, funnier, and much more you."
+    },
+    {
+     "file": "ch63_03_narrator.mp3",
+     "who": "narrator",
+     "text": "She stamped it with a small silver star and did not explain, because some stamps are just for joy."
+    },
+    {
+     "file": "ch63_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"
+    },
+    {
+     "file": "ch63_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Compare your letter to what you would have written last year. Add one wish or note that shows how you have grown.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "64": {
+   "title": "Finale Day 14: The Elf Report of the Year",
+   "lines": [
+    {
+     "file": "ch64_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders for this week: write it down. Your mission is an Elf Report. Joy has the pencil ready."
+    },
+    {
+     "file": "ch64_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Every December, the scout elves vote on the Report of the Year, and the competition is the friendliest fight at the Pole. Funny reports get read aloud."
+    },
+    {
+     "file": "ch64_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Kind ones get read twice. Joy has been quietly saving your best work for the judges."
+    },
+    {
+     "file": "ch64_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Send me the report and I will stamp it with the gold star. Go on, Scouts!"
+    },
+    {
+     "file": "ch64_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File your best report of the year: your funniest, kindest, or proudest moment. This is the one for the judges.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "65": {
+   "title": "Finale Day 15: Snowfall Over the Workshop",
+   "lines": [
+    {
+     "file": "ch65_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a good laugh tops up the Star too. This week's mission is pure fun."
+    },
+    {
+     "file": "ch65_02_narrator.mp3",
+     "who": "narrator",
+     "text": "A perfect snowfall covered the Workshop roof, and production paused for exactly one snowball, thrown by Santa himself, who then denied everything with snow on his gloves. The Observatory logged the moment."
+    },
+    {
+     "file": "ch65_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Some sparks, apparently, come from pure nonsense."
+    },
+    {
+     "file": "ch65_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, fun desk! Silly missions count double in my book. Go and enjoy it, then send the report!"
+    },
+    {
+     "file": "ch65_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Start or join one moment of pure nonsense at home today: a snowball, a dance break, a silly voice contest. Report the damage.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "66": {
+   "title": "Finale Day 16: The Sleigh Is Loaded",
+   "lines": [
+    {
+     "file": "ch66_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."
+    },
+    {
+     "file": "ch66_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The first sleigh load was packed today, balanced to the gram by the Sleigh Dock crew, who argue that packing is an art form. There is a space in the cargo plan shaped suspiciously like a letter-sized book."
+    },
+    {
+     "file": "ch66_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy will neither confirm nor deny anything."
+    },
+    {
+     "file": "ch66_04_joy.mp3",
+     "who": "joy",
+     "text": "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"
+    },
+    {
+     "file": "ch66_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report: what is one thing you are grateful for this year that is not a thing at all?",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "67": {
+   "title": "Finale Day 17: Starlight Rehearsal",
+   "lines": [
+    {
+     "file": "ch67_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Kindness is a scout skill. We practice it. This week's mission is below."
+    },
+    {
+     "file": "ch67_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Star did a full rehearsal glow, and for nine seconds the whole Pole looked like morning. The elves stood still, which almost never happens."
+    },
+    {
+     "file": "ch67_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Then Mrs. Claus said the truest thing of the season: light is just kindness you can see."
+    },
+    {
+     "file": "ch67_04_narrator.mp3",
+     "who": "narrator",
+     "text": "The Observatory wrote it on the wall."
+    },
+    {
+     "file": "ch67_05_joy.mp3",
+     "who": "joy",
+     "text": "Joy, stamping! One kind act, one report, one big gold stamp. Go on, Scouts!"
+    },
+    {
+     "file": "ch67_06_narrator.mp3",
+     "who": "narrator",
+     "text": "Make kindness visible today: a note where it will be found, a chore done in plain sight, a thank-you said out loud.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "68": {
+   "title": "Finale Day 18: The Last Workshop Whistle",
+   "lines": [
+    {
+     "file": "ch68_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders this week are silly ones. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch68_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The Workshop whistle blew for the last full production day, and the elves cheered so loudly a row of nutcrackers fell over in salute. Everything built from clear, updated letters is finished and wrapped."
+    },
+    {
+     "file": "ch68_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The confusing letters, the foreman sighs, are still being decoded, and always will be."
+    },
+    {
+     "file": "ch68_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the silly thing, then tell me all about it. I will stamp it with the giggle stamp!"
+    },
+    {
+     "file": "ch68_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Finish something of your own today: a project, a book, a puzzle, a level. Report the victory lap.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "69": {
+   "title": "Finale Day 19: Letters on the Launch Pad",
+   "lines": [
+    {
+     "file": "ch69_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a letter is allowed to grow up when you do. This week we update yours."
+    },
+    {
+     "file": "ch69_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Finished letters were carried to the Letter Vault's launch pad today, one by one, like tiny rockets. Yours has a red spine, a silver star stamp, and a year's worth of updates inside."
+    },
+    {
+     "file": "ch69_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The Vault Keeper saluted it. She does not salute most letters."
+    },
+    {
+     "file": "ch69_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"
+    },
+    {
+     "file": "ch69_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Final call for wishes: add, swap, or re-rank anything that needs it. After the next chapter, the letter goes to the sealing table.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "70": {
+   "title": "Finale Day 20: The Sealing Table",
+   "lines": [
+    {
+     "file": "ch70_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. The Vault Keeper is sharpening pencils. Read the scene, then do the mission."
+    },
+    {
+     "file": "ch70_02_narrator.mp3",
+     "who": "narrator",
+     "text": "At the sealing table, the Vault Keeper reads a letter one last time, front to back, including every changed-my-mind. Then she drips gold wax, presses the North Pole seal, and the letter becomes official."
+    },
+    {
+     "file": "ch70_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Yours is on the table. The wax is warming."
+    },
+    {
+     "file": "ch70_04_narrator.mp3",
+     "who": "narrator",
+     "text": "This is the moment the whole year was for."
+    },
+    {
+     "file": "ch70_05_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Take your time and write it true. Then tell me, and I will stamp it with a star."
+    },
+    {
+     "file": "ch70_06_narrator.mp3",
+     "who": "narrator",
+     "text": "Seal your letter: open the Letter tab, read the finished letter in the printable view, and print it or show it to your family. That is the official copy.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "71": {
+   "title": "Finale Day 21: Sealed and Delivered",
+   "lines": [
+    {
+     "file": "ch71_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. A scout who writes things down remembers them twice. This week's mission is an Elf Report."
+    },
+    {
+     "file": "ch71_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Your letter is sealed and in Santa's own reading pile, which is a small pile, on a big desk, next to a mug that says WORLD'S OKAYEST BOSS, a gift from the elves. The Star took the news and jumped a full brightness level."
+    },
+    {
+     "file": "ch71_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Four days to full glow."
+    },
+    {
+     "file": "ch71_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here. Captain reads every report. I stamp every report. Together we make it official!"
+    },
+    {
+     "file": "ch71_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File an Elf Report for Santa's reading pile: one sentence about what kind of year you had, and one about the year you want next.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "72": {
+   "title": "Finale Day 22: The Reindeer Stretch",
+   "lines": [
+    {
+     "file": "ch72_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Santa's orders this week are silly ones. Read the scene, then do the mission below."
+    },
+    {
+     "file": "ch72_02_narrator.mp3",
+     "who": "narrator",
+     "text": "The reindeer began their official Christmas Eve stretching routine, which takes three days and includes one exercise that is just napping with intent. The team is ready."
+    },
+    {
+     "file": "ch72_03_narrator.mp3",
+     "who": "narrator",
+     "text": "The sleigh is ready. The Star, the Observatory reports, is practically humming."
+    },
+    {
+     "file": "ch72_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy here! Do the silly thing, then tell me all about it. I will stamp it with the giggle stamp!"
+    },
+    {
+     "file": "ch72_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Do your own readiness routine: lay out tomorrow's or Christmas Eve's important things, then report your team as ready.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "73": {
+   "title": "Finale Day 23: Eve of the Eve",
+   "lines": [
+    {
+     "file": "ch73_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain speaking. Scouts, a kind act done on purpose charges a spark faster than anything. Here is your mission."
+    },
+    {
+     "file": "ch73_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Two days out, the Pole runs on pure teamwork: elves covering shifts, reindeer resting, cocoa appearing wherever anyone stands still for a minute. Nobody does Christmas alone, not even Santa."
+    },
+    {
+     "file": "ch73_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Joy's last kindness mission of the year is the simplest one there is."
+    },
+    {
+     "file": "ch73_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheer desk! Kind acts are my favorite kind of mail. Send it in and I will stamp it twice."
+    },
+    {
+     "file": "ch73_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Ask someone at home, 'What can I do to help?' and then actually do that thing. Report what it was.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "74": {
+   "title": "Finale Day 24: Christmas Eve, Full Glow",
+   "lines": [
+    {
+     "file": "ch74_01_captain.mp3",
+     "who": "captain",
+     "text": "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."
+    },
+    {
+     "file": "ch74_02_narrator.mp3",
+     "who": "narrator",
+     "text": "This morning the Wishlist Star reached full glow for the first time in years, and the light reached all the way to your street. A year of reports, missions, kindness, and honest letter updates did that."
+    },
+    {
+     "file": "ch74_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Santa leaves tonight with the best-informed sleigh in history, and Captain is coming home a Scout Trainer, mission complete."
+    },
+    {
+     "file": "ch74_04_joy.mp3",
+     "who": "joy",
+     "text": "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"
+    },
+    {
+     "file": "ch74_05_narrator.mp3",
+     "who": "narrator",
+     "text": "File the final Elf Report of the year: leave Santa and Captain a Christmas Eve message they will never forget.",
+     "as": "Your Mission",
+     "mission": true
+    }
+   ]
+  },
+  "75": {
+   "title": "Finale Day 25: The Letter Worked",
+   "lines": [
+    {
+     "file": "ch75_01_captain.mp3",
+     "who": "captain",
+     "text": "Captain here. Even leaders get silly orders sometimes. This week's mission is below."
+    },
+    {
+     "file": "ch75_02_narrator.mp3",
+     "who": "narrator",
+     "text": "Christmas morning, and somewhere in the happy chaos is a red-spined letter's worth of proof: a living letter works better than a frozen one. The Star is bright, the Vault is already opening a fresh drawer for next year, and Captain left one last note on the way out: 'Same time next year, Scouts."
+    },
+    {
+     "file": "ch75_03_narrator.mp3",
+     "who": "narrator",
+     "text": "Keep updating.'"
+    },
+    {
+     "file": "ch75_04_joy.mp3",
+     "who": "joy",
+     "text": "Joy, cheering! This one is supposed to be fun, so go have it. Report back for your gold stamp!"
+    },
+    {
+     "file": "ch75_05_narrator.mp3",
+     "who": "narrator",
+     "text": "Celebrate like a North Pole Scout: tell your family your favorite moment of the whole year-long mission, and eat something festive while doing it.",
+     "as": "Your Mission",
+     "mission": true
     }
    ]
   }

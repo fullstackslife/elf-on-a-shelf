@@ -273,213 +273,183 @@ function starPath(cx, cy, R, r, points, rot) {
   return d + "Z";
 }
 
-function elfInner(mood) {
-  mood = mood || "happy";
-  const g = nid("e");
-  let eyes, mouth, armR;
-  if (mood === "cheer") {
-    eyes = '<path d="M45 57 Q50 50 55 57" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>' +
-           '<path d="M65 57 Q70 50 75 57" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>';
-    mouth = '<path d="M49 69 Q60 84 71 69 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.5"/><path d="M53 75 Q60 79 67 75" stroke="#f58a8a" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    armR = '<path d="M80 97 Q96 90 99 76" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="73" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>';
-  } else if (mood === "wow") {
-    eyes = '<circle cx="50" cy="56" r="5.5" fill="#fff"/><circle cx="50" cy="56" r="3.4" fill="#2a1a12"/><circle cx="51.2" cy="54.8" r="1.2" fill="#fff"/>' +
-           '<circle cx="70" cy="56" r="5.5" fill="#fff"/><circle cx="70" cy="56" r="3.4" fill="#2a1a12"/><circle cx="71.2" cy="54.8" r="1.2" fill="#fff"/>';
-    mouth = '<ellipse cx="60" cy="73" rx="5" ry="5.5" fill="#7a1f1f"/>';
-    armR = '<path d="M80 98 Q95 103 97 114" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/><circle cx="98" cy="117" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>';
-  } else {
-    eyes = '<circle cx="50" cy="56" r="4.4" fill="#2a1a12"/><circle cx="51.3" cy="54.6" r="1.4" fill="#fff"/>' +
-           '<circle cx="70" cy="56" r="4.4" fill="#2a1a12"/><circle cx="71.3" cy="54.6" r="1.4" fill="#fff"/>';
-    mouth = '<path d="M50 69 Q60 78 70 69" fill="none" stroke="#5a2a1a" stroke-width="3" stroke-linecap="round"/>';
-    armR = '<path d="M80 98 Q95 103 97 114" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/><circle cx="98" cy="117" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>';
-  }
-  return '<defs>' +
+// Classic Elf on the Shelf dolls: red suit, white collar, red floppy pointed hat
+// with a white band and white pom, black belt, black shoes, red legs, pointed ears
+// that stick out to the sides, rosy cheeks, big friendly eyes, small smile.
+// Drawn in a 140 x 190 box, feet on the ground at y = 186.
+function elfArmSvg(pts, w) {
+  const d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+  return '<path d="' + d + '" fill="none" stroke="#6e0f18" stroke-width="' + (w + 3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="#d02633" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function elfHandSvg(p, skin) {
+  return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6.3" fill="' + skin + '" stroke="#d59a72" stroke-width="1.5"/>';
+}
+function elfShoeSvg(p, toeRight) {
+  return '<g transform="translate(' + p[0] + ' ' + p[1] + ')' + (toeRight ? "" : " scale(-1 1)") + '">' +
+    '<path d="M-7 -4 Q-7 -10 0 -9 L6 -4 Q16 -2 15 5 Q14 11 6 11 L-3 11 Q-9 10 -8 3 Z" fill="#1f1714" stroke="#0c0807" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M2 -6 Q9 -4 12 0" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>' +
+    '</g>';
+}
+function elfDoll(cfg) {
+  const g = nid("el");
+  const skin = "url(#" + g + "skin)";
+  const hat = "url(#" + g + "hat)";
+  const suit = "url(#" + g + "suit)";
+  const p = cfg;
+  const parts = [];
+  parts.push('<defs>' +
     '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d93541"/><stop offset="1" stop-color="#8f1520"/></linearGradient>' +
-    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa065"/><stop offset="1" stop-color="#157045"/></linearGradient>' +
-    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="60" cy="135" rx="30" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
-    // legs and boots
-    '<rect x="44" y="116" width="10" height="14" rx="4" fill="#2c7a4f"/>' +
-    '<rect x="66" y="116" width="10" height="14" rx="4" fill="#2c7a4f"/>' +
-    '<path d="M41 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
-    '<path d="M64 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
-    // left arm
-    '<path d="M40 97 Q25 102 27 114" fill="none" stroke="#1c8a57" stroke-width="11" stroke-linecap="round"/>' +
-    '<circle cx="27" cy="117" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    armR +
-    // tunic
-    '<path d="M40 90 Q60 82 80 90 L86 120 Q60 129 34 120 Z" fill="url(#' + g + 'coat)" stroke="#0f5232" stroke-width="2"/>' +
-    '<rect x="35" y="107" width="50" height="8" rx="2" fill="#3a2414"/>' +
-    '<rect x="54" y="105.5" width="12" height="11" rx="2.5" fill="none" stroke="#ffd166" stroke-width="3"/>' +
-    // collar
-    '<path d="M37 90 L44 97 L50 89 L56 97 L62 89 L68 97 L74 89 L81 97 L84 89 Q60 82 37 90 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2" stroke-linejoin="round"/>' +
-    // ears
-    '<path d="M32 55 L17 47 Q17 56 29 64 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M88 55 L103 47 Q103 56 91 64 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
-    // head
-    '<circle cx="60" cy="58" r="30" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    // hat
-    '<path d="M31 45 Q34 20 62 3 Q90 19 89 45 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
-    '<path d="' + starPath(62, 27, 8, 3.4, 5, 0.15) + '" fill="#ffd166" stroke="#c98a14" stroke-width="1"/>' +
-    '<path d="M29 45 Q60 33 91 45 Q92 52 88 52 Q60 42 32 52 Q28 52 29 45 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    '<circle cx="65" cy="6" r="7" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    // face
-    '<circle cx="44" cy="66" r="5.5" fill="#f58a8a" opacity=".5"/>' +
-    '<circle cx="76" cy="66" r="5.5" fill="#f58a8a" opacity=".5"/>' +
-    eyes +
-    '<ellipse cx="60" cy="64" rx="4.5" ry="3.6" fill="#e8a07e"/>' +
-    mouth;
+    '<linearGradient id="' + g + 'suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d22633"/><stop offset="1" stop-color="#98141f"/></linearGradient>' +
+    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#ffe4c9"/><stop offset="1" stop-color="' + (p.skin2 || "#f0b892") + '"/></radialGradient>' +
+    '</defs>');
+  parts.push('<g transform="translate(70 186) scale(' + p.scale + ') translate(-70 -186)">');
+  parts.push('<ellipse cx="70" cy="184" rx="36" ry="5" fill="rgba(0,0,0,.22)"/>');
+  // legs (red, bent knees)
+  parts.push('<path d="' + p.legL.map(function (q, i) { return (i ? "L" : "M") + q.join(" "); }).join(" ") + '" fill="none" stroke="#6e0f18" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>');
+  parts.push('<path d="' + p.legR.map(function (q, i) { return (i ? "L" : "M") + q.join(" "); }).join(" ") + '" fill="none" stroke="#6e0f18" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>');
+  parts.push('<path d="' + p.legL.map(function (q, i) { return (i ? "L" : "M") + q.join(" "); }).join(" ") + '" fill="none" stroke="#c9202b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>');
+  parts.push('<path d="' + p.legR.map(function (q, i) { return (i ? "L" : "M") + q.join(" "); }).join(" ") + '" fill="none" stroke="#c9202b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>');
+  // black shoes
+  parts.push(elfShoeSvg(p.legL[p.legL.length - 1], false));
+  parts.push(elfShoeSvg(p.legR[p.legR.length - 1], true));
+  // arms behind the suit
+  parts.push(elfArmSvg(p.armL, 10.5));
+  parts.push(elfArmSvg(p.armR, 10.5));
+  // suit body
+  parts.push('<path d="M55 86 Q70 80 85 86 L92 124 Q70 133 48 124 Z" fill="' + suit + '" stroke="#6e0f18" stroke-width="2" stroke-linejoin="round"/>');
+  // black belt with gold buckle
+  parts.push('<path d="M49.5 109 L90.5 109 L91.5 118 L48.5 118 Z" fill="#241713" stroke="#0c0807" stroke-width="1.2"/>');
+  parts.push('<rect x="64.5" y="108" width="11" height="11" rx="2" fill="#241713" stroke="#ffd166" stroke-width="2.6"/>');
+  parts.push('<path d="M67.5 113.5 H72.5" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>');
+  // hands
+  parts.push(elfHandSvg(p.armL[p.armL.length - 1], skin));
+  parts.push(elfHandSvg(p.armR[p.armR.length - 1], skin));
+  // white collar trim with pointed tips
+  parts.push('<path d="M54 85 L60 92 L66 85 L70 91 L74 85 L80 92 L86 85 Q70 79 54 85 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.4" stroke-linejoin="round"/>');
+  // pointed ears sticking out to the sides
+  parts.push('<path d="M48 54 Q35 47 28 44 Q29 57 45 65 Z" fill="' + skin + '" stroke="#d59a72" stroke-width="1.6" stroke-linejoin="round"/>');
+  parts.push('<path d="M92 54 Q105 47 112 44 Q111 57 95 65 Z" fill="' + skin + '" stroke="#d59a72" stroke-width="1.6" stroke-linejoin="round"/>');
+  parts.push('<path d="M43 55 Q36 51 32 49" fill="none" stroke="#e8a07e" stroke-width="2" stroke-linecap="round"/>');
+  parts.push('<path d="M97 55 Q104 51 108 49" fill="none" stroke="#e8a07e" stroke-width="2" stroke-linecap="round"/>');
+  // head
+  parts.push('<circle cx="70" cy="56" r="25" fill="' + skin + '" stroke="#d59a72" stroke-width="2"/>');
+  // rosy cheeks
+  parts.push('<circle cx="53" cy="67" r="5.4" fill="#f58a8a" opacity=".55"/>');
+  parts.push('<circle cx="87" cy="67" r="5.4" fill="#f58a8a" opacity=".55"/>');
+  // big friendly eyes
+  parts.push('<ellipse cx="59" cy="56" rx="5.2" ry="5.8" fill="#fff"/>');
+  parts.push('<circle cx="59.6" cy="56.6" r="3.5" fill="#3a241a"/><circle cx="60.8" cy="55" r="1.3" fill="#fff"/>');
+  parts.push('<ellipse cx="81" cy="56" rx="5.2" ry="5.8" fill="#fff"/>');
+  parts.push('<circle cx="80.4" cy="56.6" r="3.5" fill="#3a241a"/><circle cx="81.6" cy="55" r="1.3" fill="#fff"/>');
+  // brows
+  parts.push('<path d="M52.5 47.5 Q59 43.5 65 47" fill="none" stroke="#6b3a1e" stroke-width="2" stroke-linecap="round"/>');
+  parts.push('<path d="M75 47 Q81 43.5 87.5 47.5" fill="none" stroke="#6b3a1e" stroke-width="2" stroke-linecap="round"/>');
+  // tiny nose and mouth
+  parts.push('<ellipse cx="70" cy="64" rx="3" ry="2.4" fill="#e8a07e"/>');
+  parts.push(p.mouth);
+  // hat
+  parts.push(p.hatSvg(g, hat));
+  parts.push('</g>');
+  return parts.join("");
+}
+
+function elfHatSvg(kind, g, hat) {
+  const band = function (d) {
+    return '<path d="' + d + '" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.5" stroke-linejoin="round"/>';
+  };
+  const pom = function (x, y, r) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.7"/>' +
+      '<path d="M' + (x - r * 0.45) + ' ' + (y + r * 0.2) + ' Q' + x + ' ' + (y + r * 0.6) + ' ' + (x + r * 0.45) + ' ' + (y + r * 0.1) + '" fill="none" stroke="#d8c9ad" stroke-width="1.3" stroke-linecap="round"/>';
+  };
+  if (kind === "eye") {
+    // Ace: hat flops over one eye
+    return '<path d="M46 45 C50 24 64 8 80 4 C92 12 97 28 98 45 Q74 37 46 45 Z" fill="' + hat + '" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M80 4 C68 0 56 8 50 22 C45 33 45 48 52 60 C57 66 64 63 62 56 C57 46 57 34 62 25 C67 17 74 12 80 4 Z" fill="' + hat + '" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+      band("M45 47 Q72 38 99 46 L98 54 Q72 45 46 55 Z") +
+      pom(57, 65, 7);
+  }
+  if (kind === "up") {
+    // Joy: hat tip flicks up with the bounce
+    return '<path d="M44 45 C46 22 58 6 76 2 C86 10 90 22 90 34 C90 42 96 47 108 45 C101 54 92 52 86 46 Q70 38 44 45 Z" fill="' + hat + '" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="' + starPath(72, 24, 6.2, 2.6, 5, 0.1) + '" fill="#ffd166" stroke="#c98a14" stroke-width="1"/>' +
+      band("M42 47 Q70 37 98 47 L97 55 Q70 45 43 55 Z") +
+      pom(110, 43, 6.5);
+  }
+  if (kind === "bow") {
+    // Rose: floppy hat with a big bow
+    return '<path d="M43 45 C45 24 58 8 74 3 C86 8 92 20 93 32 C94 44 100 52 112 60 C103 61 96 56 91 48 Q70 40 43 45 Z" fill="' + hat + '" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+      band("M42 47 Q70 37 98 47 L97 55 Q70 45 43 55 Z") +
+      pom(114, 62, 6.5) +
+      '<path d="M52 38 Q32 20 21 31 Q23 47 52 43 Z" fill="#f06b9a" stroke="#a8305c" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M53 39 Q68 22 80 26 Q82 42 56 44 Z" fill="#f06b9a" stroke="#a8305c" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="53" cy="41" r="5.6" fill="#ff9fbe" stroke="#a8305c" stroke-width="2"/>' +
+      '<circle cx="34" cy="32" r="2" fill="#fff" opacity=".8"/>' +
+      '<circle cx="68" cy="33" r="2" fill="#fff" opacity=".8"/>';
+  }
+  // Captain: tall hat with the tip flopping over to the side
+  return '<path d="M43 45 C45 24 58 7 74 3 C86 8 92 20 93 32 C94 44 100 52 112 60 C103 61 96 56 91 48 Q70 40 43 45 Z" fill="' + hat + '" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="' + starPath(73, 25, 7, 3, 5, 0.12) + '" fill="#ffd166" stroke="#c98a14" stroke-width="1"/>' +
+    band("M42 47 Q70 37 98 47 L97 55 Q70 45 43 55 Z") +
+    pom(114, 62, 6.5);
+}
+
+const ELF_FACE_SMILE = '<path d="M63 70 Q70 76 77 70" fill="none" stroke="#8a3a2a" stroke-width="2.7" stroke-linecap="round"/>';
+const ELF_FACE_GRIN = '<path d="M61 69 Q70 81 79 69 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.4"/>' +
+  '<path d="M65 75 Q70 78.5 75 75" stroke="#f58a8a" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+const ELF_FACE_TOOTH = '<path d="M61 69 Q71 81 82 69 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.4"/>' +
+  '<rect x="67" y="69.6" width="7" height="4.4" rx="1.2" fill="#fffaf0"/>';
+
+// Captain: tall and sure, one hand on his hip, the other swinging.
+function captainInner() {
+  return elfDoll({
+    scale: 1, skin2: "#f0b892", mouth: ELF_FACE_SMILE,
+    armL: [[55, 93], [41, 106], [45, 121]],
+    armR: [[85, 93], [101, 103], [93, 116]],
+    legL: [[61, 127], [51, 150], [58, 172]],
+    legR: [[79, 127], [90, 150], [84, 172]],
+    hatSvg: function (g, hat) { return elfHatSvg("side", g, hat); }
+  });
+}
+
+// Joy: mid-bounce with both arms up and a big happy smile.
+function joyInner() {
+  return elfDoll({
+    scale: 0.95, skin2: "#f2bd97", mouth: ELF_FACE_GRIN,
+    armL: [[55, 93], [36, 80], [28, 58]],
+    armR: [[85, 93], [104, 80], [112, 58]],
+    legL: [[61, 127], [50, 143], [58, 166]],
+    legR: [[79, 127], [89, 151], [86, 173]],
+    hatSvg: function (g, hat) { return elfHatSvg("up", g, hat); }
+  });
+}
+
+// Rose: small, with a big bow on her hat.
+function roseInner() {
+  return elfDoll({
+    scale: 0.88, skin2: "#f4c2a0", mouth: ELF_FACE_SMILE,
+    armL: [[56, 94], [41, 104], [35, 117]],
+    armR: [[84, 94], [99, 104], [105, 117]],
+    legL: [[61, 128], [55, 152], [60, 172]],
+    legR: [[79, 128], [85, 152], [80, 172]],
+    hatSvg: function (g, hat) { return elfHatSvg("bow", g, hat); }
+  });
+}
+
+// Ace: small, with his hat flopped over one eye and a crooked grin.
+function aceInner() {
+  return elfDoll({
+    scale: 0.88, skin2: "#eeb488", mouth: ELF_FACE_TOOTH,
+    armL: [[55, 93], [38, 86], [27, 73]],
+    armR: [[85, 93], [98, 104], [103, 118]],
+    legL: [[61, 128], [54, 152], [59, 172]],
+    legR: [[79, 128], [88, 150], [83, 172]],
+    hatSvg: function (g, hat) { return elfHatSvg("eye", g, hat); }
+  });
 }
 
 function elfSVG(mood, bob) {
-  return '<svg viewBox="0 0 120 140" role="img" aria-label="Captain" class="' + (bob ? "elf-bob" : "") + '">' + elfInner(mood) + '</svg>';
-}
-
-// Captain: tall, straight black-blue coat, tall hat, calm and sure.
-function captainInner() {
-  const g = nid("cp");
-  return '<defs>' +
-    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d93541"/><stop offset="1" stop-color="#8f1520"/></linearGradient>' +
-    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4363ab"/><stop offset="1" stop-color="#22376c"/></linearGradient>' +
-    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="60" cy="136" rx="30" ry="4.2" fill="rgba(0,0,0,.2)"/>' +
-    '<rect x="44" y="121" width="12" height="11" rx="4" fill="#1d2f5c"/><rect x="64" y="121" width="12" height="11" rx="4" fill="#1d2f5c"/>' +
-    '<path d="M40 131 h18 v4 a3 3 0 0 1 -3 3 h-12 a3 3 0 0 1 -3 -3 Z" fill="#2a1a12"/>' +
-    '<path d="M62 131 h18 v4 a3 3 0 0 1 -3 3 h-12 a3 3 0 0 1 -3 -3 Z" fill="#2a1a12"/>' +
-    '<path d="M40 92 Q28 104 31 119" fill="none" stroke="#2f4a8a" stroke-width="11" stroke-linecap="round"/><circle cx="32" cy="122" r="6.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M80 92 Q92 104 89 119" fill="none" stroke="#2f4a8a" stroke-width="11" stroke-linecap="round"/><circle cx="88" cy="122" r="6.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M39 86 Q60 78 81 86 L86 126 Q60 133 34 126 Z" fill="url(#' + g + 'coat)" stroke="#16274e" stroke-width="2"/>' +
-    '<path d="M36 84 L42 88 L40 93 Z M84 84 L78 88 L80 93 Z" fill="#ffd166" stroke="#b07a12" stroke-width="1.2"/>' +
-    '<circle cx="60" cy="97" r="2.7" fill="#ffd166"/><circle cx="60" cy="108" r="2.7" fill="#ffd166"/><circle cx="60" cy="119" r="2.7" fill="#ffd166"/>' +
-    '<rect x="37" y="112" width="46" height="6" rx="2" fill="#16274e" opacity=".55"/>' +
-    '<path d="M38 86 L44 92 L50 85 L56 92 L60 86 L64 92 L70 85 L76 92 L82 86 Q60 78 38 86 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2" stroke-linejoin="round"/>' +
-    '<path d="M34 46 L19 38 Q19 47 31 55 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M86 46 L101 38 Q101 47 89 55 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="50" r="27" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    // tall straight hat
-    '<path d="M33 38 L37 8 Q60 0 83 8 L87 38 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
-    '<rect x="34" y="29" width="52" height="7" fill="#ffd166" stroke="#b07a12" stroke-width="1.2"/>' +
-    '<path d="' + starPath(60, 19, 7.5, 3.2, 5, 0) + '" fill="#fff3c4" stroke="#b07a12" stroke-width="1"/>' +
-    '<ellipse cx="60" cy="39" rx="29" ry="6.5" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    '<circle cx="60" cy="6" r="6.5" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    '<circle cx="45" cy="58" r="4.8" fill="#f58a8a" opacity=".42"/><circle cx="75" cy="58" r="4.8" fill="#f58a8a" opacity=".42"/>' +
-    '<path d="M44 46 L54 45 M66 45 L76 46" stroke="#4a3426" stroke-width="2.4" stroke-linecap="round"/>' +
-    '<circle cx="50" cy="51" r="3.8" fill="#2a1a12"/><circle cx="51" cy="50" r="1.2" fill="#fff"/>' +
-    '<circle cx="70" cy="51" r="3.8" fill="#2a1a12"/><circle cx="71" cy="50" r="1.2" fill="#fff"/>' +
-    '<ellipse cx="60" cy="57" rx="4" ry="3.2" fill="#e8a07e"/>' +
-    '<path d="M51 64 Q60 69 69 64" fill="none" stroke="#5a2a1a" stroke-width="2.8" stroke-linecap="round"/>' +
-    '<path d="M30 88 L36 94 M90 88 L84 94" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>';
-}
-
-// Joy: bright green coat, arms up, big open smile, bell on the hat.
-function joyInner() {
-  const g = nid("jy");
-  return '<defs>' +
-    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0434f"/><stop offset="1" stop-color="#9c1b26"/></linearGradient>' +
-    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35b673"/><stop offset="1" stop-color="#1a7d4f"/></linearGradient>' +
-    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="60" cy="135" rx="30" ry="4.2" fill="rgba(0,0,0,.2)"/>' +
-    '<rect x="44" y="117" width="10" height="13" rx="4" fill="#2c7a4f"/><rect x="66" y="117" width="10" height="13" rx="4" fill="#2c7a4f"/>' +
-    '<path d="M41 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
-    '<path d="M64 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
-    '<path d="M41 94 Q25 86 21 71" fill="none" stroke="#22a061" stroke-width="11" stroke-linecap="round"/><circle cx="20" cy="67" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M79 94 Q95 86 99 71" fill="none" stroke="#22a061" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="67" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M40 90 Q60 82 80 90 L86 120 Q60 129 34 120 Z" fill="url(#' + g + 'coat)" stroke="#0f5232" stroke-width="2"/>' +
-    '<path d="M35 115 Q60 124 85 115" fill="none" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="' + starPath(60, 102, 7.5, 3.2, 5, 0) + '" fill="#ffd166" stroke="#b07a12" stroke-width="1"/>' +
-    '<path d="M37 90 L44 97 L50 89 L56 97 L62 89 L68 97 L74 89 L81 97 L84 89 Q60 82 37 90 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2" stroke-linejoin="round"/>' +
-    '<path d="M32 52 L17 44 Q17 53 29 61 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M88 52 L103 44 Q103 53 91 61 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="56" r="29" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    '<path d="M30 44 Q34 16 64 2 Q92 18 90 44 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
-    '<path d="M29 44 Q60 32 91 44 Q92 51 88 51 Q60 41 32 51 Q28 51 29 44 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    '<circle cx="67" cy="4" r="6.5" fill="#ffd166" stroke="#b07a12" stroke-width="1.6"/><path d="M67 4 V7" stroke="#b07a12" stroke-width="1.6"/>' +
-    '<circle cx="43" cy="64" r="5.6" fill="#f58a8a" opacity=".55"/><circle cx="77" cy="64" r="5.6" fill="#f58a8a" opacity=".55"/>' +
-    '<path d="M44 54 Q50 47 56 54" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M64 54 Q70 47 76 54" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>' +
-    '<ellipse cx="60" cy="61" rx="4" ry="3.2" fill="#e8a07e"/>' +
-    '<path d="M48 66 Q60 82 72 66 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.5"/>' +
-    '<path d="M53 73 Q60 77 67 73" stroke="#f58a8a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-    '<path d="M14 34 L16.5 40 L23 41 L18 45 L19.5 51 L14 48 L8.5 51 L10 45 L5 41 L11.5 40 Z" fill="#ffe08a" opacity=".9"/>' +
-    '<path d="M106 46 L108 50.5 L113 51.2 L109.3 54.4 L110.4 59 L106 56.6 L101.6 59 L102.7 54.4 L99 51.2 L104 50.5 Z" fill="#ffe08a" opacity=".8"/>';
-}
-
-// Rose: small, big pink bow, big eyes, player 1's baby elf.
-function roseInner() {
-  const g = nid("ro");
-  return '<defs>' +
-    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0434f"/><stop offset="1" stop-color="#9c1b26"/></linearGradient>' +
-    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f27a97"/><stop offset="1" stop-color="#c93e63"/></linearGradient>' +
-    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="60" cy="136" rx="24" ry="4" fill="rgba(0,0,0,.2)"/>' +
-    '<rect x="47" y="122" width="8" height="9" rx="3" fill="#b3202a"/><rect x="65" y="122" width="8" height="9" rx="3" fill="#b3202a"/>' +
-    '<path d="M45 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#7a1420"/>' +
-    '<path d="M63 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#7a1420"/>' +
-    '<path d="M46 108 Q35 112 35 120" fill="none" stroke="#e26b8a" stroke-width="8" stroke-linecap="round"/><circle cx="35" cy="122" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
-    '<path d="M74 108 Q85 112 85 120" fill="none" stroke="#e26b8a" stroke-width="8" stroke-linecap="round"/><circle cx="85" cy="122" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
-    '<path d="M44 106 Q60 100 76 106 L81 128 Q60 133 39 128 Z" fill="url(#' + g + 'coat)" stroke="#8f2647" stroke-width="2"/>' +
-    '<path d="M46 106 L52 111 L56 105 L60 111 L64 105 L68 111 L74 106 Q60 100 46 106 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.1" stroke-linejoin="round"/>' +
-    '<path d="M39 132 L43 123 L47 132 Z M73 132 L77 123 L81 132 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.1"/>' +
-    '<circle cx="38" cy="92" r="8" fill="#a8562e" stroke="#7a3a1c" stroke-width="1.6"/><circle cx="82" cy="92" r="8" fill="#a8562e" stroke="#7a3a1c" stroke-width="1.6"/>' +
-    '<path d="M40 86 L27 79 Q27 88 37 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<path d="M80 86 L93 79 Q93 88 83 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="88" r="24" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    '<path d="M41 74 Q48 60 62 58 Q78 62 80 76 Q62 68 41 74 Z" fill="#a8562e" stroke="#7a3a1c" stroke-width="1.5"/>' +
-    // little hat
-    '<path d="M44 68 Q48 52 62 48 Q74 54 78 68 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="1.8" stroke-linejoin="round"/>' +
-    '<ellipse cx="61" cy="68" rx="20" ry="4.6" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.4"/>' +
-    // big pink bow
-    '<path d="M60 58 Q36 36 26 50 Q24 66 60 62 Z" fill="#f06b9a" stroke="#a8305c" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<path d="M60 58 Q86 34 96 48 Q98 66 60 62 Z" fill="#f06b9a" stroke="#a8305c" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="59" r="7" fill="#ff9fbe" stroke="#a8305c" stroke-width="2.2"/>' +
-    '<circle cx="40" cy="50" r="2.2" fill="#fff" opacity=".8"/><circle cx="81" cy="48" r="2.2" fill="#fff" opacity=".8"/>' +
-    '<circle cx="43" cy="98" r="5" fill="#f58a8a" opacity=".55"/><circle cx="77" cy="98" r="5" fill="#f58a8a" opacity=".55"/>' +
-    '<circle cx="50" cy="88" r="5" fill="#fff"/><circle cx="50" cy="88" r="3.2" fill="#2a1a12"/><circle cx="51.2" cy="86.8" r="1.2" fill="#fff"/>' +
-    '<circle cx="70" cy="88" r="5" fill="#fff"/><circle cx="70" cy="88" r="3.2" fill="#2a1a12"/><circle cx="71.2" cy="86.8" r="1.2" fill="#fff"/>' +
-    '<path d="M44 81 Q50 77 55 81 M65 81 Q70 77 76 81" fill="none" stroke="#6b3a1e" stroke-width="2" stroke-linecap="round"/>' +
-    '<ellipse cx="60" cy="94" rx="3.4" ry="2.7" fill="#e8a07e"/>' +
-    '<path d="M53 100 Q60 106 67 100" fill="none" stroke="#8a3a2a" stroke-width="2.6" stroke-linecap="round"/>';
-}
-
-// Ace: small, crooked hat, big grin, player 2's baby elf.
-function aceInner() {
-  const g = nid("ac");
-  return '<defs>' +
-    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0434f"/><stop offset="1" stop-color="#9c1b26"/></linearGradient>' +
-    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35b673"/><stop offset="1" stop-color="#1a7d4f"/></linearGradient>' +
-    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="60" cy="136" rx="24" ry="4" fill="rgba(0,0,0,.2)"/>' +
-    '<rect x="47" y="122" width="8" height="9" rx="3" fill="#2c7a4f"/><rect x="65" y="122" width="8" height="9" rx="3" fill="#2c7a4f"/>' +
-    '<path d="M45 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#5a3418"/>' +
-    '<path d="M63 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#5a3418"/>' +
-    '<path d="M46 108 Q33 100 30 88" fill="none" stroke="#22a061" stroke-width="8" stroke-linecap="round"/><circle cx="29" cy="85" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
-    '<path d="M74 108 Q87 114 89 123" fill="none" stroke="#22a061" stroke-width="8" stroke-linecap="round"/><circle cx="89" cy="125" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
-    '<path d="M44 106 Q60 100 76 106 L81 128 Q60 133 39 128 Z" fill="url(#' + g + 'coat)" stroke="#0f5232" stroke-width="2"/>' +
-    '<path d="M46 106 L52 111 L56 105 L60 111 L64 105 L68 111 L74 106 Q60 100 46 106 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.1" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="118" r="2.2" fill="#ffd166"/>' +
-    '<path d="M40 86 L27 79 Q27 88 37 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<path d="M80 86 L93 79 Q93 88 83 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="88" r="24" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    // crooked hat, tipped to one side
-    '<g transform="rotate(-17 60 70)">' +
-    '<path d="M38 70 Q42 46 64 36 Q82 46 84 70 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
-    '<ellipse cx="61" cy="70" rx="26" ry="6" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    '<circle cx="66" cy="37" r="6" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
-    '<path d="M52 56 L54.6 62 L61 62.8 L56.4 67 L57.6 73 L52 70 L46.4 73 L47.6 67 L43 62.8 L49.4 62 Z" fill="#ffd166" opacity=".95"/>' +
-    '</g>' +
-    '<path d="M42 79 Q47 76 51 79" fill="none" stroke="#6b3a1e" stroke-width="2" stroke-linecap="round"/>' +
-    '<circle cx="43" cy="98" r="5" fill="#f58a8a" opacity=".55"/><circle cx="77" cy="98" r="5" fill="#f58a8a" opacity=".55"/>' +
-    '<circle cx="49" cy="88" r="4.2" fill="#2a1a12"/><circle cx="50.2" cy="86.8" r="1.3" fill="#fff"/>' +
-    '<circle cx="71" cy="88" r="4.2" fill="#2a1a12"/><circle cx="72.2" cy="86.8" r="1.3" fill="#fff"/>' +
-    '<ellipse cx="60" cy="94" rx="3.4" ry="2.7" fill="#e8a07e"/>' +
-    '<path d="M50 99 Q60 108 70 99 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.4"/>' +
-    '<rect x="56" y="99.5" width="4.4" height="4.4" rx="1" fill="#fffaf0"/>' +
-    '<path d="M12 62 L14 67 L19 67.8 L15.4 71 L16.4 76 L12 73.6 L7.6 76 L8.6 71 L5 67.8 L10 67 Z" fill="#ffe08a" opacity=".85"/>';
+  return '<svg viewBox="0 0 140 190" role="img" aria-label="Captain" class="' + (bob ? "elf-bob" : "") + '">' + captainInner() + '</svg>';
 }
 
 function mrsInner() {
@@ -547,7 +517,7 @@ function reindeerInner() {
 
 function castSVG(who, bob) {
   const wrap = function (inner, label) {
-    return '<svg viewBox="0 0 120 140" role="img" aria-label="' + label + '" class="' + (bob ? "elf-bob" : "") + '">' + inner + '</svg>';
+    return '<svg viewBox="0 0 140 190" role="img" aria-label="' + label + '" class="' + (bob ? "elf-bob" : "") + '">' + inner + '</svg>';
   };
   if (who === "captain") return wrap(captainInner(), "Captain");
   if (who === "joy") return wrap(joyInner(), "Joy");
@@ -813,7 +783,7 @@ function bannerSVG(location, lit) {
     '<path d="M0 102 Q90 84 180 98 Q280 82 360 102 V132 H0 Z" fill="#dfeaf8"/>' +
     '<ellipse cx="252" cy="92" rx="66" ry="48" fill="url(#' + g + 'l)"/>' +
     '<g transform="translate(252 116) scale(1.18)">' + art + '</g>' +
-    '<g transform="translate(34 56) scale(0.52)">' + captainInner() + '</g>' +
+    '<g transform="translate(10 12) scale(0.6)">' + captainInner() + '</g>' +
     '<g fill="#fff" opacity=".9"><circle cx="30" cy="24" r="2"/><circle cx="78" cy="52" r="1.6"/><circle cx="130" cy="20" r="1.8"/><circle cx="168" cy="46" r="1.5"/><circle cx="212" cy="18" r="1.8"/><circle cx="92" cy="80" r="1.6"/><circle cx="160" cy="86" r="1.4"/><circle cx="286" cy="58" r="1.8"/><circle cx="342" cy="84" r="1.6"/><circle cx="18" cy="72" r="1.5"/></g>' +
     '</svg>';
 }
@@ -926,17 +896,33 @@ function badgeList() {
   ];
 }
 
+function earnedBadgeIds() {
+  return badgeList().filter(function (b) { return b.earned; }).map(function (b) { return b.id; });
+}
+function announceBadges(beforeIds) {
+  const fresh = badgeList().filter(function (b) { return b.earned && beforeIds.indexOf(b.id) < 0; });
+  if (fresh.length) {
+    setTimeout(function () { Sound.sfx("sfx_badge", 0.85); }, 250);
+    toast("New badge: " + fresh.map(function (b) { return b.name; }).join(", ") + "!");
+  }
+}
+
 // ---------- Views ----------
 let homeGreeted = false;
 let lastBells = 0;
 function maybeHomeGreeting() {
   if (homeGreeted || !state.setupDone) return;
   homeGreeted = true;
-  const n = dayNumber(todayStr());
-  const elves = ["captain", "joy", "rose", "ace"];
-  const elf = elves[((n % 4) + 4) % 4];
-  const idx = ((n % 4) + 4) % 4 + 1;
-  Sound.voice(elf + "_home_0" + idx);
+  const today = todayStr();
+  const v = ((dayNumber(today) % 2) + 2) % 2 + 1;
+  const ch = currentChapter();
+  let name;
+  if (logStreak() >= 2) name = "greet_streak_0" + v;
+  else if (dayHasAny(today)) name = "greet_log_0" + v;
+  else if (ch && isUnlocked(ch) && completedCount() > 0) name = "greet_wait_0" + v;
+  else if (completedCount() > 0) name = "greet_star_0" + v;
+  else name = "greet_wait_0" + v;
+  Sound.voice(name);
 }
 
 function showView(name, opts) {
@@ -1117,8 +1103,6 @@ function openChapter(id) {
   renderReader();
   showView("chapter");
   Sound.sfx("sfx_page", 0.7);
-  const openIdx = ((id - 1) % 5) + 1;
-  setTimeout(function () { Sound.voice("captain_open_0" + openIdx); }, 200);
 }
 
 function renderReader() {
@@ -1154,7 +1138,7 @@ function renderReader() {
     }
   });
   html += '</div>' +
-    '<div class="mission-box"><div class="m-label">' + uiIcon("scroll") + 'Your Mission</div><p>' + esc(fillNames(ch.mission)) + '</p></div>';
+    '<div class="mission-box beat-line" data-beat="' + (ch.beats ? ch.beats.length : 0) + '"><div class="m-label">' + uiIcon("scroll") + 'Your Mission</div><p>' + esc(fillNames(ch.mission)) + '</p></div>';
 
   if (doneRec) {
     html += '<div class="done-banner"><strong>Mission complete!</strong>Done by ' + esc(state.players[doneRec.player].name) + ' on ' + prettyDate(doneRec.date) +
@@ -1264,7 +1248,7 @@ function playReadLine(token, idx) {
   }
   syncReadControls();
   let el = null;
-  try { el = new Audio(AUDIO_BASE + "story/" + lines[idx].file); } catch (e) { el = null; }
+  try { el = new Audio(); el.preload = "none"; el.src = AUDIO_BASE + "story/" + lines[idx].file; } catch (e) { el = null; }
   if (!el) { markLineRead(token, idx); return; }
   readState.audio = el;
   el.volume = 1;
@@ -1430,6 +1414,8 @@ function renderReports() {
 const TYPE_LABELS_REPORT = { kind: "Kind", helpful: "Helpful", funny: "Funny", proud: "Proud" };
 
 function renderBadges() {
+  const be = document.getElementById("badgeElf");
+  if (be) be.innerHTML = castSVG("joy", true);
   document.getElementById("badgeGrid").innerHTML = badgeList().map(function (b) {
     return '<div class="badge' + (b.earned ? " earned" : "") + '"><div class="badge-art">' + badgeArt(b.id) + '</div>' +
       '<strong>' + esc(b.name) + '</strong><p>' + esc(b.desc) + '</p>' +
@@ -1479,7 +1465,7 @@ function sparkleField() {
   return html + '</div>';
 }
 
-function showCelebration(ch, playerIdx, res, note) {
+function showCelebration(ch, playerIdx, res, note, newLoc) {
   const ov = document.getElementById("overlay");
   const p = state.players[playerIdx];
   let html = '<div class="celebrate-card">' + sparkleField() +
@@ -1504,13 +1490,16 @@ function showCelebration(ch, playerIdx, res, note) {
   ov.classList.remove("hidden");
 
   const celWho = ch.id % 2 ? "captain" : "joy";
-  Sound.sfx("sfx_sparkle", 0.7);
+  Sound.sfx("sfx_mission", 0.8);
   if (res.rankUp) {
-    setTimeout(function () { Sound.sfx("sfx_medal", 0.75); }, 250);
-    setTimeout(function () { Sound.voice(celWho + "_celebrate_02"); }, 700);
+    setTimeout(function () { Sound.sfx("sfx_medal", 0.75); }, 480);
+    setTimeout(function () { Sound.voice(celWho + "_celebrate_02"); }, 1100);
   } else {
-    setTimeout(function () { Sound.sfx("sfx_stamp", 0.85); }, 300);
-    setTimeout(function () { Sound.voice(celWho + "_celebrate_01"); }, 850);
+    setTimeout(function () { Sound.sfx("sfx_stamp", 0.85); }, 480);
+    setTimeout(function () { Sound.voice(celWho + "_celebrate_01"); }, 1100);
+  }
+  if (newLoc) {
+    setTimeout(function () { Sound.sfx("sfx_building", 0.8); }, 900);
   }
 
   // XP count up
@@ -1528,7 +1517,6 @@ function showCelebration(ch, playerIdx, res, note) {
   document.getElementById("celebrateClose").addEventListener("click", function () {
     closeOverlay();
     showView("home");
-    Sound.voice("joy_close_0" + ((ch.id % 5) + 1));
   });
 }
 
@@ -1804,12 +1792,15 @@ function saveDaily(date, pi, g, l) {
     state.dailyXp[xpKey] = true;
     res = awardXP(pi, XP_DAILY);
   }
+  const badgesBefore = earnedBadgeIds();
   saveState();
   calSelected = date;
   render();
   const babyKey = pi === 0 ? "rose" : "ace";
   const reactIdx = ((dayIndex(date) + pi * 3) % 6 + 6) % 6 + 1;
+  Sound.sfx("sfx_log", 0.8);
   Sound.voice(babyKey + "_log_0" + reactIdx, 1, { after: "captain_log_0" + reactIdx, afterVol: 0.92, then: babyKey + "_celebrate_01", thenVol: 0.85 });
+  announceBadges(badgesBefore);
   const el = document.getElementById("daily-" + date + "-" + pi);
   if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
   if (res && res.rankUp) {
@@ -2075,10 +2066,12 @@ document.addEventListener("click", function () { Sound.unlock(); }, true);
 document.addEventListener("keydown", function () { Sound.unlock(); }, true);
 
 // One soft tap for every button, link, summary, or map building.
+const NO_TAP_SELECTOR = "#readPlay, #readPause, #readStop, #soundBtn, #celebrateClose, #reactClose, #rankClose, #printBtn, [data-open-chapter], [data-goto-view], form button[type=submit], .tab[data-view='log']";
 document.addEventListener("click", function (e) {
   if (!state.sound) return;
   const b = e.target.closest("button, a, summary, .bld");
   if (!b || b.disabled) return;
+  if (b.matches(NO_TAP_SELECTOR) || b.closest(NO_TAP_SELECTOR)) return;
   Sound.tap();
 });
 
@@ -2128,7 +2121,7 @@ document.querySelectorAll(".tab").forEach(function (btn) {
   btn.addEventListener("click", function () {
     if (btn.dataset.view === "chapters") { readerChapterId = null; }
     showView(btn.dataset.view);
-    Sound.tap();
+    if (btn.dataset.view !== "log") Sound.tap();
   });
 });
 
@@ -2175,11 +2168,20 @@ document.addEventListener("submit", function (e) {
   const ch = CHAPTERS.find(function (c) { return c.id === id; });
   const playerIdx = +(form.querySelector('[name="player"]:checked') || { value: 0 }).value;
   const note = form.querySelector('[name="note"]').value.trim();
+  const badgesBefore = earnedBadgeIds();
+  const streakBefore = streak();
+  const locWasLit = CHAPTERS.some(function (c) { return c.location === ch.location && state.completed[c.id]; });
   state.completed[id] = { player: playerIdx, note: note, date: todayStr() };
   const res = awardXP(playerIdx, XP_CHAPTER);
   saveState();
   render();
-  showCelebration(ch, playerIdx, res, note);
+  const newLoc = !locWasLit;
+  showCelebration(ch, playerIdx, res, note, newLoc);
+  announceBadges(badgesBefore);
+  const streakAfter = streak();
+  if (streakAfter > streakBefore && streakAfter >= 3 && (streakAfter === 3 || streakAfter % 5 === 0)) {
+    setTimeout(function () { Sound.sfx("sfx_streak", 0.85); toast("Chapter streak: " + streakAfter + " in a row!"); }, 1500);
+  }
 });
 
 // Report form
@@ -2189,12 +2191,14 @@ document.getElementById("reportForm").addEventListener("submit", function (e) {
   const type = document.getElementById("reportType").value;
   const text = document.getElementById("reportText").value.trim();
   if (!text) return;
+  const badgesBefore = earnedBadgeIds();
   state.reports.push({ id: Date.now(), player: playerIdx, type: type, text: text, date: todayStr() });
   const res = awardXP(playerIdx, XP_REPORT);
   saveState();
   document.getElementById("reportText").value = "";
   render();
   showReaction(type, playerIdx, res);
+  announceBadges(badgesBefore);
 });
 
 // Letter: add wish
@@ -2208,6 +2212,7 @@ document.getElementById("wishForm").addEventListener("submit", function (e) {
     toast("All wish slots are full. Level up to earn another slot.");
     return;
   }
+  const badgesBefore = earnedBadgeIds();
   p.wishes.push({ text: text, why: why });
   state.letterChanges++;
   const res = awardXP(letterPlayer, XP_LETTER);
@@ -2216,6 +2221,7 @@ document.getElementById("wishForm").addEventListener("submit", function (e) {
   document.getElementById("wishWhy").value = "";
   render();
   Sound.sfx("sfx_sparkle", 0.5);
+  announceBadges(badgesBefore);
   if (res.rankUp) toast("New rank: " + RANKS[res.to].name + "! A new wish slot opened.");
   else toast("Wish added to your living letter. +" + XP_LETTER + " XP.");
 });
@@ -2234,12 +2240,14 @@ document.getElementById("wishList").addEventListener("click", function (e) {
     saveState(); render();
   } else if (changedBtn) {
     const i = +changedBtn.dataset.changed;
+    const badgesBefore0 = earnedBadgeIds();
     const item = p.wishes.splice(i, 1)[0];
     p.changed.push(item);
     state.letterChanges++;
     const res = awardXP(letterPlayer, XP_LETTER);
     saveState(); render();
     Sound.sfx("sfx_sparkle", 0.5);
+    announceBadges(badgesBefore0);
     toast(res.rankUp ? "New rank: " + RANKS[res.to].name + "! A new wish slot opened." : "Retired with honors to Changed My Mind. +" + XP_LETTER + " XP.");
   } else if (removeBtn) {
     const i = +removeBtn.dataset.remove;
@@ -2254,6 +2262,7 @@ document.getElementById("letterP1").addEventListener("click", function () { lett
 
 document.getElementById("printBtn").addEventListener("click", function () {
   buildPrintLetter();
+  Sound.sfx("sfx_seal", 0.85);
   window.print();
 });
 
@@ -2340,8 +2349,9 @@ document.getElementById("calNext").addEventListener("click", function () {
 document.addEventListener("click", function (e) {
   const go = e.target.closest("[data-goto-view]");
   if (!go) return;
-  showView(go.getAttribute("data-goto-view"));
-  Sound.tap();
+  const targetView = go.getAttribute("data-goto-view");
+  showView(targetView);
+  if (targetView !== "log") Sound.tap();
 });
 
 // Close overlay when tapping the dark backdrop (not the card)
