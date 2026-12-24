@@ -32,19 +32,18 @@
   <div class="setup-elf">
     <div id="setupElfArt" class="elf-art"></div>
     <div class="bubble bubble-setup">
-      <strong>Hi! I am your elf.</strong>
-      The North Pole sent me to live at your house. What should the kids call me?
+      <strong>Scouts! Captain here.</strong>
+      Santa sent my team to your house for the whole year. Now and then I bring a mission. Joy files the reports. The babies learn from you.
       <span class="bubble-tail"></span>
     </div>
   </div>
   <div class="paper setup-paper">
-    <h1 class="display">Scout Training Begins</h1>
-    <p>Santa's Wishlist Star is fading. Kids write one letter and never update it. So Santa sends an elf to help you build a <strong>living letter</strong>, one chapter at a time, all year long.</p>
-    <label for="setupElf">Your elf's name</label>
-    <input id="setupElf" type="text" maxlength="30" placeholder="Example: Jingles" autocomplete="off">
-    <label for="setupP1">Player 1 name</label>
+    <h1 class="display">Meet Your Elves</h1>
+    <div id="setupCast" class="cast-grid"></div>
+    <p>Santa's Wishlist Star is fading. Kids write one letter and never update it. So four elves move in to help you build a <strong>living letter</strong>, one chapter at a time, all year long.</p>
+    <label for="setupP1">Player 1 name <span class="label-note">Rose is your baby elf</span></label>
     <input id="setupP1" type="text" maxlength="30" placeholder="Player 1" autocomplete="off">
-    <label for="setupP2">Player 2 name</label>
+    <label for="setupP2">Player 2 name <span class="label-note">Ace is your baby elf</span></label>
     <input id="setupP2" type="text" maxlength="30" placeholder="Player 2" autocomplete="off">
     <button id="startBtn" class="btn big primary" type="button">Start the Adventure</button>
     <p class="fineprint">No account. No sign-in. Everything is saved only on this device.</p>
@@ -56,11 +55,12 @@
   <section id="view-home" class="view">
     <div class="hero">
       <div class="hero-elf">
-        <button id="homeElfBtn" class="elf-btn" type="button" aria-label="Tap your elf">
+        <button id="homeElfBtn" class="elf-btn" type="button" aria-label="Tap Captain">
           <span id="homeElfArt" class="elf-art"></span>
         </button>
         <div id="elfBubble" class="bubble" aria-live="polite"><span id="elfBubbleText"></span><span class="bubble-tail"></span></div>
       </div>
+      <div id="castStrip" class="cast-strip"></div>
       <div class="star-stage">
         <div id="starArt" class="star-art"></div>
         <p id="starText" class="star-text"></p>
@@ -70,15 +70,14 @@
       <p id="streakText" class="streak"></p>
     </div>
 
+    <div id="dailyTeaser" class="paper daily-teaser"></div>
     <div id="currentChapter" class="paper chapter-teaser"></div>
 
     <details class="paper settings">
       <summary>Scout Settings</summary>
-      <label for="setElf">Elf name</label>
-      <input id="setElf" type="text" maxlength="30" autocomplete="off">
-      <label for="setP1">Player 1 name</label>
+      <label for="setP1">Player 1 name <span class="label-note">Rose's kid</span></label>
       <input id="setP1" type="text" maxlength="30" autocomplete="off">
-      <label for="setP2">Player 2 name</label>
+      <label for="setP2">Player 2 name <span class="label-note">Ace's kid</span></label>
       <input id="setP2" type="text" maxlength="30" autocomplete="off">
       <button id="saveNamesBtn" class="btn" type="button">Save Names</button>
       <button id="resetBtn" class="btn danger" type="button">Reset Save</button>
@@ -155,7 +154,7 @@
   <section id="view-reports" class="view hidden">
     <div class="paper">
       <h2 class="display">File an Elf Report</h2>
-      <p class="muted">Tell your elf what he missed. Reports earn 10 Sparkle XP.</p>
+      <p class="muted">Tell Captain and Joy what they missed. Reports earn 10 Sparkle XP, and Joy stamps every one.</p>
       <form id="reportForm" class="stack">
         <label for="reportPlayer">Who is reporting?</label>
         <select id="reportPlayer"></select>
@@ -166,7 +165,7 @@
           <option value="funny">Funny</option>
           <option value="proud">Proud</option>
         </select>
-        <label for="reportText">What did the elf see?</label>
+        <label for="reportText">What did Captain and Joy miss?</label>
         <textarea id="reportText" rows="3" maxlength="300" placeholder="Today I..." required></textarea>
         <button class="btn primary big" type="submit">Send Report to the North Pole (+10 XP)</button>
       </form>
@@ -186,10 +185,43 @@
     <div id="badgeGrid" class="badge-grid"></div>
   </section>
 
+  <!-- DAILY SPARK / LOGBOOK -->
+  <section id="view-log" class="view hidden">
+    <div class="paper">
+      <h2 class="display">Daily Spark</h2>
+      <p class="muted">Every night, tell your baby elf two things. It takes one minute, and it teaches them a little more about you. A missed night costs nothing. You can fill in any past day.</p>
+      <p id="dailySummary" class="daily-summary"></p>
+    </div>
+    <div id="dailyExtra" class="paper extra-card"></div>
+    <div id="dailyCards"></div>
+    <div class="paper cal-card">
+      <h3 class="cal-title">The Logbook</h3>
+      <div class="cal-nav">
+        <button id="calPrev" class="btn small" type="button" aria-label="Month before">Prev</button>
+        <span id="calMonth" class="cal-month"></span>
+        <button id="calNext" class="btn small" type="button" aria-label="Month after">Next</button>
+      </div>
+      <div class="cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div id="calGrid" class="cal-grid"></div>
+      <p class="cal-key"><i class="dot dot-full"></i> both kids logged <i class="dot dot-half"></i> one kid logged <i class="dot dot-today"></i> today</p>
+      <div id="calDetail" class="cal-detail" aria-live="polite"></div>
+    </div>
+    <div class="paper sky-card">
+      <h3 class="cal-title">Our Year Sky</h3>
+      <p class="muted small">Every night you log puts one star in your sky. By December 2027 it can be full.</p>
+      <div id="yearSky" class="sky-art"></div>
+      <p id="skyCaption" class="muted small center"></p>
+    </div>
+  </section>
+
   <nav class="tabs" aria-label="Main">
     <button class="tab active" data-view="home" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11" /><path d="M5 10 V20 H19 V10" /><path d="M10 20 V14 H14 V20" /></svg>
       <span>Home</span>
+    </button>
+    <button class="tab" data-view="log" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10 H21" /><path d="M8 3 V7" /><path d="M16 3 V7" /><path d="M12 14 L13.4 16.8 L16.5 17.2 L14.2 19.4 L14.8 22.5 L12 20.9 L9.2 22.5 L9.8 19.4 L7.5 17.2 L10.6 16.8 Z" /></svg>
+      <span>Log</span>
     </button>
     <button class="tab" data-view="chapters" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5 C6 4 9 4 12 6 C15 4 18 4 20 5 V19 C18 18 15 18 12 20 C9 18 6 18 4 19 Z" /><path d="M12 6 V20" /></svg>

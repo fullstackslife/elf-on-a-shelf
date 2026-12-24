@@ -5,6 +5,14 @@ const SAVE_KEY = "elf-on-a-shelf-save-v1";
 const XP_CHAPTER = 20;
 const XP_REPORT = 10;
 const XP_LETTER = 5;
+const XP_DAILY = 10;
+
+const CAST = {
+  captain: { name: "Captain", role: "Leader" },
+  joy: { name: "Joy", role: "Scout and stamp keeper" },
+  rose: { name: "Rose", role: "Baby elf in training" },
+  ace: { name: "Ace", role: "Baby elf in training" }
+};
 
 const RANKS = [
   { name: "Elf Spotter", xp: 0 },
@@ -58,7 +66,9 @@ function defaultState() {
     ],
     completed: {},
     reports: [],
-    letterChanges: 0
+    letterChanges: 0,
+    daily: {},
+    dailyXp: {}
   };
 }
 
@@ -68,7 +78,15 @@ function loadState() {
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const fresh = defaultState();
-    return Object.assign(fresh, parsed);
+    const merged = Object.assign(fresh, parsed);
+    if (!merged.daily || typeof merged.daily !== "object") merged.daily = {};
+    if (!merged.dailyXp || typeof merged.dailyXp !== "object") merged.dailyXp = {};
+    if (!Array.isArray(merged.players) || merged.players.length < 2) merged.players = fresh.players;
+    merged.players.forEach(function (p) {
+      if (!Array.isArray(p.wishes)) p.wishes = [];
+      if (!Array.isArray(p.changed)) p.changed = [];
+    });
+    return merged;
   } catch (e) {
     return defaultState();
   }
@@ -105,7 +123,7 @@ function esc(s) {
 
 function fillNames(text) {
   return String(text == null ? "" : text)
-    .split("{elf}").join(state.elfName || "the elf")
+    .split("{elf}").join("Captain")
     .split("{p1}").join(state.players[0].name)
     .split("{p2}").join(state.players[1].name);
 }
@@ -287,7 +305,153 @@ function elfInner(mood) {
 }
 
 function elfSVG(mood, bob) {
-  return '<svg viewBox="0 0 120 140" role="img" aria-label="Your elf" class="' + (bob ? "elf-bob" : "") + '">' + elfInner(mood) + '</svg>';
+  return '<svg viewBox="0 0 120 140" role="img" aria-label="Captain" class="' + (bob ? "elf-bob" : "") + '">' + elfInner(mood) + '</svg>';
+}
+
+// Captain: tall, straight black-blue coat, tall hat, calm and sure.
+function captainInner() {
+  const g = nid("cp");
+  return '<defs>' +
+    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d93541"/><stop offset="1" stop-color="#8f1520"/></linearGradient>' +
+    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4363ab"/><stop offset="1" stop-color="#22376c"/></linearGradient>' +
+    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="136" rx="30" ry="4.2" fill="rgba(0,0,0,.2)"/>' +
+    '<rect x="44" y="121" width="12" height="11" rx="4" fill="#1d2f5c"/><rect x="64" y="121" width="12" height="11" rx="4" fill="#1d2f5c"/>' +
+    '<path d="M40 131 h18 v4 a3 3 0 0 1 -3 3 h-12 a3 3 0 0 1 -3 -3 Z" fill="#2a1a12"/>' +
+    '<path d="M62 131 h18 v4 a3 3 0 0 1 -3 3 h-12 a3 3 0 0 1 -3 -3 Z" fill="#2a1a12"/>' +
+    '<path d="M40 92 Q28 104 31 119" fill="none" stroke="#2f4a8a" stroke-width="11" stroke-linecap="round"/><circle cx="32" cy="122" r="6.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M80 92 Q92 104 89 119" fill="none" stroke="#2f4a8a" stroke-width="11" stroke-linecap="round"/><circle cx="88" cy="122" r="6.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M39 86 Q60 78 81 86 L86 126 Q60 133 34 126 Z" fill="url(#' + g + 'coat)" stroke="#16274e" stroke-width="2"/>' +
+    '<path d="M36 84 L42 88 L40 93 Z M84 84 L78 88 L80 93 Z" fill="#ffd166" stroke="#b07a12" stroke-width="1.2"/>' +
+    '<circle cx="60" cy="97" r="2.7" fill="#ffd166"/><circle cx="60" cy="108" r="2.7" fill="#ffd166"/><circle cx="60" cy="119" r="2.7" fill="#ffd166"/>' +
+    '<rect x="37" y="112" width="46" height="6" rx="2" fill="#16274e" opacity=".55"/>' +
+    '<path d="M38 86 L44 92 L50 85 L56 92 L60 86 L64 92 L70 85 L76 92 L82 86 Q60 78 38 86 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M34 46 L19 38 Q19 47 31 55 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M86 46 L101 38 Q101 47 89 55 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="50" r="27" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    // tall straight hat
+    '<path d="M33 38 L37 8 Q60 0 83 8 L87 38 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="34" y="29" width="52" height="7" fill="#ffd166" stroke="#b07a12" stroke-width="1.2"/>' +
+    '<path d="' + starPath(60, 19, 7.5, 3.2, 5, 0) + '" fill="#fff3c4" stroke="#b07a12" stroke-width="1"/>' +
+    '<ellipse cx="60" cy="39" rx="29" ry="6.5" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    '<circle cx="60" cy="6" r="6.5" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    '<circle cx="45" cy="58" r="4.8" fill="#f58a8a" opacity=".42"/><circle cx="75" cy="58" r="4.8" fill="#f58a8a" opacity=".42"/>' +
+    '<path d="M44 46 L54 45 M66 45 L76 46" stroke="#4a3426" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<circle cx="50" cy="51" r="3.8" fill="#2a1a12"/><circle cx="51" cy="50" r="1.2" fill="#fff"/>' +
+    '<circle cx="70" cy="51" r="3.8" fill="#2a1a12"/><circle cx="71" cy="50" r="1.2" fill="#fff"/>' +
+    '<ellipse cx="60" cy="57" rx="4" ry="3.2" fill="#e8a07e"/>' +
+    '<path d="M51 64 Q60 69 69 64" fill="none" stroke="#5a2a1a" stroke-width="2.8" stroke-linecap="round"/>' +
+    '<path d="M30 88 L36 94 M90 88 L84 94" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>';
+}
+
+// Joy: bright green coat, arms up, big open smile, bell on the hat.
+function joyInner() {
+  const g = nid("jy");
+  return '<defs>' +
+    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0434f"/><stop offset="1" stop-color="#9c1b26"/></linearGradient>' +
+    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35b673"/><stop offset="1" stop-color="#1a7d4f"/></linearGradient>' +
+    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="135" rx="30" ry="4.2" fill="rgba(0,0,0,.2)"/>' +
+    '<rect x="44" y="117" width="10" height="13" rx="4" fill="#2c7a4f"/><rect x="66" y="117" width="10" height="13" rx="4" fill="#2c7a4f"/>' +
+    '<path d="M41 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
+    '<path d="M64 128 h15 v5 a3 3 0 0 1 -3 3 h-9 a3 3 0 0 1 -3 -3 Z" fill="#7a1f1f"/>' +
+    '<path d="M41 94 Q25 86 21 71" fill="none" stroke="#22a061" stroke-width="11" stroke-linecap="round"/><circle cx="20" cy="67" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M79 94 Q95 86 99 71" fill="none" stroke="#22a061" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="67" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
+    '<path d="M40 90 Q60 82 80 90 L86 120 Q60 129 34 120 Z" fill="url(#' + g + 'coat)" stroke="#0f5232" stroke-width="2"/>' +
+    '<path d="M35 115 Q60 124 85 115" fill="none" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="' + starPath(60, 102, 7.5, 3.2, 5, 0) + '" fill="#ffd166" stroke="#b07a12" stroke-width="1"/>' +
+    '<path d="M37 90 L44 97 L50 89 L56 97 L62 89 L68 97 L74 89 L81 97 L84 89 Q60 82 37 90 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M32 52 L17 44 Q17 53 29 61 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M88 52 L103 44 Q103 53 91 61 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="56" r="29" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    '<path d="M30 44 Q34 16 64 2 Q92 18 90 44 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M29 44 Q60 32 91 44 Q92 51 88 51 Q60 41 32 51 Q28 51 29 44 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    '<circle cx="67" cy="4" r="6.5" fill="#ffd166" stroke="#b07a12" stroke-width="1.6"/><path d="M67 4 V7" stroke="#b07a12" stroke-width="1.6"/>' +
+    '<circle cx="43" cy="64" r="5.6" fill="#f58a8a" opacity=".55"/><circle cx="77" cy="64" r="5.6" fill="#f58a8a" opacity=".55"/>' +
+    '<path d="M44 54 Q50 47 56 54" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M64 54 Q70 47 76 54" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>' +
+    '<ellipse cx="60" cy="61" rx="4" ry="3.2" fill="#e8a07e"/>' +
+    '<path d="M48 66 Q60 82 72 66 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.5"/>' +
+    '<path d="M53 73 Q60 77 67 73" stroke="#f58a8a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<path d="M14 34 L16.5 40 L23 41 L18 45 L19.5 51 L14 48 L8.5 51 L10 45 L5 41 L11.5 40 Z" fill="#ffe08a" opacity=".9"/>' +
+    '<path d="M106 46 L108 50.5 L113 51.2 L109.3 54.4 L110.4 59 L106 56.6 L101.6 59 L102.7 54.4 L99 51.2 L104 50.5 Z" fill="#ffe08a" opacity=".8"/>';
+}
+
+// Rose: small, big pink bow, big eyes, player 1's baby elf.
+function roseInner() {
+  const g = nid("ro");
+  return '<defs>' +
+    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0434f"/><stop offset="1" stop-color="#9c1b26"/></linearGradient>' +
+    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f27a97"/><stop offset="1" stop-color="#c93e63"/></linearGradient>' +
+    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="136" rx="24" ry="4" fill="rgba(0,0,0,.2)"/>' +
+    '<rect x="47" y="122" width="8" height="9" rx="3" fill="#b3202a"/><rect x="65" y="122" width="8" height="9" rx="3" fill="#b3202a"/>' +
+    '<path d="M45 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#7a1420"/>' +
+    '<path d="M63 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#7a1420"/>' +
+    '<path d="M46 108 Q35 112 35 120" fill="none" stroke="#e26b8a" stroke-width="8" stroke-linecap="round"/><circle cx="35" cy="122" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
+    '<path d="M74 108 Q85 112 85 120" fill="none" stroke="#e26b8a" stroke-width="8" stroke-linecap="round"/><circle cx="85" cy="122" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
+    '<path d="M44 106 Q60 100 76 106 L81 128 Q60 133 39 128 Z" fill="url(#' + g + 'coat)" stroke="#8f2647" stroke-width="2"/>' +
+    '<path d="M46 106 L52 111 L56 105 L60 111 L64 105 L68 111 L74 106 Q60 100 46 106 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path d="M39 132 L43 123 L47 132 Z M73 132 L77 123 L81 132 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.1"/>' +
+    '<circle cx="38" cy="92" r="8" fill="#a8562e" stroke="#7a3a1c" stroke-width="1.6"/><circle cx="82" cy="92" r="8" fill="#a8562e" stroke="#7a3a1c" stroke-width="1.6"/>' +
+    '<path d="M40 86 L27 79 Q27 88 37 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M80 86 L93 79 Q93 88 83 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="88" r="24" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    '<path d="M41 74 Q48 60 62 58 Q78 62 80 76 Q62 68 41 74 Z" fill="#a8562e" stroke="#7a3a1c" stroke-width="1.5"/>' +
+    // little hat
+    '<path d="M44 68 Q48 52 62 48 Q74 54 78 68 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<ellipse cx="61" cy="68" rx="20" ry="4.6" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.4"/>' +
+    // big pink bow
+    '<path d="M60 58 Q36 36 26 50 Q24 66 60 62 Z" fill="#f06b9a" stroke="#a8305c" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M60 58 Q86 34 96 48 Q98 66 60 62 Z" fill="#f06b9a" stroke="#a8305c" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="59" r="7" fill="#ff9fbe" stroke="#a8305c" stroke-width="2.2"/>' +
+    '<circle cx="40" cy="50" r="2.2" fill="#fff" opacity=".8"/><circle cx="81" cy="48" r="2.2" fill="#fff" opacity=".8"/>' +
+    '<circle cx="43" cy="98" r="5" fill="#f58a8a" opacity=".55"/><circle cx="77" cy="98" r="5" fill="#f58a8a" opacity=".55"/>' +
+    '<circle cx="50" cy="88" r="5" fill="#fff"/><circle cx="50" cy="88" r="3.2" fill="#2a1a12"/><circle cx="51.2" cy="86.8" r="1.2" fill="#fff"/>' +
+    '<circle cx="70" cy="88" r="5" fill="#fff"/><circle cx="70" cy="88" r="3.2" fill="#2a1a12"/><circle cx="71.2" cy="86.8" r="1.2" fill="#fff"/>' +
+    '<path d="M44 81 Q50 77 55 81 M65 81 Q70 77 76 81" fill="none" stroke="#6b3a1e" stroke-width="2" stroke-linecap="round"/>' +
+    '<ellipse cx="60" cy="94" rx="3.4" ry="2.7" fill="#e8a07e"/>' +
+    '<path d="M53 100 Q60 106 67 100" fill="none" stroke="#8a3a2a" stroke-width="2.6" stroke-linecap="round"/>';
+}
+
+// Ace: small, crooked hat, big grin, player 2's baby elf.
+function aceInner() {
+  const g = nid("ac");
+  return '<defs>' +
+    '<linearGradient id="' + g + 'hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0434f"/><stop offset="1" stop-color="#9c1b26"/></linearGradient>' +
+    '<linearGradient id="' + g + 'coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35b673"/><stop offset="1" stop-color="#1a7d4f"/></linearGradient>' +
+    '<radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="136" rx="24" ry="4" fill="rgba(0,0,0,.2)"/>' +
+    '<rect x="47" y="122" width="8" height="9" rx="3" fill="#2c7a4f"/><rect x="65" y="122" width="8" height="9" rx="3" fill="#2c7a4f"/>' +
+    '<path d="M45 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#5a3418"/>' +
+    '<path d="M63 130 h11 v4 a2.5 2.5 0 0 1 -2.5 2.5 h-6 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="#5a3418"/>' +
+    '<path d="M46 108 Q33 100 30 88" fill="none" stroke="#22a061" stroke-width="8" stroke-linecap="round"/><circle cx="29" cy="85" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
+    '<path d="M74 108 Q87 114 89 123" fill="none" stroke="#22a061" stroke-width="8" stroke-linecap="round"/><circle cx="89" cy="125" r="5.5" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4"/>' +
+    '<path d="M44 106 Q60 100 76 106 L81 128 Q60 133 39 128 Z" fill="url(#' + g + 'coat)" stroke="#0f5232" stroke-width="2"/>' +
+    '<path d="M46 106 L52 111 L56 105 L60 111 L64 105 L68 111 L74 106 Q60 100 46 106 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="118" r="2.2" fill="#ffd166"/>' +
+    '<path d="M40 86 L27 79 Q27 88 37 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M80 86 L93 79 Q93 88 83 95 Z" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="88" r="24" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
+    // crooked hat, tipped to one side
+    '<g transform="rotate(-17 60 70)">' +
+    '<path d="M38 70 Q42 46 64 36 Q82 46 84 70 Z" fill="url(#' + g + 'hat)" stroke="#6e101a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<ellipse cx="61" cy="70" rx="26" ry="6" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    '<circle cx="66" cy="37" r="6" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.6"/>' +
+    '<path d="M52 56 L54.6 62 L61 62.8 L56.4 67 L57.6 73 L52 70 L46.4 73 L47.6 67 L43 62.8 L49.4 62 Z" fill="#ffd166" opacity=".95"/>' +
+    '</g>' +
+    '<path d="M42 79 Q47 76 51 79" fill="none" stroke="#6b3a1e" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="43" cy="98" r="5" fill="#f58a8a" opacity=".55"/><circle cx="77" cy="98" r="5" fill="#f58a8a" opacity=".55"/>' +
+    '<circle cx="49" cy="88" r="4.2" fill="#2a1a12"/><circle cx="50.2" cy="86.8" r="1.3" fill="#fff"/>' +
+    '<circle cx="71" cy="88" r="4.2" fill="#2a1a12"/><circle cx="72.2" cy="86.8" r="1.3" fill="#fff"/>' +
+    '<ellipse cx="60" cy="94" rx="3.4" ry="2.7" fill="#e8a07e"/>' +
+    '<path d="M50 99 Q60 108 70 99 Z" fill="#7a1f1f" stroke="#5a1414" stroke-width="1.4"/>' +
+    '<rect x="56" y="99.5" width="4.4" height="4.4" rx="1" fill="#fffaf0"/>' +
+    '<path d="M12 62 L14 67 L19 67.8 L15.4 71 L16.4 76 L12 73.6 L7.6 76 L8.6 71 L5 67.8 L10 67 Z" fill="#ffe08a" opacity=".85"/>';
 }
 
 function mrsInner() {
@@ -353,11 +517,18 @@ function reindeerInner() {
     '<path d="M53 80 Q60 84 67 80" fill="none" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/>';
 }
 
-function castSVG(who) {
+function castSVG(who, bob) {
+  const wrap = function (inner, label) {
+    return '<svg viewBox="0 0 120 140" role="img" aria-label="' + label + '" class="' + (bob ? "elf-bob" : "") + '">' + inner + '</svg>';
+  };
+  if (who === "captain") return wrap(captainInner(), "Captain");
+  if (who === "joy") return wrap(joyInner(), "Joy");
+  if (who === "rose") return wrap(roseInner(), "Rose");
+  if (who === "ace") return wrap(aceInner(), "Ace");
   if (who === "mrs") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + mrsInner() + '</svg>';
   if (who === "keeper") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + keeperInner() + '</svg>';
   if (who === "reindeer") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + reindeerInner() + '</svg>';
-  return elfSVG("happy");
+  return wrap(captainInner(), "Captain");
 }
 
 // Wishlist Star
@@ -614,7 +785,7 @@ function bannerSVG(location, lit) {
     '<path d="M0 102 Q90 84 180 98 Q280 82 360 102 V132 H0 Z" fill="#dfeaf8"/>' +
     '<ellipse cx="252" cy="92" rx="66" ry="48" fill="url(#' + g + 'l)"/>' +
     '<g transform="translate(252 116) scale(1.18)">' + art + '</g>' +
-    '<g transform="translate(34 56) scale(0.52)">' + elfInner("happy") + '</g>' +
+    '<g transform="translate(34 56) scale(0.52)">' + captainInner() + '</g>' +
     '<g fill="#fff" opacity=".9"><circle cx="30" cy="24" r="2"/><circle cx="78" cy="52" r="1.6"/><circle cx="130" cy="20" r="1.8"/><circle cx="168" cy="46" r="1.5"/><circle cx="212" cy="18" r="1.8"/><circle cx="92" cy="80" r="1.6"/><circle cx="160" cy="86" r="1.4"/><circle cx="286" cy="58" r="1.8"/><circle cx="342" cy="84" r="1.6"/><circle cx="18" cy="72" r="1.5"/></g>' +
     '</svg>';
 }
@@ -749,34 +920,46 @@ function render() {
   renderLetter();
   renderReports();
   renderBadges();
+  renderLog();
 }
 
 function renderSetupElf() {
   const el = document.getElementById("setupElfArt");
-  if (el && !el.innerHTML) el.innerHTML = elfSVG("happy", true);
+  if (el) el.innerHTML = castSVG("captain", true);
+  const grid = document.getElementById("setupCast");
+  if (grid) {
+    grid.innerHTML =
+      '<div class="cast-card captain"><div class="cast-art">' + castSVG("captain") + '</div><div><strong>Captain</strong><span>The leader. Takes Santa\'s orders and brings each chapter\'s mission.</span></div></div>' +
+      '<div class="cast-card joy"><div class="cast-art">' + castSVG("joy") + '</div><div><strong>Joy</strong><span>The scout. Files the reports, brings the cheer, and stamps things.</span></div></div>' +
+      '<div class="cast-card rose"><div class="cast-art">' + castSVG("rose") + '</div><div><strong>Rose</strong><span>A baby elf in training. She belongs to Player 1.</span></div></div>' +
+      '<div class="cast-card ace"><div class="cast-art">' + castSVG("ace") + '</div><div><strong>Ace</strong><span>A baby elf in training. He belongs to Player 2.</span></div></div>';
+  }
 }
 
 function elfHomeLine() {
   const done = completedCount();
   const ch = currentChapter();
-  if (!ch) return "All 75 chapters are done and the Star is blazing. You are officially amazing. Same time next year?";
+  if (!ch) return "All 75 chapters are done and the Star is blazing. Outstanding work, Scouts. Same time next year.";
   if (!isUnlocked(ch)) {
-    return done === 0 ? "The Star needs its first spark. Chapter 1 is ready right now. Tap it!" :
-      "Great work! Chapter " + ch.id + " opens on " + shortDate(ch.date) + ". I will keep the cocoa warm.";
+    return done === 0 ? "The Star needs its first spark. Chapter 1 is ready right now. Tap it, Scouts." :
+      "Good work. Chapter " + ch.id + " opens on " + shortDate(ch.date) + ". Joy has the stamp ready for when it does.";
   }
-  if (ch.id === 1) return "Tonight the Star needs its first spark. Chapter 1, " + ch.title + ", is waiting for you.";
-  if (ch.type === "REPORT") return "Chapter " + ch.id + " is ready. I brought my best pencil. Let us fill the log!";
-  if (ch.type === "KINDNESS") return "Chapter " + ch.id + " is ready. Someone near you could use a hand today.";
-  if (ch.type === "LETTER") return "Chapter " + ch.id + " is ready. Let us open that living letter and add a spark.";
-  return "Chapter " + ch.id + " is ready. Time for something silly. I am very good at silly.";
+  if (ch.id === 1) return "Scouts, the Star needs its first spark tonight. Chapter 1, " + ch.title + ", is waiting for you.";
+  const byType = {
+    REPORT: "Chapter " + ch.id + " is ready. Bring me a report from your house and Joy will stamp it.",
+    KINDNESS: "Chapter " + ch.id + " is ready. Someone near you could use a hand today. That is an order. A kind one.",
+    LETTER: "Chapter " + ch.id + " is ready. Let us open that living letter and make it say what you mean.",
+    FUN: "Chapter " + ch.id + " is ready. Silly orders this week. Even I get silly orders sometimes."
+  };
+  return byType[ch.type] || byType.FUN;
 }
 
 const HOME_ELF_LINES = [
-  "Boop! That is my nose. Do not boop the hat. The hat is fragile.",
-  "I have been practicing my happy dance. Watch this. No, this is the warm up.",
-  "Fun elf fact: marshmallows count as a food group at the North Pole.",
-  "If you get stuck, tap me again. I will say something wise. Or about cocoa.",
-  "The Star likes it when you read together. Just saying."
+  "Captain here. A leader checks the map. Ours has twelve buildings. Most are dark. Let us fix that.",
+  "Reminder from Captain: no one loses points here. Ever. That is an order.",
+  "I have been practicing my proud face. Joy says it still looks like I need a snack.",
+  "The baby elves learn from you every night. No pressure. They mostly learn about snacks.",
+  "The Star grows one spark at a time. So do scouts. One mission at a time."
 ];
 let elfTapIdx = 0;
 
@@ -786,9 +969,18 @@ function renderHome() {
   const pctText = Math.round(pct * 100);
   document.getElementById("starArt").innerHTML = starSVG(pct);
   document.getElementById("starText").textContent = "Star power: " + pctText + "% (" + done + " of " + CHAPTERS.length + " sparks lit)";
-  document.getElementById("teamStats").textContent = "Team Sparkle XP: " + teamXP() + "  |  Elf on duty: " + state.elfName;
-  document.getElementById("homeElfArt").innerHTML = elfSVG("happy", true);
+  document.getElementById("teamStats").textContent = "Team Sparkle XP: " + teamXP() + "  |  Captain on duty";
+  document.getElementById("homeElfArt").innerHTML = castSVG("captain", true);
   document.getElementById("elfBubbleText").textContent = elfHomeLine();
+  const strip = document.getElementById("castStrip");
+  if (strip) {
+    strip.innerHTML =
+      '<div class="cast-chip"><div class="cc-art">' + castSVG("captain") + '</div><strong>Captain</strong><span>Leader</span></div>' +
+      '<div class="cast-chip"><div class="cc-art">' + castSVG("joy") + '</div><strong>Joy</strong><span>Scout</span></div>' +
+      '<div class="cast-chip rose"><div class="cc-art">' + castSVG("rose") + '</div><strong>Rose</strong><span>' + esc(state.players[0].name) + '\'s baby elf</span></div>' +
+      '<div class="cast-chip ace"><div class="cc-art">' + castSVG("ace") + '</div><strong>Ace</strong><span>' + esc(state.players[1].name) + '\'s baby elf</span></div>';
+  }
+  renderDailyTeaser();
 
   document.getElementById("playerCards").innerHTML = state.players.map(function (p) {
     const idx = rankIndex(p.xp);
@@ -807,7 +999,6 @@ function renderHome() {
     ? "Chapter streak: " + s + " in a row. Keep the sparks coming."
     : "Finish a chapter to start a streak.";
 
-  document.getElementById("setElf").value = state.elfName;
   document.getElementById("setP1").value = state.players[0].name;
   document.getElementById("setP2").value = state.players[1].name;
 
@@ -882,7 +1073,7 @@ function renderReader() {
     if (who === "narrator") {
       html += '<p class="beat-narrator' + (i === 0 ? " drop" : "") + '">' + esc(text) + '</p>';
     } else {
-      const names = { elf: state.elfName, mrs: "Mrs. Claus", keeper: "The Vault Keeper", reindeer: "Blitzen" };
+      const names = { captain: "Captain", joy: "Joy", rose: "Rose", ace: "Ace", mrs: "Mrs. Claus", keeper: "The Vault Keeper", reindeer: "Blitzen" };
       html += '<div class="beat-speech ' + who + '"><div class="who-art">' + castSVG(who) + '</div>' +
         '<div class="say"><span class="who">' + esc(names[who] || "Elf") + '</span>' + esc(text) + '</div></div>';
     }
@@ -901,7 +1092,7 @@ function renderReader() {
         return '<label class="player-pick"><input type="radio" name="player" value="' + i + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(p.name) + '</span></label>';
       }).join("") +
       '</div>' +
-      '<label for="noteInput">Quick note for your elf (optional)</label>' +
+      '<label for="noteInput">Quick note for Captain (optional)</label>' +
       '<input id="noteInput" name="note" type="text" maxlength="120" placeholder="We did it by...">' +
       '<button class="btn primary big" type="submit">Mission Done! Send to the North Pole (+' + XP_CHAPTER + ' XP)</button>' +
       '</form>';
@@ -1023,7 +1214,7 @@ function buildPrintLetter() {
   const deeds = deedsFor(letterPlayer);
   let html = '<div class="pl-head">NORTH POLE POST</div><h1>A Letter to Santa</h1>' +
     '<p>Dear Santa,</p>' +
-    '<p>This is my living letter. I have been updating it all year with help from ' + esc(state.elfName) + ', my Scout Trainer elf, so it says what I really mean.</p>' +
+    '<p>This is my living letter. I have been updating it all year with help from Captain, Joy, Rose, and Ace, my North Pole elves, so it says what I really mean.</p>' +
     '<h2>My Wishlist</h2>';
   html += p.wishes.length
     ? '<ol>' + p.wishes.map(function (w) { return '<li><strong>' + esc(w.text) + '</strong>' + (w.why ? ' &middot; Why I want it: ' + esc(w.why) : '') + '</li>'; }).join("") + '</ol>'
@@ -1064,7 +1255,7 @@ function showCelebration(ch, playerIdx, res, note) {
   const p = state.players[playerIdx];
   let html = '<div class="celebrate-card">' + sparkleField() +
     '<div class="stamp">' + stampSVG() + '</div>' +
-    '<div class="cel-elf">' + elfSVG("cheer", true) + '</div>' +
+    '<div class="cel-elf">' + castSVG("joy", true) + '</div>' +
     '<div class="cel-title">Spark Restored!</div>' +
     '<p class="cel-sub">Chapter ' + ch.id + ': ' + esc(ch.title) + '</p>' +
     '<p class="cel-player">' + esc(p.name) + ' did the mission' + (note ? ': "' + esc(note) + '"' : '.') + '</p>' +
@@ -1104,10 +1295,10 @@ function showCelebration(ch, playerIdx, res, note) {
 }
 
 const REPORT_REACTIONS = {
-  kind: ["Ooh, that is a warm one. I felt the Star go bzzt in a good way.", "Kind on purpose. Mrs. Claus would raise one eyebrow in approval.", "A kind heart report. I am writing that one in my best handwriting."],
-  helpful: ["You helped before anyone asked. That is top level scout work.", "Helpful report received. I did a small happy spin. You missed it.", "That is the kind of news the North Pole frames on the wall."],
-  funny: ["Ha! I laughed so hard my hat fell off. It does that.", "Report filed under Very Silly. The elves will love this one.", "That is funny. I am telling the reindeer. They need the laugh."],
-  proud: ["Proud of that one? Good. I am proud of it too.", "That is a proud report. The Star felt that spark for sure.", "Big moment. Big spark. Keep them coming."]
+  kind: ["Ooh, that is a warm one! I felt the Star go bzzt in a good way. Stamped!", "Kind on purpose! Mrs. Claus would raise one eyebrow in approval. I stamped it gold.", "A kind heart report! I am stamping that one in my best ink."],
+  helpful: ["You helped before anyone asked. Top level scout work! Stamp, stamp!", "Helpful report received! I did a small happy spin. You missed it. Stamped!", "That is the kind of news the North Pole frames on the wall. Gold stamp for you!"],
+  funny: ["Ha! I laughed so hard my hat fell off. It does that. Stamped Very Silly!", "Report filed under Very Silly! Captain will smile. I will make sure of it.", "That is funny! I am telling the reindeer. They need the laugh. Stamped!"],
+  proud: ["Proud of that one? Good! I am proud of it too. Big gold stamp!", "That is a proud report. The Star felt that spark for sure. Stamped!", "Big moment, big spark! Keep them coming, Scout!"]
 };
 
 function showReaction(type, playerIdx, res) {
@@ -1116,9 +1307,9 @@ function showReaction(type, playerIdx, res) {
   const lines = REPORT_REACTIONS[type] || REPORT_REACTIONS.kind;
   const line = lines[Math.floor(Math.random() * lines.length)];
   let html = '<div class="react-card">' +
-    '<div class="react-elf">' + elfSVG(res && res.rankUp ? "cheer" : "wow", true) + '</div>' +
+    '<div class="react-elf">' + castSVG("joy", true) + '</div>' +
     '<div class="bubble">' + esc(line) + '<span class="bubble-tail"></span></div>' +
-    '<p class="cel-sub" style="margin-top:12px">+' + XP_REPORT + ' Sparkle XP for ' + esc(p.name) + '</p>';
+    '<p class="cel-sub" style="margin-top:12px">+' + XP_REPORT + ' Sparkle XP for ' + esc(p.name) + '  |  Joy stamped it</p>';
   if (res && res.rankUp) {
     html += '<div class="medal-wrap">' + medalSVG() + '</div><div class="rank-line">New rank: ' + esc(RANKS[res.to].name) + '</div>';
   }
@@ -1128,6 +1319,424 @@ function showReaction(type, playerIdx, res) {
   if (res && res.rankUp) Sound.rank(); else Sound.report();
   document.getElementById("reactClose").addEventListener("click", closeOverlay);
   reactionTimer = setTimeout(closeOverlay, 6000);
+}
+
+// ---------- Daily Spark and Logbook ----------
+const DAY_MS = 86400000;
+const DAILY_START = "2026-12-24";
+const DAILY_END = "2027-12-25";
+let calYear = null;
+let calMonth = null;
+let calSelected = null;
+
+function isoToUTC(iso) { const p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+function addDays(iso, n) { return new Date(isoToUTC(iso) + n * DAY_MS).toISOString().slice(0, 10); }
+function dayNumber(iso) { return Math.round(isoToUTC(iso) / DAY_MS); }
+function dayIndex(iso) { return dayNumber(iso) - dayNumber(DAILY_START); }
+function monthLabel(y, m) {
+  return new Date(Date.UTC(y, m, 1)).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+}
+
+const ROSE_PROMPTS = [
+  { g: "Rose here! What made your heart go squish today?", l: "And what new thing did you learn? I am learning everything, starting with socks." },
+  { g: "What is one yummy or happy thing from today? I like yummy things.", l: "Teach me something! What did today teach you?" },
+  { g: "Tell me one thing that made you smile, even a tiny smile.", l: "What is a fact you learned? I will add it to my big-girl brain." },
+  { g: "Who was kind to you today? Rose wants to know.", l: "What did you find out today that you did not know before?" },
+  { g: "What is the best thing in your day? Mine was a marshmallow.", l: "What did you practice today? I practiced tying my bow. It is still crooked." },
+  { g: "Name one thing you are glad about right now.", l: "What did someone teach you today? I learn a lot from Ace. Mostly bad things." },
+  { g: "What made today feel cozy?", l: "What is one small thing you learned? Small things count. I am small." },
+  { g: "What is something you would like to say thank you for?", l: "What new word or idea did you meet today? I met a new sock. It was under the couch." },
+  { g: "Find one good thing that happened today. It can be small like me.", l: "What did you learn about the world today? I learned snow is cold. Again." },
+  { g: "Who or what are you happy to have in your life today?", l: "What did you learn by trying something today? Trying is my whole job." },
+  { g: "What is one thing that went right today?", l: "What mistake taught you something today? Mistakes are just lessons in a silly hat." },
+  { g: "What is something nice you saw or heard today?", l: "What did you learn from a book, a person, or a screen today?" },
+  { g: "What is one thing you want to remember about today?", l: "And what is one new thing you want to remember forever?" },
+  { g: "What is the best sound you heard today?", l: "What is the best idea you heard today?" },
+  { g: "What is one thing you are thankful for that is not a toy?", l: "What did you learn to do better today? I am better at hopping. Slightly." },
+  { g: "Tell me one sweet thing from today. I collect sweet things.", l: "Tell me one smart thing you learned today. I collect those too." },
+  { g: "What is something you are glad you tried?", l: "What did that try teach you? Rose needs to know." },
+  { g: "What made you laugh today?", l: "What is something true you learned today?" },
+  { g: "What is one thing that felt like a hug today?", l: "What is one thing that made your brain grow today?" },
+  { g: "What is the tastiest thing you are grateful for today?", l: "What is the coolest fact you learned today?" },
+  { g: "Who made your day a little brighter?", l: "What did you learn from them? Rose is taking notes. In crayon." },
+  { g: "What is one thing in your home you are happy about?", l: "What did you learn about your home today? I learned our couch eats socks." },
+  { g: "What is something you are proud of from today?", l: "What did you learn while doing it? I am proud of my bow. I learned it falls off." },
+  { g: "What is one thing outside that you are glad about today?", l: "What did you learn about outside today? I learned wind is bossy." },
+  { g: "What is a tiny happy moment from today?", l: "And what is a tiny new fact from today?" },
+  { g: "What do you want to say thank you for tonight?", l: "And what do you want to learn more about tomorrow?" }
+];
+
+const ACE_PROMPTS = [
+  { g: "Ace here! What was the best snack or happy thing today?", l: "What did you learn? I learned my hat is crooked. It is a style." },
+  { g: "Name one thing you are grateful for. Make it a good one.", l: "Now teach me something. I am new at this. Very new." },
+  { g: "What made you grin today? Even a sneaky grin counts.", l: "What is one thing you learned today? I learned not to eat snow from the yellow pile." },
+  { g: "Who or what deserved a thank you today?", l: "What did you learn from them? I learn from Captain. He talks a lot." },
+  { g: "What is one thing that went better than expected today?", l: "What did it teach you? I expected my hat to fall off. It did." },
+  { g: "Tell me something good that happened today. I like good stuff.", l: "Tell me something new you know now. I did not know anything this morning." },
+  { g: "What made today fun, even for one minute?", l: "What did you learn in that minute? I learn fast when there is a snack." },
+  { g: "What is one thing you are happy is in your life?", l: "What did you learn about it today? I learned my hat fits Rose better. Do not tell her." },
+  { g: "What is a small win from today? Small wins are my favorite.", l: "What did you learn from that win? I learned 'almost' is not 'done'." },
+  { g: "What is one thing that made you feel warm and fuzzy today?", l: "What new thing did your brain grab today?" },
+  { g: "What is something you are glad you have?", l: "What is something you learned that surprised you? I was surprised that socks are not snacks." },
+  { g: "What is the best thing you saw today?", l: "What is the best thing you learned today?" },
+  { g: "Tell me one thing about today you want to keep.", l: "Tell me one thing about today you want to tell someone." },
+  { g: "What is one thing you are grateful for that is a little weird?", l: "What is one weird thing you learned today? Weird things are the best things." },
+  { g: "What made you happy before school or after school today?", l: "What did you learn in between? I learn most things in between." },
+  { g: "What is one kind thing someone did for you today?", l: "What did you learn from watching them?" },
+  { g: "What is something you are glad you did today?", l: "What did doing it teach you? I did a somersault. I learned my hat falls off upside down too." },
+  { g: "What is one thing that tasted great today?", l: "What is one thing that sounded interesting today?" },
+  { g: "What is a good thing that came from today?", l: "What is a good thing you learned today?" },
+  { g: "Who is someone you are glad to know?", l: "What did you learn from them? I am glad to know Rose. She shares her snacks. Sometimes." },
+  { g: "What is one thing you are happy to see every day?", l: "What did you learn about it today?" },
+  { g: "What is one thing you are grateful to your family for today?", l: "What did your family teach you today? Mine taught me not to put socks in my hat." },
+  { g: "What is something that made you feel brave today?", l: "What did you learn about being brave? I learned brave is small. Sometimes it is just asking." },
+  { g: "What is one thing you would do again tomorrow?", l: "What did you learn that will help you tomorrow?" },
+  { g: "What is one thing you want to cheer about tonight?", l: "What is one thing you want to figure out tomorrow?" },
+  { g: "Tell me one good thing from today. Big or tiny.", l: "And tell me one thing you learned. I will write it on my hat. I mean in my head." }
+];
+
+const ROSE_REACT = {
+  g: [
+    "Ooh, {g}! I like that. I am putting it in my bow pocket so I never lose it.",
+    "I love that! {g}. I am going to tell my bow. It will wiggle.",
+    "{g}? That is a very good thing to be grateful for. My heart is doing a wiggle.",
+    "I am writing that down: {g}. In crayon, so it is official."
+  ],
+  l: [
+    "You learned something new: {l}. Wow. Now I am learning it too. From you.",
+    "You learned {l}! I wrote it in my notebook. In crayon, so it is official.",
+    "Whoa, {l}. That is a big fact for a small elf like me to carry.",
+    "{l}! I did not know that. Now I do. I am so tall inside now."
+  ]
+};
+
+const ACE_REACT = {
+  g: [
+    "{g}! Good one. I am putting it in my hat for later. It is a big hat. It can hold it.",
+    "Ooh, {g}. I like that. I am grateful for snacks and now I am grateful for this too.",
+    "{g}? That is a keeper. I will remember it while my hat is crooked.",
+    "Nice! {g}. I am writing that in my brain with a big crayon."
+  ],
+  l: [
+    "You learned something new: {l}. Now I know it too. We are both smart. Mostly you.",
+    "Whoa. {l}. I am going to tell Captain. He will nod. He only nods once, so it counts.",
+    "{l}! I learned something today too. I learned that you learned that. My head is full.",
+    "I did not know that! {l}. I am going to practice it tomorrow. Or the day after. Probably."
+  ]
+};
+
+const CAPTAIN_DAILY = [
+  "Captain here. Good log, Scout. Noticing good things and learning new ones is what scouts do.",
+  "Captain here. Noted and approved. A scout who writes things down grows taller inside. Even if the hat stays crooked.",
+  "Well done, Scout. You listened, you learned, and you wrote it down. That is the whole job.",
+  "Captain here. That is a strong log. Grateful hearts and busy brains make steady scouts."
+];
+
+const JOY_STAMPS = [
+  "Joy stamped it with the little gold star. It is drying. Hold still.",
+  "Joy stamps the page: LOGGED. With a tiny star. I never miss.",
+  "Joy stamped it twice. One for the log, one for the cheer.",
+  "Joy here! Stamp, stamp! Another night in the Logbook. I love this job."
+];
+
+const DAILY_EXTRAS = [
+  { kind: "Riddle", text: "I have hands but no arms. I show you the time. What am I?", answer: "A clock." },
+  { kind: "Kind task", text: "Hold a door open for someone today.", answer: "" },
+  { kind: "Spot the elf", text: "Find Santa's Workshop on the Map. Is its door brown or blue?", answer: "Brown, with a little gold knob." },
+  { kind: "Joke", text: "Why did the elf sit on the clock?", answer: "Because he wanted to be on time!" },
+  { kind: "Riddle", text: "I am white and cold and fall from the sky. You can build a friend from me. What am I?", answer: "Snow." },
+  { kind: "Kind task", text: "Say thank you to someone who helps you every day.", answer: "" },
+  { kind: "Spot the elf", text: "Look at Rose on the Home screen. What is on her head?", answer: "A great big pink bow." },
+  { kind: "Joke", text: "What do elves learn at school?", answer: "The elf-abet!" },
+  { kind: "Riddle", text: "The more you take, the more you leave behind. What are they?", answer: "Footsteps." },
+  { kind: "Kind task", text: "Put away one thing that is not yours.", answer: "" },
+  { kind: "Spot the elf", text: "Look at Ace. Is his hat straight or crooked?", answer: "Crooked. Very crooked." },
+  { kind: "Joke", text: "What did the snowman say to the other snowman?", answer: "Do you smell carrots?" },
+  { kind: "Riddle", text: "I have a tail and a head, but no body. What am I?", answer: "A coin." },
+  { kind: "Kind task", text: "Give a real compliment to someone in your family.", answer: "" },
+  { kind: "Spot the elf", text: "How many wish slots do you start with in your letter?", answer: "Three." },
+  { kind: "Joke", text: "What do you call a snowman with a six pack?", answer: "An abdominal snowman!" },
+  { kind: "Riddle", text: "What has to be broken before you can use it?", answer: "An egg." },
+  { kind: "Kind task", text: "Let someone else pick first today.", answer: "" },
+  { kind: "Spot the elf", text: "Find the Letter Vault on the Map. Is its roof flat or round?", answer: "Round, like a dome." },
+  { kind: "Joke", text: "What do reindeer say before telling a joke?", answer: "This is going to be sleigh-ry!" },
+  { kind: "Riddle", text: "What gets wetter as it dries?", answer: "A towel." },
+  { kind: "Kind task", text: "Help clear the table without being asked.", answer: "" },
+  { kind: "Spot the elf", text: "Look at Captain. What color is his coat?", answer: "Deep blue, with gold buttons." },
+  { kind: "Joke", text: "Why was the snowman looking through the carrots?", answer: "He was picking his nose!" },
+  { kind: "Riddle", text: "What has many keys but cannot open a single door?", answer: "A piano." },
+  { kind: "Kind task", text: "Tell a friend one thing you like about them.", answer: "" },
+  { kind: "Spot the elf", text: "How many buildings are on the North Pole map?", answer: "Twelve." },
+  { kind: "Joke", text: "Why are Christmas trees so good at sewing?", answer: "They are great with needles!" }
+];
+
+function promptFor(pi, date) {
+  const pool = pi === 0 ? ROSE_PROMPTS : ACE_PROMPTS;
+  const idx = ((dayIndex(date) % pool.length) + pool.length) % pool.length;
+  return pool[idx];
+}
+
+function extraFor(date) {
+  const idx = ((dayIndex(date) % DAILY_EXTRAS.length) + DAILY_EXTRAS.length) % DAILY_EXTRAS.length;
+  return DAILY_EXTRAS[idx];
+}
+
+function getEntry(date, pi) {
+  const day = state.daily[date];
+  const e = day && day["p" + pi];
+  return (e && e.g && e.l) ? e : null;
+}
+
+function dayHasAny(date) { return !!(getEntry(date, 0) || getEntry(date, 1)); }
+function dayHasBoth(date) { return !!(getEntry(date, 0) && getEntry(date, 1)); }
+
+function totalLoggedDays() {
+  return Object.keys(state.daily).filter(dayHasAny).length;
+}
+
+function logStreak() {
+  let cur = todayStr();
+  if (!dayHasAny(cur)) cur = addDays(cur, -1);
+  let n = 0;
+  while (dayHasAny(cur) && cur >= DAILY_START) { n++; cur = addDays(cur, -1); }
+  return n;
+}
+
+function clipText(s, max) {
+  let t = String(s).trim().replace(/\s+/g, " ");
+  if (t.length > max) t = t.slice(0, max - 1).trim() + "...";
+  return t;
+}
+
+function tidyPhrase(raw, isLearn) {
+  let t = clipText(raw, 58).replace(/[.!?]+$/, "");
+  if (isLearn) {
+    t = t.replace(/^(?:today\s+)?i\s+(?:have\s+|also\s+)?learned\s+(?:that\s+)?/i, "");
+    t = t.replace(/^that\s+/i, "");
+  } else {
+    t = t.replace(/^(?:i\s+am\s+|i'm\s+)?(?:grateful|thankful)\s+for\s+/i, "");
+    t = t.replace(/^i\s+(?:am\s+)?(?:grateful|thankful)\s+/i, "");
+    t = t.replace(/^that\s+/i, "");
+  }
+  t = t.trim();
+  if (!t) t = clipText(raw, 58).replace(/[.!?]+$/, "");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function buildDailyReaction(pi, date, g, l) {
+  const lineIdx = ((dayIndex(date) + (pi ? 5 : 0)) % 4 + 4) % 4;
+  const baby = pi === 0 ? ROSE_REACT : ACE_REACT;
+  const gT = tidyPhrase(g, false);
+  const lT = tidyPhrase(l, true);
+  return {
+    baby: baby.g[lineIdx].split("{g}").join(gT) + " " + baby.l[lineIdx].split("{l}").join(lT),
+    captain: CAPTAIN_DAILY[lineIdx],
+    joy: JOY_STAMPS[lineIdx]
+  };
+}
+
+function saveDaily(date, pi, g, l) {
+  if (date > todayStr() || date < DAILY_START || date > DAILY_END) return;
+  if (getEntry(date, pi)) return;
+  if (!state.daily[date]) state.daily[date] = {};
+  state.daily[date]["p" + pi] = { g: g, l: l, date: date, react: buildDailyReaction(pi, date, g, l) };
+  let res = null;
+  const xpKey = date + "|" + pi;
+  if (!state.dailyXp[xpKey]) {
+    state.dailyXp[xpKey] = true;
+    res = awardXP(pi, XP_DAILY);
+  }
+  saveState();
+  calSelected = date;
+  render();
+  Sound.wish();
+  const el = document.getElementById("daily-" + date + "-" + pi);
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
+  if (res && res.rankUp) {
+    showRankOverlay(pi, res);
+  } else {
+    const babyName = pi === 0 ? "Rose" : "Ace";
+    toast(babyName + " learned something new! +" + XP_DAILY + " XP for " + state.players[pi].name + ".");
+  }
+}
+
+function showRankOverlay(pi, res) {
+  const ov = document.getElementById("overlay");
+  const p = state.players[pi];
+  ov.innerHTML = '<div class="celebrate-card">' + sparkleField() +
+    '<div class="cel-elf">' + castSVG(pi === 0 ? "rose" : "ace", true) + '</div>' +
+    '<div class="cel-title">Rank Up!</div>' +
+    '<div class="medal-wrap">' + medalSVG() + '</div>' +
+    '<div class="rank-line">' + esc(p.name) + ' is now ' + esc(RANKS[res.to].name) + '</div>' +
+    '<p class="cel-sub">' + esc(p.name) + ' moved up a rank!' + (res.newSlots ? ' A new wish slot is open in the Letter.' : '') + '</p>' +
+    '<button class="btn primary big" type="button" id="rankClose">Yay!</button></div>';
+  ov.classList.remove("hidden");
+  Sound.rank();
+  document.getElementById("rankClose").addEventListener("click", closeOverlay);
+}
+
+function stampMiniSVG() {
+  return '<svg class="stamp-mini" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="28" fill="#fffaf0" stroke="#b3202a" stroke-width="3"/>' +
+    '<circle cx="32" cy="32" r="22" fill="none" stroke="#b3202a" stroke-width="1.4" stroke-dasharray="2.5 2"/>' +
+    '<text x="32" y="29" text-anchor="middle" fill="#b3202a" font-size="10" font-weight="900" font-family="Nunito, Arial, sans-serif">LOGGED</text>' +
+    '<path d="' + starPath(32, 41, 8, 3.4, 5, 0) + '" fill="#b3202a"/>' +
+    '</svg>';
+}
+
+function renderDailyTeaser() {
+  const box = document.getElementById("dailyTeaser");
+  if (!box) return;
+  const today = todayStr();
+  const e0 = getEntry(today, 0), e1 = getEntry(today, 1);
+  const p1 = state.players[0].name, p2 = state.players[1].name;
+  let html = '<div class="kicker">Daily Spark</div>';
+  if (e0 && e1) {
+    html += '<h3>Both kids logged tonight</h3><p>Rose and Ace are glowing. The Star got <strong>+' + (XP_DAILY * 2) + ' Sparkle XP</strong> tonight.</p>' +
+      '<button class="btn" type="button" data-goto-view="log">Open the Logbook</button>';
+  } else {
+    html += '<h3>Two questions tonight</h3><p>Rose has a question for ' + esc(p1) + '. Ace has a question for ' + esc(p2) + '.</p>' +
+      '<div class="spark-dots"><span class="' + (e0 ? 'on' : '') + '">Rose' + (e0 ? ' done' : ' waiting') + '</span><span class="' + (e1 ? 'on' : '') + '">Ace' + (e1 ? ' done' : ' waiting') + '</span></div>' +
+      '<button class="btn primary" type="button" data-goto-view="log">Answer Your Baby Elf (+' + XP_DAILY + ' XP)</button>';
+  }
+  box.innerHTML = html;
+}
+
+function dailyCardHTML(date, pi) {
+  const baby = pi === 0 ? "rose" : "ace";
+  const babyName = pi === 0 ? "Rose" : "Ace";
+  const p = state.players[pi];
+  const pr = promptFor(pi, date);
+  const entry = getEntry(date, pi);
+  const idBase = "daily-" + date + "-" + pi;
+  let h = '<div class="paper daily-card ' + baby + '" id="' + idBase + '">' +
+    '<div class="daily-head"><div class="daily-avatar">' + castSVG(baby) + '</div><div>' +
+    '<div class="daily-name">' + babyName + ' asks <span>' + esc(p.name) + '</span></div>' +
+    '<div class="daily-role">' + babyName + '\'s kid  |  ' + (date === todayStr() ? "Tonight" : prettyDate(date)) + '</div></div></div>';
+  if (entry) {
+    h += '<div class="log-entry">' +
+      '<div class="log-quote"><span class="log-q-label">Grateful for</span>' + esc(entry.g) + '</div>' +
+      '<div class="log-quote"><span class="log-q-label">Learned today</span>' + esc(entry.l) + '</div>' +
+      '<div class="beat-speech ' + baby + '"><div class="who-art">' + castSVG(baby) + '</div><div class="say"><span class="who">' + babyName + '</span>' + esc(entry.react.baby) + '</div></div>' +
+      '<div class="beat-speech captain"><div class="who-art">' + castSVG("captain") + '</div><div class="say"><span class="who">Captain</span>' + esc(entry.react.captain) + '</div></div>' +
+      '<div class="joy-stamp">' + stampMiniSVG() + '<div><strong>Joy stamps it:</strong> ' + esc(entry.react.joy) + '</div></div>' +
+      '</div>';
+  } else {
+    h += '<form data-daily-form="' + date + '|' + pi + '" class="stack">' +
+      '<label for="' + idBase + '-g">' + esc(pr.g) + '</label>' +
+      '<textarea id="' + idBase + '-g" name="g" rows="2" maxlength="120" required placeholder="I am grateful for..."></textarea>' +
+      '<label for="' + idBase + '-l">' + esc(pr.l) + '</label>' +
+      '<textarea id="' + idBase + '-l" name="l" rows="2" maxlength="120" required placeholder="Today I learned..."></textarea>' +
+      '<button class="btn primary" type="submit">Tell ' + babyName + ' (+' + XP_DAILY + ' XP)</button></form>';
+  }
+  return h + '</div>';
+}
+
+function renderLog() {
+  const view = document.getElementById("view-log");
+  if (!view) return;
+  const today = todayStr();
+  if (calSelected === null) calSelected = today;
+  if (calYear === null) { calYear = +today.slice(0, 4); calMonth = +today.slice(5, 7) - 1; }
+
+  const daysTotal = totalLoggedDays();
+  document.getElementById("dailySummary").innerHTML =
+    '<strong>' + logStreak() + '</strong> night streak  &middot;  <strong>' + daysTotal + '</strong> ' + (daysTotal === 1 ? 'day' : 'days') + ' in the Logbook  &middot;  <strong>' + teamXP() + '</strong> team Sparkle XP';
+
+  // tiny daily extra
+  const ex = extraFor(today);
+  document.getElementById("dailyExtra").innerHTML =
+    '<div class="kicker">Today\'s Tiny Extra</div>' +
+    '<div class="chip-row"><span class="chip type">' + esc(ex.kind) + '</span></div>' +
+    '<p class="extra-text">' + esc(ex.text) + '</p>' +
+    (ex.answer
+      ? '<button class="btn small" type="button" data-reveal-extra>Show answer</button><p class="extra-answer hidden" id="extraAnswer">' + esc(ex.answer) + '</p>'
+      : '<p class="extra-answer">Did you do it? Tell Captain at dinner. Kind acts count even when nobody stamps them.</p>');
+
+  // tonight's cards
+  document.getElementById("dailyCards").innerHTML = dailyCardHTML(today, 0) + dailyCardHTML(today, 1);
+
+  // calendar
+  document.getElementById("calMonth").textContent = monthLabel(calYear, calMonth);
+  const firstDow = new Date(Date.UTC(calYear, calMonth, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+  let grid = '';
+  for (let i = 0; i < firstDow; i++) grid += '<span class="cal-blank"></span>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const inRange = iso >= DAILY_START && iso <= DAILY_END && iso <= today;
+    const any = inRange && dayHasAny(iso);
+    const both = inRange && dayHasBoth(iso);
+    const cls = ['cal-day'];
+    if (!inRange) cls.push('off');
+    if (iso === today) cls.push('today');
+    if (iso === calSelected) cls.push('sel');
+    if (both) cls.push('has-both');
+    else if (any) cls.push('has-one');
+    grid += '<button class="' + cls.join(' ') + '" type="button" data-cal-day="' + iso + '"' + (inRange ? '' : ' disabled') + ' aria-label="' + prettyDate(iso) + (any ? ', logged' : ', not logged') + '">' + d + (any ? '<i class="dot"></i>' : '') + '</button>';
+  }
+  document.getElementById("calGrid").innerHTML = grid;
+  const prev = addDays(calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-01', -1);
+  const next = addDays(calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-28', 5);
+  document.getElementById("calPrev").disabled = prev < '2026-12-01';
+  document.getElementById("calNext").disabled = next > '2027-12-31';
+
+  // selected day detail
+  const detail = document.getElementById("calDetail");
+  if (calSelected === today) {
+    detail.innerHTML = '<p class="muted small center">Tap any day with a dot to read what each kid wrote. Missed a night? Tap that day to fill it in.</p>';
+  } else {
+    let dh = '<h3 class="detail-title">' + prettyDate(calSelected) + '</h3>';
+    const futureOrOff = calSelected > today || calSelected < DAILY_START || calSelected > DAILY_END;
+    if (futureOrOff) {
+      dh += '<p class="muted">That night is not open yet. Come back on the day.</p>';
+    } else {
+      if (calSelected === addDays(today, -1) && !dayHasAny(calSelected)) {
+        dh += '<p class="muted small">Missed last night? No problem. Fill it in now. Nothing is ever lost.</p>';
+      }
+      dh += '<div class="detail-cards">' + dailyCardHTML(calSelected, 0) + dailyCardHTML(calSelected, 1) + '</div>';
+    }
+    detail.innerHTML = dh;
+  }
+
+  // year sky
+  const total = dayNumber(DAILY_END) - dayNumber(DAILY_START) + 1;
+  const cols = 13;
+  let lit = 0, stars = '';
+  for (let k = 0; k < total; k++) {
+    const iso = addDays(DAILY_START, k);
+    const logged = dayHasAny(iso);
+    if (logged) lit++;
+    const col = k % cols, row = Math.floor(k / cols);
+    const j1 = Math.sin((k + 1) * 12.9898) * 43758.5453; const j2 = Math.sin((k + 1) * 78.233) * 12543.123;
+    const jx = (j1 - Math.floor(j1) - 0.5) * 9;
+    const jy = (j2 - Math.floor(j2) - 0.5) * 6;
+    const x = (18 + col * 24.5 + jx).toFixed(1);
+    const y = (16 + row * 14.2 + jy).toFixed(1);
+    if (logged) {
+      stars += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#ffd166" opacity=".22"/>' +
+        '<path d="' + starPath(+x, +y, 5.6, 2.4, 5, 0) + '" fill="#ffe29a" stroke="#f0b23e" stroke-width=".7"/>';
+    } else {
+      stars += '<circle cx="' + x + '" cy="' + y + '" r="1.5" fill="#3f4f8c" opacity=".85"/>';
+    }
+  }
+  const todayIdx = dayIndex(today);
+  let todayRing = '';
+  if (todayIdx >= 0 && todayIdx < total) {
+    const tc = todayIdx % cols, tr = Math.floor(todayIdx / cols);
+    const tx = (18 + tc * 24.5).toFixed(1), ty = (16 + tr * 14.2).toFixed(1);
+    todayRing = '<circle cx="' + tx + '" cy="' + ty + '" r="9.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="3 2.5" opacity=".9"/>';
+  }
+  let skyStars = '';
+  const bgSpots = [[14, 40], [322, 30], [40, 120], [300, 160], [22, 240], [316, 270], [50, 340], [292, 380], [150, 8], [230, 22], [12, 420], [318, 430]];
+  bgSpots.forEach(function (s, i) { skyStars += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + (i % 3 === 0 ? 2 : 1.2) + '" fill="#fff" opacity=".5"/>'; });
+  document.getElementById("yearSky").innerHTML =
+    '<svg viewBox="0 0 334 446" role="img" aria-label="Year sky with ' + lit + ' stars lit">' +
+    '<defs><linearGradient id="sky' + (++uidCounter) + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d24"/><stop offset="1" stop-color="#1b2f6e"/></linearGradient></defs>' +
+    '<rect width="334" height="446" rx="14" fill="#0b1436"/>' + skyStars + todayRing + stars +
+    '<text x="167" y="438" text-anchor="middle" fill="#aebbe8" font-size="10" font-family="Nunito, Arial, sans-serif">dashed ring = tonight  |  gold star = a night in your Logbook</text>' +
+    '</svg>';
+  document.getElementById("skyCaption").textContent = lit + ' of ' + total + ' nights are shining in your sky.';
 }
 
 // ---------- Snow ----------
@@ -1182,10 +1791,9 @@ document.getElementById("soundBtn").addEventListener("click", function () {
 });
 
 document.getElementById("startBtn").addEventListener("click", function () {
-  const elf = document.getElementById("setupElf").value.trim();
   const p1 = document.getElementById("setupP1").value.trim();
   const p2 = document.getElementById("setupP2").value.trim();
-  state.elfName = elf || "Jingles";
+  state.elfName = "Captain";
   if (p1) state.players[0].name = p1;
   if (p2) state.players[1].name = p2;
   state.setupDone = true;
@@ -1207,7 +1815,7 @@ document.querySelectorAll(".tab").forEach(function (btn) {
 document.getElementById("homeElfBtn").addEventListener("click", function () {
   document.getElementById("elfBubbleText").textContent = HOME_ELF_LINES[elfTapIdx % HOME_ELF_LINES.length];
   elfTapIdx++;
-  document.getElementById("homeElfArt").innerHTML = elfSVG(elfTapIdx % 2 ? "wow" : "happy", true);
+  document.getElementById("homeElfArt").innerHTML = castSVG(elfTapIdx % 2 ? "joy" : "captain", true);
   Sound.tap();
 });
 
@@ -1330,7 +1938,6 @@ document.getElementById("printBtn").addEventListener("click", function () {
 });
 
 document.getElementById("saveNamesBtn").addEventListener("click", function () {
-  state.elfName = document.getElementById("setElf").value.trim() || state.elfName;
   const a = document.getElementById("setP1").value.trim();
   const b = document.getElementById("setP2").value.trim();
   if (a) state.players[0].name = a;
@@ -1352,6 +1959,65 @@ document.getElementById("resetBtn").addEventListener("click", function () {
   render();
   showView("home");
   window.scrollTo({ top: 0 });
+});
+
+// ---------- Daily Spark events ----------
+document.addEventListener("submit", function (e) {
+  const form = e.target.closest("form[data-daily-form]");
+  if (!form) return;
+  e.preventDefault();
+  const parts = form.dataset.dailyForm.split("|");
+  const date = parts[0];
+  const pi = +parts[1];
+  const g = form.querySelector('[name="g"]').value.trim();
+  const l = form.querySelector('[name="l"]').value.trim();
+  if (!g || !l) return;
+  saveDaily(date, pi, g, l);
+});
+
+document.getElementById("view-log").addEventListener("click", function (e) {
+  const reveal = e.target.closest("[data-reveal-extra]");
+  if (reveal) {
+    const ans = document.getElementById("extraAnswer");
+    if (ans) {
+      const hidden = ans.classList.toggle("hidden");
+      reveal.textContent = hidden ? "Show answer" : "Hide answer";
+      Sound.tap();
+    }
+    return;
+  }
+  const dayBtn = e.target.closest("[data-cal-day]");
+  if (dayBtn && !dayBtn.disabled) {
+    calSelected = dayBtn.getAttribute("data-cal-day");
+    renderLog();
+    Sound.tap();
+    const detail = document.getElementById("calDetail");
+    if (detail) {
+      const top = detail.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: Math.max(0, top) });
+    }
+  }
+});
+
+document.getElementById("calPrev").addEventListener("click", function () {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderLog();
+  Sound.tap();
+});
+
+document.getElementById("calNext").addEventListener("click", function () {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderLog();
+  Sound.tap();
+});
+
+document.addEventListener("click", function (e) {
+  const go = e.target.closest("[data-goto-view]");
+  if (!go) return;
+  showView(go.getAttribute("data-goto-view"));
+  Sound.tap();
 });
 
 // Close overlay when tapping the dark backdrop (not the card)
