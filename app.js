@@ -31,7 +31,6 @@ const TYPE_LABELS = {
 };
 
 let uidCounter = 0;
-function nid(prefix) { uidCounter++; return prefix + uidCounter; }
 
 // Short labels for the village map (full names stay in LOCATIONS).
 const MAP_LABELS = {
@@ -274,72 +273,14 @@ function starPath(cx, cy, R, r, points, rot) {
 }
 
 
-function mrsInner() {
-  const g = nid("m");
-  return '<defs><radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#f2be98"/></radialGradient></defs>' +
-    '<ellipse cx="60" cy="135" rx="32" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
-    '<path d="M34 131 Q30 98 44 86 L76 86 Q90 98 86 131 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2"/>' +
-    '<path d="M50 92 Q60 88 70 92 L78 131 L42 131 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.5"/>' +
-    '<path d="M42 96 Q28 106 30 118" fill="none" stroke="#b3202a" stroke-width="11" stroke-linecap="round"/><circle cx="30" cy="121" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M78 96 Q92 106 90 118" fill="none" stroke="#b3202a" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="121" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<circle cx="60" cy="58" r="30" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    '<path d="M30 60 Q26 26 60 24 Q94 26 90 60 Q86 38 60 36 Q34 38 30 60 Z" fill="#d9dce8" stroke="#aeb3c7" stroke-width="1.5"/>' +
-    '<circle cx="60" cy="22" r="11" fill="#d9dce8" stroke="#aeb3c7" stroke-width="1.5"/>' +
-    '<path d="M36 88 Q60 80 84 88 L80 96 Q60 90 40 96 Z" fill="#fffaf0" stroke="#e0d2b8" stroke-width="1.2"/>' +
-    '<circle cx="44" cy="68" r="5.5" fill="#f58a8a" opacity=".5"/><circle cx="76" cy="68" r="5.5" fill="#f58a8a" opacity=".5"/>' +
-    '<circle cx="49" cy="57" r="9" fill="none" stroke="#6b5b4b" stroke-width="2.2"/><circle cx="71" cy="57" r="9" fill="none" stroke="#6b5b4b" stroke-width="2.2"/>' +
-    '<path d="M58 57 H62" stroke="#6b5b4b" stroke-width="2.2"/>' +
-    '<circle cx="49" cy="57" r="3.2" fill="#2a1a12"/><circle cx="71" cy="57" r="3.2" fill="#2a1a12"/>' +
-    '<path d="M51 72 Q60 79 69 72" fill="none" stroke="#8a3a2a" stroke-width="2.8" stroke-linecap="round"/>';
-}
-
-function keeperInner() {
-  const g = nid("k");
-  return '<defs><radialGradient id="' + g + 'skin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fde3c8"/><stop offset="1" stop-color="#eeb98f"/></radialGradient></defs>' +
-    '<ellipse cx="60" cy="135" rx="30" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
-    '<path d="M40 131 L37 82 Q60 70 83 82 L80 131 Z" fill="#3d5a9c" stroke="#243a70" stroke-width="2"/>' +
-    // pockets with pencils
-    '<rect x="46" y="96" width="12" height="11" rx="2" fill="#2c4580" stroke="#1d3162" stroke-width="1.2"/><path d="M50 96 V88" stroke="#f2b33d" stroke-width="2.4" stroke-linecap="round"/><path d="M55 96 V90" stroke="#e06c5a" stroke-width="2.4" stroke-linecap="round"/>' +
-    '<rect x="62" y="107" width="12" height="11" rx="2" fill="#2c4580" stroke="#1d3162" stroke-width="1.2"/><path d="M66 107 V99" stroke="#7fd0a0" stroke-width="2.4" stroke-linecap="round"/><path d="M71 107 V101" stroke="#f2b33d" stroke-width="2.4" stroke-linecap="round"/>' +
-    '<path d="M38 90 Q24 102 27 116" fill="none" stroke="#3d5a9c" stroke-width="11" stroke-linecap="round"/><circle cx="27" cy="119" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M82 90 Q98 96 97 108" fill="none" stroke="#3d5a9c" stroke-width="11" stroke-linecap="round"/><circle cx="97" cy="111" r="7" fill="#f7d3b0" stroke="#d59a72" stroke-width="1.5"/>' +
-    '<path d="M97 116 V124" stroke="#d9a441" stroke-width="3"/><circle cx="97" cy="116" r="3.4" fill="none" stroke="#d9a441" stroke-width="2.4"/>' +
-    '<circle cx="60" cy="54" r="25" fill="url(#' + g + 'skin)" stroke="#d59a72" stroke-width="2"/>' +
-    '<path d="M34 46 Q36 24 60 24 Q84 24 86 46 Q60 38 34 46 Z" fill="#3d5a9c" stroke="#243a70" stroke-width="2"/>' +
-    '<path d="' + starPath(60, 32, 5, 2.1, 5, 0) + '" fill="#ffd166"/>' +
-    '<circle cx="50" cy="55" r="8" fill="none" stroke="#2a3a5c" stroke-width="2"/><circle cx="70" cy="55" r="8" fill="none" stroke="#2a3a5c" stroke-width="2"/><path d="M58 55 H62" stroke="#2a3a5c" stroke-width="2"/>' +
-    '<circle cx="50" cy="55" r="2.8" fill="#2a1a12"/><circle cx="70" cy="55" r="2.8" fill="#2a1a12"/>' +
-    '<circle cx="43" cy="66" r="4.5" fill="#f58a8a" opacity=".45"/><circle cx="77" cy="66" r="4.5" fill="#f58a8a" opacity=".45"/>' +
-    '<path d="M53 69 Q60 74 67 69" fill="none" stroke="#8a3a2a" stroke-width="2.6" stroke-linecap="round"/>';
-}
-
-function reindeerInner() {
-  return '<ellipse cx="60" cy="134" rx="34" ry="4.5" fill="rgba(0,0,0,.2)"/>' +
-    // legs
-    '<rect x="38" y="108" width="9" height="24" rx="4" fill="#8a5a32"/><rect x="73" y="108" width="9" height="24" rx="4" fill="#8a5a32"/>' +
-    '<rect x="52" y="112" width="9" height="20" rx="4" fill="#a06c3e"/><rect x="62" y="112" width="9" height="20" rx="4" fill="#a06c3e"/>' +
-    // body
-    '<ellipse cx="60" cy="102" rx="31" ry="22" fill="#a8703f" stroke="#7a4a22" stroke-width="2"/>' +
-    '<ellipse cx="60" cy="112" rx="16" ry="9" fill="#e2c19e" opacity=".8"/>' +
-    // antlers
-    '<path d="M44 44 Q36 30 30 24 M38 34 Q30 34 25 30 M40 38 Q46 26 44 16" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/>' +
-    '<path d="M76 44 Q84 30 90 24 M82 34 Q90 34 95 30 M80 38 Q74 26 76 16" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/>' +
-    // ears
-    '<ellipse cx="35" cy="54" rx="8" ry="5" fill="#b97b47" stroke="#7a4a22" stroke-width="1.5" transform="rotate(-25 35 54)"/>' +
-    '<ellipse cx="85" cy="54" rx="8" ry="5" fill="#b97b47" stroke="#7a4a22" stroke-width="1.5" transform="rotate(25 85 54)"/>' +
-    // head
-    '<circle cx="60" cy="62" r="25" fill="#b97b47" stroke="#7a4a22" stroke-width="2"/>' +
-    '<ellipse cx="60" cy="74" rx="14" ry="10.5" fill="#e8c9a8" stroke="#c9a17c" stroke-width="1.5"/>' +
-    '<circle cx="60" cy="70" r="5" fill="#e23b3b" stroke="#a31515" stroke-width="1.2"/>' +
-    '<circle cx="49" cy="58" r="3.6" fill="#2a1a12"/><circle cx="50" cy="57" r="1.2" fill="#fff"/>' +
-    '<circle cx="71" cy="58" r="3.6" fill="#2a1a12"/><circle cx="72" cy="57" r="1.2" fill="#fff"/>' +
-    '<circle cx="43" cy="68" r="4.5" fill="#f58a8a" opacity=".4"/><circle cx="77" cy="68" r="4.5" fill="#f58a8a" opacity=".4"/>' +
-    '<path d="M53 80 Q60 84 67 80" fill="none" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/>';
-}
-
 // Painted elf renders live in assets/elves/. Same rounded navy-and-gold frame everywhere.
 // If a picture fails to load, a coloured circle with the elf's first letter takes its place.
 const ELF_NAMES = { captain: "Captain", joy: "Joy", rose: "Rose", ace: "Ace" };
+const ART_CAST = {
+  mrs: { alt: "Mrs. Claus", letter: "M", img: "assets/art/mrs.jpg" },
+  keeper: { alt: "The Vault Keeper", letter: "K", img: "assets/art/keeper.jpg" },
+  reindeer: { alt: "Blitzen the reindeer", letter: "B", img: "assets/art/blitzen.jpg" }
+};
 function castSVG(who, bob) {
   const name = ELF_NAMES[who];
   if (name) {
@@ -348,273 +289,64 @@ function castSVG(who, bob) {
       '<img src="assets/elves/' + who + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'elf-pic-failed\')">' +
       '</span>';
   }
-  if (who === "mrs") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + mrsInner() + '</svg>';
-  if (who === "keeper") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + keeperInner() + '</svg>';
-  if (who === "reindeer") return '<svg viewBox="0 0 120 140" aria-hidden="true">' + reindeerInner() + '</svg>';
+  const art = ART_CAST[who];
+  if (art) {
+    return '<span class="elf-pic art-pic' + (bob ? " elf-bob" : "") + '">' +
+      '<span class="elf-fallback" aria-hidden="true">' + art.letter + '</span>' +
+      '<img src="' + art.img + '" alt="' + art.alt + '" width="640" height="864" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'elf-pic-failed\')">' +
+      '</span>';
+  }
   return castSVG("captain", bob);
 }
 
-// Wishlist Star
-function starSVG(progress) {
+// Wishlist Star (painted art in assets/art/star.png)
+function starArt(progress) {
   const pct = Math.max(0, Math.min(1, progress));
   const visual = Math.pow(pct, 0.35);
-  const g = nid("st");
-  const coreOpacity = (0.32 + 0.68 * visual).toFixed(2);
-  const greyOpacity = ((1 - visual) * 0.72).toFixed(2);
-  const glowOpacity = (0.12 + 0.88 * visual).toFixed(2);
-  let sparks = "";
-  const spots = [[28, 52], [206, 46], [40, 152], [208, 160], [120, 14], [66, 204], [176, 206], [222, 104]];
-  spots.forEach(function (s, i) {
-    const on = i < Math.max(1, Math.round(visual * spots.length));
-    sparks += '<path class="spark" style="animation-delay:' + (i * 0.35).toFixed(2) + 's" d="' + starPath(s[0], s[1], 7, 2.6, 4, 0) + '" fill="#ffe9a0" opacity="' + (on ? (0.45 + 0.55 * visual).toFixed(2) : "0.12") + '"/>';
-  });
-  return '<svg viewBox="0 0 240 240" role="img" aria-label="Wishlist Star">' +
-    '<defs>' +
-    '<radialGradient id="' + g + 'halo"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".9"/><stop offset="0.55" stop-color="#ffc94d" stop-opacity=".35"/><stop offset="1" stop-color="#ffc94d" stop-opacity="0"/></radialGradient>' +
-    '<radialGradient id="' + g + 'fill" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.45" stop-color="#ffd166"/><stop offset="1" stop-color="#e8930c"/></radialGradient>' +
-    '<filter id="' + g + 'blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>' +
-    '</defs>' +
-    '<circle class="star-glow" cx="120" cy="120" r="116" fill="url(#' + g + 'halo)" opacity="' + glowOpacity + '"/>' +
-    '<path d="' + starPath(120, 122, 80, 35, 5, 0) + '" fill="#ffcf5c" opacity="' + glowOpacity + '" filter="url(#' + g + 'blur)"/>' +
-    '<g opacity="' + coreOpacity + '">' +
-    '<path d="' + starPath(120, 122, 80, 35, 5, 0) + '" fill="url(#' + g + 'fill)" stroke="#fff3c4" stroke-width="2.5" stroke-linejoin="round"/>' +
-    '<path d="' + starPath(120, 122, 80, 35, 5, 0) + '" fill="#4a5578" opacity="' + greyOpacity + '"/>' +
-    '<path d="M104 108 Q112 96 126 94" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="' + (0.25 + 0.6 * visual).toFixed(2) + '"/>' +
-    '</g>' +
-    sparks +
-    '</svg>';
+  const opacity = (0.45 + 0.55 * visual).toFixed(2);
+  return '<img class="star-img" src="assets/art/star.png" alt="Wishlist Star" width="512" height="512" style="opacity:' + opacity + '">';
 }
 
-// Building art. Local coords: base at y=0, about 70 wide and up to 78 tall.
-const BUILDINGS = [
-  { // 0 Santa's Workshop
-    name: "Santa's Workshop",
-    draw: function () {
-      return '<rect x="16" y="-66" width="11" height="22" fill="#8c4a2f"/><rect x="14" y="-70" width="15" height="6" rx="2" fill="#fff6e8"/>' +
-        '<rect x="-32" y="-42" width="64" height="42" fill="#c96f4a" stroke="#7a3d24" stroke-width="2"/>' +
-        '<path d="M-38 -42 L-22 -58 L-6 -42 L10 -58 L26 -42 L38 -44 L38 -40 L-38 -40 Z" fill="#b3463f" stroke="#7a2420" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-36 -44 Q-22 -58 -6 -44 Q10 -60 26 -44 Q33 -48 37 -44" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="-26" r="9" fill="#ffd66b" stroke="#7a3d24" stroke-width="2"/><path d="M0 -34 V-18 M-8 -26 H8" stroke="#7a3d24" stroke-width="2"/>' +
-        '<rect x="-9" y="-17" width="18" height="17" rx="2" fill="#6b3a22"/><circle cx="5" cy="-8" r="1.6" fill="#ffd166"/>' +
-        '<rect x="-26" y="-30" width="11" height="12" rx="1.5" fill="#ffd66b" stroke="#7a3d24" stroke-width="1.6"/><rect x="15" y="-30" width="11" height="12" rx="1.5" fill="#ffd66b" stroke="#7a3d24" stroke-width="1.6"/>';
-    }
-  },
-  { // 1 Letter Vault
-    name: "Letter Vault",
-    draw: function () {
-      return '<rect x="-25" y="-50" width="50" height="50" fill="#9aa7c4" stroke="#5a6688" stroke-width="2"/>' +
-        '<path d="M-29 -50 Q0 -76 29 -50 Z" fill="#7f8db0" stroke="#4d5a7d" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-24 -54 Q0 -72 24 -54" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-25 -38 H25 M-25 -26 H25 M-25 -14 H25" stroke="#7d8aac" stroke-width="1.5"/>' +
-        '<rect x="-11" y="-46" width="22" height="5" rx="2.5" fill="#2a3558" stroke="#d9a441" stroke-width="1.5"/>' +
-        '<circle cx="0" cy="-19" r="13" fill="#d9a441" stroke="#8a5a12" stroke-width="2.5"/><circle cx="0" cy="-22" r="3.6" fill="#4a2f0a"/><path d="M-2.4 -20 L2.4 -20 L3.4 -11 L-3.4 -11 Z" fill="#4a2f0a"/>' +
-        '<circle cx="-17" cy="-8" r="2" fill="#ffd166"/><circle cx="17" cy="-8" r="2" fill="#ffd166"/>';
-    }
-  },
-  { // 2 Reindeer Stables
-    name: "Reindeer Stables",
-    draw: function () {
-      return '<rect x="-32" y="-36" width="64" height="36" fill="#b8433a" stroke="#7a2420" stroke-width="2"/>' +
-        '<path d="M-37 -36 L-23 -54 L23 -54 L37 -36 Z" fill="#8c2f2a" stroke="#5e1c18" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-30 -40 Q-22 -54 -12 -54 H12 Q22 -54 30 -40" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-13 0 V-16 A13 13 0 0 1 13 -16 V0 Z" fill="#ffcf7a" stroke="#5e2a14" stroke-width="2.5"/><path d="M0 -4 V-28" stroke="#5e2a14" stroke-width="2"/><path d="M-13 -14 H13" stroke="#5e2a14" stroke-width="2"/>' +
-        '<path d="M-8 -46 Q-13 -55 -18 -54 M-8 -46 Q-6 -56 -1 -58 M8 -46 Q13 -55 18 -54 M8 -46 Q6 -56 1 -58" fill="none" stroke="#ffe9b8" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<rect x="-28" y="-26" width="9" height="10" fill="#ffd66b" stroke="#5e1c18" stroke-width="1.5"/><rect x="19" y="-26" width="9" height="10" fill="#ffd66b" stroke="#5e1c18" stroke-width="1.5"/>';
-    }
-  },
-  { // 3 Sleigh Dock
-    name: "Sleigh Dock",
-    draw: function () {
-      return '<rect x="-38" y="-10" width="76" height="8" rx="2" fill="#8a5a34" stroke="#5a361c" stroke-width="2"/>' +
-        '<rect x="-32" y="-2" width="6" height="10" fill="#6b4423"/><rect x="26" y="-2" width="6" height="10" fill="#6b4423"/>' +
-        '<path d="M-26 -22 Q-32 -6 4 -6 L26 -6 Q32 -6 30 -14" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-22 -26 L14 -28 L25 -16 L-26 -15 Z" fill="#c0272d" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-22 -26 Q-30 -34 -24 -40 Q-18 -44 -16 -36" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-16 -16 H16 M-10 -22 H8" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M34 -10 V-46" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/><path d="M34 -46 Q44 -46 44 -34" stroke="#6b4423" stroke-width="3" fill="none"/>' +
-        '<rect x="40" y="-36" width="10" height="13" rx="2.5" fill="#ffd66b" stroke="#8a5a12" stroke-width="1.5"/><path d="M42 -36 Q45 -40 48 -36" fill="none" stroke="#8a5a12" stroke-width="1.5"/>';
-    }
-  },
-  { // 4 Star Observatory
-    name: "Star Observatory",
-    draw: function () {
-      return '<rect x="-27" y="-28" width="54" height="28" fill="#d8d2c4" stroke="#8a8474" stroke-width="2"/>' +
-        '<path d="M-30 -28 A30 27 0 0 1 30 -28 Z" fill="#8fa0c9" stroke="#4d5a7d" stroke-width="2"/>' +
-        '<path d="M-25 -32 Q0 -56 25 -32" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-2 -34 L22 -56" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="-58" r="6" fill="#bfe0f5" stroke="#5a7aa8" stroke-width="2"/>' +
-        '<rect x="-18" y="-20" width="15" height="20" rx="2" fill="#6b3a22"/><circle cx="14" cy="-14" r="6" fill="#ffd66b" stroke="#8a5a12" stroke-width="1.6"/>' +
-        '<path d="M0 -49 L1.8 -44 L7 -43.4 L3 -39.8 L4 -34.6 L0 -37.4 L-4 -34.6 L-3 -39.8 L-7 -43.4 L-1.8 -44 Z" fill="#ffd166"/>';
-    }
-  },
-  { // 5 Candy Cane Kitchen
-    name: "Candy Cane Kitchen",
-    draw: function () {
-      return '<rect x="12" y="-62" width="10" height="18" fill="#c96f4a" stroke="#7a3d24" stroke-width="1.6"/><rect x="10" y="-66" width="14" height="6" rx="2" fill="#fff6e8"/>' +
-        '<rect x="-26" y="-34" width="52" height="34" fill="#e2a86b" stroke="#8a5a2c" stroke-width="2"/>' +
-        '<path d="M-33 -34 L0 -58 L33 -34 Z" fill="#fff3e0" stroke="#c9a17c" stroke-width="2" stroke-linejoin="round"/>' +
-        '<circle cx="-14" cy="-42" r="3" fill="#f06b8a"/><circle cx="0" cy="-48" r="3" fill="#5fc08a"/><circle cx="14" cy="-42" r="3" fill="#f06b8a"/>' +
-        '<path d="M-7 0 V-18 A7 7 0 0 1 7 -18 V0 Z" fill="#8a4a22" stroke="#5a2f12" stroke-width="2"/><circle cx="4" cy="-9" r="1.5" fill="#ffd166"/>' +
-        '<rect x="-20" y="-26" width="8" height="8" rx="4" fill="#ffd66b"/><rect x="12" y="-26" width="8" height="8" rx="4" fill="#ffd66b"/>' +
-        '<path d="M-33 -6 V-24 Q-33 -30 -38 -28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-33 -6 V-24" stroke="#d93541" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/>' +
-        '<path d="M34 -6 V-24 Q34 -30 39 -28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M34 -6 V-24" stroke="#d93541" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/>';
-    }
-  },
-  { // 6 Toy Testing Lab
-    name: "Toy Testing Lab",
-    draw: function () {
-      return '<rect x="-30" y="-44" width="60" height="44" fill="#5f9482" stroke="#2f5a4c" stroke-width="2"/>' +
-        '<rect x="-34" y="-50" width="68" height="8" rx="3" fill="#fff6e8" stroke="#c9c0ad" stroke-width="1.6"/>' +
-        '<rect x="-22" y="-34" width="24" height="16" rx="2" fill="#ffd66b" stroke="#2f5a4c" stroke-width="2"/>' +
-        '<path d="M-10 -30 l3 5 l5 -1 l-3 5 l3 5 l-5 -1 l-3 5 l-3 -5 l-5 1 l3 -5 l-3 -5 l5 1 Z" fill="#5f9482"/>' +
-        '<rect x="10" y="-30" width="14" height="30" rx="2" fill="#6b3a22"/><circle cx="21" cy="-15" r="1.5" fill="#ffd166"/>' +
-        '<circle cx="-10" cy="-9" r="5.5" fill="#c98a5a" stroke="#7a4a22" stroke-width="1.5"/><circle cx="-15" cy="-15" r="2.6" fill="#c98a5a" stroke="#7a4a22" stroke-width="1.2"/><circle cx="-5" cy="-15" r="2.6" fill="#c98a5a" stroke="#7a4a22" stroke-width="1.2"/><circle cx="-12" cy="-9" r="1" fill="#2a1a12"/><circle cx="-8" cy="-9" r="1" fill="#2a1a12"/>';
-    }
-  },
-  { // 7 Wrapping Room
-    name: "Wrapping Room",
-    draw: function () {
-      return '<rect x="-28" y="-36" width="56" height="36" fill="#f0d9b5" stroke="#a5854f" stroke-width="2"/>' +
-        '<path d="M-34 -36 L0 -56 L34 -36 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-28 -38 Q0 -58 28 -38" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<rect x="-6" y="-36" width="12" height="36" fill="#f2b33d" stroke="#b07a12" stroke-width="1.6"/>' +
-        '<path d="M-1 -54 Q-16 -66 -20 -56 Q-16 -48 -1 -52 Z" fill="#f2b33d" stroke="#b07a12" stroke-width="1.8"/>' +
-        '<path d="M1 -54 Q16 -66 20 -56 Q16 -48 1 -52 Z" fill="#f2b33d" stroke="#b07a12" stroke-width="1.8"/>' +
-        '<circle cx="0" cy="-54" r="4" fill="#ffd166" stroke="#b07a12" stroke-width="1.6"/>' +
-        '<rect x="-21" y="-28" width="10" height="10" fill="#ffd66b" stroke="#a5854f" stroke-width="1.5"/><rect x="11" y="-28" width="10" height="10" fill="#ffd66b" stroke="#a5854f" stroke-width="1.5"/>';
-    }
-  },
-  { // 8 Nice List Library
-    name: "Nice List Library",
-    draw: function () {
-      return '<rect x="-30" y="-44" width="60" height="44" fill="#e8dcc3" stroke="#9a8a6a" stroke-width="2"/>' +
-        '<path d="M-35 -44 L0 -62 L35 -44 Z" fill="#c9b48e" stroke="#7a6a4a" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-29 -46 Q0 -64 29 -46" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-8 -51 Q-3 -55 0 -52 Q3 -55 8 -51 L8 -44 Q3 -47 0 -45 Q-3 -47 -8 -44 Z" fill="#fffaf0" stroke="#7a6a4a" stroke-width="1.5"/>' +
-        '<rect x="-24" y="-36" width="8" height="34" fill="#fbf4e4" stroke="#9a8a6a" stroke-width="1.6"/><rect x="-4" y="-36" width="8" height="34" fill="#fbf4e4" stroke="#9a8a6a" stroke-width="1.6"/><rect x="16" y="-36" width="8" height="34" fill="#fbf4e4" stroke="#9a8a6a" stroke-width="1.6"/>' +
-        '<rect x="-35" y="-4" width="70" height="4" fill="#b8a582"/><rect x="-32" y="0" width="64" height="4" fill="#9a8a6a"/>' +
-        '<rect x="-14" y="-10" width="28" height="7" fill="#b3202a"/><rect x="-18" y="-3" width="36" height="4" fill="#d9c7a2"/>';
-    }
-  },
-  { // 9 Elf Dormitory
-    name: "Elf Dormitory",
-    draw: function () {
-      return '<rect x="-22" y="-54" width="44" height="54" fill="#d76a5a" stroke="#8a3a2e" stroke-width="2"/>' +
-        '<path d="M-28 -54 L0 -78 L28 -54 Z" fill="#3f7d5c" stroke="#234a34" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-24 -56 Q0 -76 24 -56" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<rect x="-13" y="-47" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/><rect x="3" y="-47" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/>' +
-        '<rect x="-13" y="-31" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/><rect x="3" y="-31" width="10" height="11" rx="1.5" fill="#ffd66b" stroke="#8a3a2e" stroke-width="1.5"/>' +
-        '<path d="M-6 0 V-16 A6 6 0 0 1 6 -16 V0 Z" fill="#6b3a22"/><circle cx="3" cy="-8" r="1.4" fill="#ffd166"/>';
-    }
-  },
-  { // 10 Snow Globe Garden
-    name: "Snow Globe Garden",
-    draw: function () {
-      return '<rect x="-20" y="-12" width="40" height="12" rx="3" fill="#8a6a4a" stroke="#4f3a24" stroke-width="2"/>' +
-        '<rect x="-14" y="-18" width="28" height="7" rx="2" fill="#d9a441" stroke="#8a5a12" stroke-width="1.6"/>' +
-        '<circle cx="0" cy="-42" r="26" fill="#bfe0f5" stroke="#e8f4ff" stroke-width="3"/>' +
-        '<path d="M-12 -26 L-12 -42 L-2 -60 L8 -42 L8 -26 Z" fill="#2f7d55" stroke="#1c5a3b" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<path d="M-10 -38 Q-2 -52 6 -38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="12" cy="-34" r="6" fill="#fff" stroke="#c9d6e6" stroke-width="1.4"/><circle cx="14" cy="-40" r="4" fill="#fff" stroke="#c9d6e6" stroke-width="1.4"/>' +
-        '<circle cx="-16" cy="-36" r="1.8" fill="#fff"/><circle cx="-8" cy="-50" r="1.8" fill="#fff"/><circle cx="16" cy="-24" r="1.8" fill="#fff"/><circle cx="2" cy="-22" r="1.8" fill="#fff"/>';
-    }
-  },
-  { // 11 Sleigh Bell Tower
-    name: "Sleigh Bell Tower",
-    draw: function () {
-      return '<rect x="-16" y="-58" width="32" height="58" fill="#d8d2c4" stroke="#8a8474" stroke-width="2"/>' +
-        '<path d="M-23 -58 L0 -80 L23 -58 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M-19 -60 Q0 -78 19 -60" fill="none" stroke="#fff6e8" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M-9 -30 V-46 A9 9 0 0 1 9 -46 V-30 Z" fill="#3a2a1a"/>' +
-        '<path d="M-6 -35 Q-6 -46 0 -47 Q6 -46 6 -35 L8 -33 H-8 Z" fill="#ffd166" stroke="#8a5a12" stroke-width="1.6"/><circle cx="0" cy="-32" r="2" fill="#8a5a12"/>' +
-        '<rect x="-9" y="-16" width="18" height="16" rx="2" fill="#6b4423"/><circle cx="5" cy="-8" r="1.5" fill="#ffd166"/>' +
-        '<path d="M-16 -50 H16 M-16 -24 H16" stroke="#a8a292" stroke-width="1.6"/>' +
-        '<circle cx="-16" cy="-4" r="4" fill="#fff"/><circle cx="16" cy="-4" r="4" fill="#fff"/>';
-    }
-  }
-];
+// Painted North Pole village map (assets/art/map.jpg, 720x1000).
+// Each building is a tap target with its name label. cx/cy are the building centre
+// and w/h the tap area, all in percent of the image.
+const MAP_SPOTS = {
+  "Santa's Workshop": { cx: 63.5, cy: 56.5, w: 19, h: 16 },
+  "Letter Vault": { cx: 38, cy: 36, w: 21, h: 16 },
+  "Reindeer Stables": { cx: 64, cy: 37.5, w: 21, h: 17 },
+  "Sleigh Dock": { cx: 15, cy: 36.5, w: 24, h: 18 },
+  "Star Observatory": { cx: 87, cy: 38, w: 21, h: 18 },
+  "Candy Cane Kitchen": { cx: 16, cy: 55.5, w: 24, h: 17 },
+  "Toy Testing Lab": { cx: 40, cy: 55, w: 20, h: 16 },
+  "Wrapping Room": { cx: 85, cy: 56, w: 21, h: 16 },
+  "Nice List Library": { cx: 42.5, cy: 78.5, w: 18, h: 19 },
+  "Elf Dormitory": { cx: 18, cy: 80.5, w: 26, h: 22 },
+  "Snow Globe Garden": { cx: 64, cy: 85.5, w: 24, h: 14 },
+  "Sleigh Bell Tower": { cx: 87, cy: 78.5, w: 17, h: 25 }
+};
 
-function buildingArt(locIndex) {
-  const b = BUILDINGS[locIndex] || BUILDINGS[0];
-  return b.draw();
-}
-
-// Illustrated map of the North Pole village
-const MAP_POSITIONS = [
-  [66, 164, 0.92], [180, 158, 0.96], [294, 166, 0.92],
-  [58, 262, 0.82], [139, 256, 0.86], [221, 260, 0.84], [302, 254, 0.82],
-  [66, 362, 0.9], [180, 356, 0.94], [294, 362, 0.9],
-  [122, 456, 0.92], [240, 452, 0.94]
-];
-
-function mapSVG(litSet) {
-  const halo = nid("mh");
-  let blds = "";
-  LOCATIONS.forEach(function (loc, i) {
-    const idx = BUILDINGS.findIndex(function (b) { return b.name === loc; });
-    const art = buildingArt(idx < 0 ? i : idx);
-    const p = MAP_POSITIONS[i];
+function mapHTML(litSet) {
+  let spots = "";
+  LOCATIONS.forEach(function (loc) {
+    const s = MAP_SPOTS[loc];
     const lit = litSet.has(loc);
     const sel = mapSelected === loc;
-    let label = MAP_LABELS[loc] || loc;
-    blds += '<g class="bld' + (lit ? " lit" : "") + (sel ? " selected" : "") + '" data-loc="' + esc(loc) + '" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')">' +
-      '<ellipse class="b-halo" cx="0" cy="-4" rx="46" ry="16" fill="none" stroke="#ffe29a" stroke-width="3" stroke-dasharray="7 6"/>' +
-      '<ellipse class="b-glow" cx="0" cy="-26" rx="48" ry="44" fill="url(#' + halo + ')"/>' +
-      '<g class="b-art">' + art + '</g>' +
-      '<text class="b-label" y="20">' + esc(label) + '</text>' +
-      '</g>';
+    const label = MAP_LABELS[loc] || loc;
+    spots += '<button type="button" class="bld' + (lit ? " lit" : "") + (sel ? " selected" : "") + '" data-loc="' + esc(loc) + '" aria-label="' + esc(loc) + '"' +
+      ' style="left:' + s.cx + '%;top:' + s.cy + '%;width:' + s.w + '%;height:' + s.h + '%">' +
+      '<span class="b-halo" aria-hidden="true"></span>' +
+      '<span class="b-label">' + esc(label) + '</span>' +
+      '</button>';
   });
-  let stars = "";
-  const starSpots = [[22, 24], [58, 62], [104, 18], [150, 48], [210, 22], [252, 58], [300, 20], [338, 70], [82, 90], [268, 92], [190, 84], [332, 34]];
-  starSpots.forEach(function (s, i) {
-    stars += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + (i % 3 === 0 ? 2 : 1.3) + '" fill="#fff" opacity="' + (i % 2 ? 0.75 : 0.45) + '"/>';
-  });
-  return '<svg viewBox="0 0 360 500" role="img" aria-label="North Pole village map">' +
-    '<defs>' +
-    '<linearGradient id="' + halo + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="m' + halo + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d24"/><stop offset="0.6" stop-color="#16275e"/><stop offset="1" stop-color="#243b82"/></linearGradient>' +
-    '<linearGradient id="m' + halo + 'snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf2fd"/><stop offset="1" stop-color="#a9c1e4"/></linearGradient>' +
-    '</defs>' +
-    '<rect width="360" height="500" fill="url(#m' + halo + 'sky)"/>' +
-    stars +
-    '<circle cx="312" cy="40" r="20" fill="#fff6d8" opacity=".95"/><circle cx="304" cy="34" r="16" fill="#16275e"/>' +
-    '<path d="M0 128 Q90 92 180 122 Q270 92 360 128 V500 H0 Z" fill="url(#m' + halo + 'snow)"/>' +
-    '<path d="M0 232 Q110 200 210 228 Q290 206 360 232 V500 H0 Z" fill="#f4f8ff" opacity=".55"/>' +
-    '<path d="M0 336 Q120 306 230 332 Q310 314 360 336 V500 H0 Z" fill="#ffffff" opacity=".5"/>' +
-    // tiny pines
-    '<g opacity=".9"><path d="M22 200 L32 176 L42 200 Z" fill="#2f6b50"/><path d="M26 190 L32 176 L38 190 Z" fill="#fff"/><rect x="30" y="200" width="4" height="8" fill="#5a3a22"/>' +
-    '<path d="M322 300 L333 272 L344 300 Z" fill="#2f6b50"/><path d="M327 288 L333 272 L339 288 Z" fill="#fff"/><rect x="331" y="300" width="4" height="8" fill="#5a3a22"/>' +
-    '<path d="M14 404 L26 374 L38 404 Z" fill="#2f6b50"/><path d="M19 392 L26 374 L33 392 Z" fill="#fff"/><rect x="24" y="404" width="4" height="9" fill="#5a3a22"/>' +
-    '<path d="M326 420 L338 390 L350 420 Z" fill="#2f6b50"/><path d="M331 408 L338 390 L345 408 Z" fill="#fff"/><rect x="336" y="420" width="4" height="9" fill="#5a3a22"/></g>' +
-    blds +
-    '</svg>';
+  return '<div class="village-map">' +
+    '<img class="map-img" src="assets/art/map.jpg" alt="The North Pole village at night, with twelve painted buildings" width="720" height="1000">' +
+    spots +
+    '</div>';
 }
 
-// Small night scene banner for the chapter reader
-function bannerSVG(location, lit) {
-  const idx = BUILDINGS.findIndex(function (b) { return b.name === location; });
-  const art = buildingArt(idx < 0 ? 0 : idx);
-  const g = nid("bn");
-  let stars = "";
-  for (let i = 0; i < 16; i++) {
-    const x = (i * 53 + 17) % 350 + 5;
-    const y = (i * 29 + 9) % 70 + 6;
-    stars += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 3 === 0 ? 1.8 : 1.1) + '" fill="#fff" opacity="' + (i % 2 ? 0.8 : 0.5) + '"/>';
-  }
-  return '<svg viewBox="0 0 360 132" role="img" aria-label="' + esc(location) + ' at night">' +
-    '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1334"/><stop offset="0.65" stop-color="#1b2f6e"/><stop offset="1" stop-color="#31509c"/></linearGradient>' +
-    '<radialGradient id="' + g + 'l"><stop offset="0" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>' +
-    '<rect width="360" height="132" fill="url(#' + g + ')"/>' + stars +
-    '<circle cx="318" cy="30" r="18" fill="#fff6d8"/><circle cx="311" cy="25" r="15" fill="#12204e"/>' +
-    '<path d="M0 102 Q90 84 180 98 Q280 82 360 102 V132 H0 Z" fill="#dfeaf8"/>' +
-    '<ellipse cx="252" cy="92" rx="66" ry="48" fill="url(#' + g + 'l)"/>' +
-    '<g transform="translate(252 116) scale(1.18)">' + art + '</g>' +
-    '<g transform="translate(12 11)"><clipPath id="' + g + 'c"><rect width="82" height="110" rx="16"/></clipPath>' +
-    '<rect width="82" height="110" rx="16" fill="#0b1338"/>' +
-    '<text x="41" y="72" text-anchor="middle" font-size="36">\uD83E\uDDDD</text>' +
-    '<image href="assets/elves/captain.jpg" x="0" y="0" width="82" height="110" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + g + 'c)"/>' +
-    '<rect x="0.75" y="0.75" width="80.5" height="108.5" rx="15.5" fill="none" stroke="#ffd166" stroke-width="1.5" opacity=".8"/></g>' +
-    '<g fill="#fff" opacity=".9"><circle cx="30" cy="24" r="2"/><circle cx="78" cy="52" r="1.6"/><circle cx="130" cy="20" r="1.8"/><circle cx="168" cy="46" r="1.5"/><circle cx="212" cy="18" r="1.8"/><circle cx="92" cy="80" r="1.6"/><circle cx="160" cy="86" r="1.4"/><circle cx="286" cy="58" r="1.8"/><circle cx="342" cy="84" r="1.6"/><circle cx="18" cy="72" r="1.5"/></g>' +
-    '</svg>';
+// Painted night sky banner for the chapter reader (assets/art/night.png).
+function nightBanner() {
+  return '<img class="night-img" src="assets/art/night.png" alt="North Pole village at night under the Wishlist Star" width="1200" height="514">';
 }
 
 function stampSVG() {
@@ -630,46 +362,27 @@ function stampSVG() {
     '</svg>';
 }
 
-function medalSVG() {
-  const g = nid("md");
-  return '<svg viewBox="0 0 120 140" aria-hidden="true">' +
-    '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#f2b33d"/><stop offset="1" stop-color="#c9861a"/></linearGradient></defs>' +
-    '<path d="M36 6 L52 56 L60 44 L68 56 L84 6 L70 6 L60 32 L50 6 Z" fill="#b3202a" stroke="#7a1420" stroke-width="2" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="84" r="40" fill="url(#' + g + ')" stroke="#a86e10" stroke-width="3"/>' +
-    '<circle cx="60" cy="84" r="32" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="4 3"/>' +
-    '<path d="' + starPath(60, 86, 22, 9.6, 5, 0) + '" fill="#fffaf0" stroke="#c9861a" stroke-width="2" stroke-linejoin="round"/>' +
-    '</svg>';
+function medalArt() {
+  return '<img class="medal-img" src="assets/art/medal.png" alt="Gold star medal with a red ribbon" width="512" height="512">';
 }
 
 function sparkSVG(color) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + starPath(12, 12, 11, 4, 4, 0) + '" fill="' + (color || "#ffd166") + '"/></svg>';
 }
 
+const BADGE_ART = {
+  "first-report": "Scroll badge",
+  "three-chapters": "Open book badge",
+  "kindness-5": "Red heart badge",
+  "funny-5": "Smiley face badge",
+  "letter-5": "Sealed letter badge",
+  "map-complete": "Folded map with a heart badge",
+  "half-star": "Gold star badge on blue",
+  "finale": "Gold star badge on night sky"
+};
 function badgeArt(id) {
-  const star = function (cx, cy, R, r) { return '<path d="' + starPath(cx, cy, R, r, 5, 0) + '" fill="#ffd166" stroke="#c9861a" stroke-width="2" stroke-linejoin="round"/>'; };
-  switch (id) {
-    case "first-report":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="34" height="46" rx="4" fill="#fffaf0" stroke="#8a6a3a" stroke-width="3"/><path d="M21 20 H41 M21 28 H41 M21 36 H34" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/><path d="M38 44 L52 30 L57 35 L43 49 L36 50 Z" fill="#f2b33d" stroke="#a86e10" stroke-width="2" stroke-linejoin="round"/></svg>';
-    case "three-chapters":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14 Q19 10 32 17 Q45 10 58 14 V50 Q45 46 32 53 Q19 46 6 50 Z" fill="#fffaf0" stroke="#8a6a3a" stroke-width="3" stroke-linejoin="round"/><path d="M32 17 V53" stroke="#8a6a3a" stroke-width="3"/>' + star(32, 30, 9, 4) + '</svg>';
-    case "kindness-5":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 Q8 38 8 22 Q8 8 21 8 Q29 8 32 17 Q35 8 43 8 Q56 8 56 22 Q56 38 32 54 Z" fill="#e4586b" stroke="#9c2238" stroke-width="3" stroke-linejoin="round"/></svg>';
-    case "funny-5":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#ffd166" stroke="#b07a12" stroke-width="3"/><circle cx="23" cy="27" r="3.4" fill="#3a2410"/><circle cx="41" cy="27" r="3.4" fill="#3a2410"/><path d="M19 37 Q32 50 45 37" fill="none" stroke="#3a2410" stroke-width="3.6" stroke-linecap="round"/><path d="M14 18 Q20 12 27 16" fill="none" stroke="#3a2410" stroke-width="2.6" stroke-linecap="round"/></svg>';
-    case "letter-5":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="16" width="50" height="34" rx="4" fill="#fffaf0" stroke="#8a6a3a" stroke-width="3"/><path d="M7 20 L32 38 L57 20" fill="none" stroke="#8a6a3a" stroke-width="3"/><circle cx="32" cy="38" r="6" fill="#b3202a"/></svg>';
-    case "map-complete":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 16 L21 10 L43 16 L58 10 V48 L43 54 L21 48 L6 54 Z" fill="#cfe3c2" stroke="#3f6b4a" stroke-width="3" stroke-linejoin="round"/><path d="M21 10 V48 M43 16 V54" stroke="#3f6b4a" stroke-width="3"/><path d="M32 22 Q40 22 40 31 Q40 38 32 46 Q24 38 24 31 Q24 22 32 22 Z" fill="#e4586b" stroke="#9c2238" stroke-width="2.4"/><circle cx="32" cy="31" r="3.4" fill="#fffaf0"/></svg>';
-    case "half-star": {
-      const hid = nid("h");
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="' + hid + '"><rect x="0" y="0" width="32" height="64"/></clipPath></defs>' +
-        '<path d="' + starPath(32, 30, 24, 10.5, 5, 0) + '" fill="#5c6788" stroke="#38446a" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<path d="' + starPath(32, 30, 24, 10.5, 5, 0) + '" fill="#ffd166" stroke="#c9861a" stroke-width="2.6" stroke-linejoin="round" clip-path="url(#' + hid + ')"/></svg>';
-    }
-    case "finale":
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#1c2d63" stroke="#f0b23e" stroke-width="3"/>' + star(32, 32, 20, 8.6) + '<circle cx="14" cy="16" r="2" fill="#fff"/><circle cx="51" cy="18" r="2" fill="#fff"/><circle cx="49" cy="48" r="2" fill="#fff"/><circle cx="15" cy="46" r="2" fill="#fff"/></svg>';
-  }
-  return '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffd166"/></svg>';
+  const alt = BADGE_ART[id] || "Badge";
+  return '<img class="badge-img" src="assets/art/badge-' + id + '.png" alt="' + alt + '" width="144" height="144" loading="lazy" decoding="async">';
 }
 
 function reportIcon(type) {
@@ -843,7 +556,7 @@ function renderHome() {
   const done = completedCount();
   const pct = done / CHAPTERS.length;
   const pctText = Math.round(pct * 100);
-  document.getElementById("starArt").innerHTML = starSVG(pct);
+  document.getElementById("starArt").innerHTML = starArt(pct);
   document.getElementById("starText").textContent = "Star power: " + pctText + "% (" + done + " of " + CHAPTERS.length + " sparks lit)";
   document.getElementById("teamStats").textContent = "Team Sparkle XP: " + teamXP() + "  |  Captain on duty";
   document.getElementById("homeElfArt").innerHTML = castSVG("captain", true);
@@ -945,7 +658,7 @@ function renderReader() {
   let html = '<div class="reader-head"><div class="kicker">Chapter ' + ch.id + ' of ' + CHAPTERS.length + '</div>' +
     '<h1>' + esc(ch.title) + '</h1>' +
     '<div class="chip-row"><span class="chip type">' + TYPE_LABELS[ch.type] + '</span><span class="chip">' + esc(ch.location) + '</span></div></div>' +
-    '<div class="reader-art">' + bannerSVG(ch.location, litSet.has(ch.location)) + '</div>' +
+    '<div class="reader-art">' + nightBanner() + '</div>' +
     (scene
       ? '<div class="listen-bar" id="listenBar">' +
         '<button class="btn primary listen-play" type="button" id="readPlay">' + uiIcon("play") + '<span>Read to me</span></button>' +
@@ -1145,7 +858,7 @@ function loadStoryManifest() {
 // Map
 function renderMap() {
   const lit = new Set(CHAPTERS.filter(function (ch) { return state.completed[ch.id]; }).map(function (ch) { return ch.location; }));
-  document.getElementById("mapArt").innerHTML = mapSVG(lit) +
+  document.getElementById("mapArt").innerHTML = mapHTML(lit) +
     '<div class="map-legend"><span>' + lit.size + ' of ' + LOCATIONS.length + ' places lit</span><span>Tap a building</span></div>';
   renderMapInfo();
 }
@@ -1305,7 +1018,7 @@ function showCelebration(ch, playerIdx, res, note, newLoc) {
     '<p class="cel-player">' + esc(p.name) + ' did the mission' + (note ? ': "' + esc(note) + '"' : '.') + '</p>' +
     '<div class="cel-xp">' + sparkSVG("#f2b33d") + '<span id="xpCount">0</span><span style="font-size:22px"> XP</span></div>';
   if (res.rankUp) {
-    html += '<div class="medal-wrap">' + medalSVG() + '</div>' +
+    html += '<div class="medal-wrap">' + medalArt() + '</div>' +
       '<div class="rank-line">New rank: ' + esc(RANKS[res.to].name) + '</div>' +
       '<p class="cel-sub">' + esc(p.name) + ' moved up a rank!' + (res.newSlots ? ' A new wish slot is open in the Letter.' : '') + '</p>';
   } else {
@@ -1366,7 +1079,7 @@ function showReaction(type, playerIdx, res) {
     '<div class="bubble">' + esc(line) + '<span class="bubble-tail"></span></div>' +
     '<p class="cel-sub" style="margin-top:12px">+' + XP_REPORT + ' Sparkle XP for ' + esc(p.name) + '  |  Joy stamped it</p>';
   if (res && res.rankUp) {
-    html += '<div class="medal-wrap">' + medalSVG() + '</div><div class="rank-line">New rank: ' + esc(RANKS[res.to].name) + '</div>';
+    html += '<div class="medal-wrap">' + medalArt() + '</div><div class="rank-line">New rank: ' + esc(RANKS[res.to].name) + '</div>';
   }
   html += '<button class="btn primary big" type="button" id="reactClose">Thanks, elf!</button></div>';
   ov.innerHTML = html;
@@ -1646,7 +1359,7 @@ function showRankOverlay(pi, res) {
   ov.innerHTML = '<div class="celebrate-card">' + sparkleField() +
     '<div class="cel-elf">' + castSVG(pi === 0 ? "rose" : "ace", true) + '</div>' +
     '<div class="cel-title">Rank Up!</div>' +
-    '<div class="medal-wrap">' + medalSVG() + '</div>' +
+    '<div class="medal-wrap">' + medalArt() + '</div>' +
     '<div class="rank-line">' + esc(p.name) + ' is now ' + esc(RANKS[res.to].name) + '</div>' +
     '<p class="cel-sub">' + esc(p.name) + ' moved up a rank!' + (res.newSlots ? ' A new wish slot is open in the Letter.' : '') + '</p>' +
     '<button class="btn primary big" type="button" id="rankClose">Yay!</button></div>';
@@ -1981,7 +1694,7 @@ document.getElementById("mapArt").addEventListener("click", function (e) {
   const loc = g.getAttribute("data-loc");
   mapSelected = loc;
   const lit = new Set(CHAPTERS.filter(function (ch) { return state.completed[ch.id]; }).map(function (ch) { return ch.location; }));
-  document.getElementById("mapArt").innerHTML = mapSVG(lit) +
+  document.getElementById("mapArt").innerHTML = mapHTML(lit) +
     '<div class="map-legend"><span>' + lit.size + ' of ' + LOCATIONS.length + ' places lit</span><span>Tap a building</span></div>';
   renderMapInfo();
   Sound.tap();
