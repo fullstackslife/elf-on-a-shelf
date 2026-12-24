@@ -13,12 +13,13 @@ render, left to right in team-hero.webp:
 
 - **Captain** (boy, blue eyes): the lead scout. Carries the rolled letter.
   Calm, in charge, narrates the big story moments.
-- **Joy** (girl, blue eyes, red lips): the lantern carrier. Brightest voice,
-  first to celebrate, reads the cheerful lines.
-- **Ace** (boy, brown eyes, medium skin): the star spotter. Points at the sky,
-  runs the Daily Spark, child voice, quick and funny.
-- **Rose** (girl, brown eyes, deeper skin, red lips): keeper of the clipboard
-  and the Logbook. Child voice, notices the kind and quiet things.
+- **Joy** (girl, blue eyes, red lips): the lantern carrier and the team's
+  reporter. She files the reports. Brightest voice, first to celebrate.
+- **Ace** (boy, brown eyes, medium skin): Player 2's baby elf. Points at the
+  sky, runs the Daily Spark, child voice, quick and funny.
+- **Rose** (girl, brown eyes, deeper skin, red lips): Player 1's baby elf.
+  Keeper of the clipboard and the Logbook. Child voice, notices the kind
+  and quiet things.
 
 ## Look
 

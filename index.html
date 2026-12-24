@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/webp" href="assets/brand/emblem.webp">
+<meta property="og:title" content="Elf on a Shelf: The Case of the Fading Wishlist Star">
+<meta property="og:image" content="assets/brand/team-hero.webp">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -29,6 +32,7 @@
 
 <!-- First-run setup -->
 <section id="setupScreen" class="setup hidden">
+  <img class="brand-banner" src="assets/brand/hero-solo.webp" alt="Captain the scout elf waving in front of the North Pole village under the Wishlist Star">
   <div class="setup-elf">
     <div id="setupElfArt" class="elf-art"></div>
     <div class="bubble bubble-setup">
@@ -53,6 +57,7 @@
 <main id="app" class="hidden">
   <!-- HOME -->
   <section id="view-home" class="view">
+    <img class="brand-banner" src="assets/brand/team-hero.webp" alt="Captain, Joy, Ace, and Rose together in the North Pole village under the Wishlist Star">
     <div class="hero">
       <div class="hero-elf">
         <button id="homeElfBtn" class="elf-btn" type="button" aria-label="Tap Captain">
@@ -87,6 +92,7 @@
 
   <!-- CHAPTER READER -->
   <section id="view-chapter" class="view hidden">
+    <img class="brand-banner" src="assets/brand/fading-star-vault.webp" alt="The four elves holding a lantern up to the fading Wishlist Star in the Letter Vault">
     <div class="reader-bar">
       <button id="readerBack" class="btn ghost" type="button">All Chapters</button>
     </div>
@@ -116,6 +122,7 @@
 
   <!-- LETTER -->
   <section id="view-letter" class="view hidden">
+    <img class="brand-banner" src="assets/brand/letter-vault.webp" alt="Captain reading a long letter in the Letter Vault, the Wishlist Star glowing beside him">
     <div class="stationery">
       <div class="north-pole-seal">
         <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M30 12 L34.5 23.5 L46.5 24.6 L37.2 32.3 L40.2 44 L30 37.6 L19.8 44 L22.8 32.3 L13.5 24.6 L25.5 23.5 Z" fill="#b91c1c"/></svg>
