@@ -152,6 +152,10 @@ to make a voice younger or brighter. Pitch shifting is what made Joy and
 Ace sound robotic. Every voice is generated at native pitch with its own
 voice: Joy is Emma, Ace is Ryan, Rose is Jessica. If a voice sounds off,
 regenerate it with a different voice, do not filter the clip.
+VERIFIED 2026-12-24: Brian listened to the before and after clips at
+?compare=1 and passed all three after voices. These voices are locked.
+Do not regenerate them in the rework except for lines whose text
+actually changes.
 
 ## Voice and sound
 
