@@ -141,6 +141,18 @@ and letter lines. Muse delivers the reworked chapters.js with its own
 exact character count in the commit message, and the ElevenLabs project
 cap gets set from that count.
 
+RE-VOICE BUDGET (Brian, 2026-12-24): the story rework re-voices changed
+lines only, line by line, never whole chapters and never all 75. Hard
+cap for the rework re-voice: 15,000 characters total. Only 27 current
+lines mention wishes (3,539 characters); the Gimble, Did-It, quest, and
+letter additions budget inside the same 15,000.
+
+VOICE RULE (learned the hard way, 2026-12-24): never pitch-shift a clip
+to make a voice younger or brighter. Pitch shifting is what made Joy and
+Ace sound robotic. Every voice is generated at native pitch with its own
+voice: Joy is Emma, Ace is Ryan, Rose is Jessica. If a voice sounds off,
+regenerate it with a different voice, do not filter the clip.
+
 ## Voice and sound
 
 - Captain narrates, Joy files and celebrates, Ace and Rose react as the
