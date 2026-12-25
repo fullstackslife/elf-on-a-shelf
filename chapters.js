@@ -1,4 +1,4 @@
-// Elf on a Shelf: The Case of the Fading Wishlist Star
+// Elf on a Shelf: Operation Glow-Up
 // Chapter data and schedule engine. No backend, no network, just data.
 // Cast: Captain (leader), Joy (scout and stamp keeper), Rose (baby elf, player 1), Ace (baby elf, player 2).
 // Schedule: prologue 2026-12-24, weekly Mondays 2026-12-28 to 2027-11-29,
@@ -20,7 +20,7 @@ const LOCATIONS = [
 ];
 
 // Mission types: REPORT, KINDNESS, LETTER, FUN
-// Each chapter has beats: [who, text]. Who is narrator, captain, joy, rose, ace, mrs, keeper, or reindeer.
+// Each chapter has beats: [who, text]. Who is narrator, captain, joy, rose, ace, mrs, keeper, reindeer, or gimble.
 // Text can use {elf} (Captain), {p1}, and {p2} to insert names.
 const CHAPTER_DATA = [
   {
@@ -29,16 +29,18 @@ const CHAPTER_DATA = [
     location: "Santa's Workshop",
     beats: [
       ["narrator", "It is Christmas Eve at the North Pole. The snow is deep. The elves are busy. And high above the Workshop, one big star is in trouble."],
-      ["captain", "Scouts! Captain here. Santa gave me the orders himself. See that big star flickering up there? That is the Wishlist Star, and it is running low."],
-      ["narrator", "The Star glows bright when kids keep their letters fresh. It flickers when a letter gets written once and then forgotten."],
-      ["joy", "I am Joy! I file the reports and I stamp things. I have a stamp for everything. I even have a stamp for stamps."],
+      ["captain", "Scouts! Captain here. Santa gave me the orders himself. See that big star flickering up there? It runs on Did-Its, and it is running low."],
+      ["narrator", "The Star glows bright when kids DO things: try, practice, finish, fall down, get up. It flickers when kids only wish. A wish lights nothing. A Did-It lights a spark."],
+      ["joy", "I am Joy! I file the Brag Reports and I stamp things. CERTIFIED DID-IT is my favorite stamp. I even have a stamp for stamps."],
       ["rose", "I am Rose! I am small and I am in training. My bow is bigger than my head. I am learning from you this year!"],
       ["ace", "I am Ace! My hat is crooked and my shoes are on the wrong feet. I am in training too. I will learn from you!"],
-      ["captain", "Here is the plan. Every week I bring one mission. Do it and the Star gets one spark back. Twelve cozy places around the Pole light up too."],
+      ["captain", "Here is the plan. Santa calls it Operation Glow-Up. Every week I bring one mission. Do it, really do it, and the Star gets one spark back. Twelve cozy places around the Pole light up too."],
+      ["gimble", "Or, hear me out. Just say gimme. Gimme is easier. Gimme is faster. Why DO the thing when you can wish for the thing?"],
+      ["captain", "That wheeze in the dome is Gimble, the Gimme Gremlin. He eats the Star's glow, one gimme at a time. We do not feed him."],
       ["narrator", "Somewhere in the Workshop, a small bell rings once. The Star flickers again, as if it is listening."],
       ["captain", "Tonight is mission one. It is easy, and it matters the most. Ready?"]
     ],
-    story: "It is Christmas Eve at the North Pole. The snow is deep. The elves are busy. And high above the Workshop, one big star is in trouble. The Star glows bright when kids keep their letters fresh. It flickers when a letter gets written once and then forgotten. Somewhere in the Workshop, a small bell rings once. The Star flickers again, as if it is listening.",
+    story: "It is Christmas Eve at the North Pole. The snow is deep. The elves are busy. And high above the Workshop, one big star is in trouble. The Star glows bright when kids DO things: try, practice, finish, fall down, get up. It flickers when kids only wish. A wish lights nothing. A Did-It lights a spark. Somewhere in the Workshop, a small bell rings once. The Star flickers again, as if it is listening.",
     mission: "File your very first Elf Report. Tap Reports, pick your name, then write one thing that changed for you this year. Something you like now that you did not like before. Then tap Send."
   },
   {
@@ -68,14 +70,14 @@ const CHAPTER_DATA = [
       ["narrator", "The Vault Keeper swings the door open. She is very tall. She wears a coat covered in pockets. Every pocket holds a pencil."],
       ["keeper", "Ah. The new Scouts. Welcome. Your drawer is open. It has room inside. Letters are not carved in stone. Letters are allowed to grow up when you do."],
       ["captain", "Last year you wrote one letter and never touched it again. That is how the Star got into this mess. No offense. I did the same thing with my map collection."],
-      ["rose", "What is a wishing slot? Is it a slot for wishes? Can I fit inside one?"],
-      ["keeper", "A wish that still fits is a good wish. A wish you outgrew is a good story. Either way, write it down."],
-      ["joy", "Your letter starts with three wish slots. Do well and you earn more. Up to seven. Then I stamp every new wish. Seven stamps!"],
-      ["ace", "I wished for a bigger hat. Then it fell over my eyes. Now I wish for a hat that fits. That is a letter update!"],
-      ["captain", "Your mission: open the Letter tab and add your first wish. Say what you want and why you want it."]
+      ["rose", "What is a Did-It? Is it a thing I did? Can I fit inside one?"],
+      ["keeper", "A thing you did is proof. A thing you only wished for is a story you have not started yet. Either way, write down what you did."],
+      ["joy", "Your letter starts with your Did-Its. Do well and the letter grows with you. Then I stamp every page. CERTIFIED DID-IT!"],
+      ["ace", "I wished for a bigger hat. Then it fell over my eyes. Now I practice walking in it every day. That is a Did-It!"],
+      ["captain", "Your mission: open the Letter tab and write your first Did-It. Say what you did and why it matters."]
     ],
     story: "Deep under the Workshop is a big round door with a golden keyhole. This is the Letter Vault. Every letter ever sent to Santa lives here, in its own little drawer. The Vault Keeper swings the door open. She is very tall. She wears a coat covered in pockets. Every pocket holds a pencil.",
-    mission: "Open the Letter tab and add your first wish. Say what you want and why you want it. Then come back and mark this chapter done."
+    mission: "Open the Letter tab and write your first Did-It. Say what you did and why it matters. Then come back and mark this chapter done."
   },
   {
     title: "Hot Cocoa Summit",
@@ -151,12 +153,12 @@ const CHAPTER_DATA = [
       ["narrator", "A valentine meant for a reindeer ended up in a letter drawer. Now Blitzen thinks someone really likes his antlers. The Vault Keeper is holding a very large stamp that says RETURN TO SENDER."],
       ["keeper", "Letters should say what you actually mean right now, not what you meant months ago. This one was addressed to 'the fastest reindeer'. That could be anyone. Well. Not Comet."],
       ["rose", "I drew a heart on my letter. Then I drew another heart. Then I ran out of paper. It was a very loving floor."],
-      ["captain", "Your mission: read your letter like it belongs to a stranger. Update one wish. Change it, sharpen it, or explain the 'why' better."],
+      ["captain", "Your mission: read your letter like it belongs to a stranger. Update one Did-It. Add a new one, sharpen one, or explain the 'why' better."],
       ["ace", "I read my letter like a stranger. The stranger said, 'Ace, what is a big cool thing?' The stranger was right."],
-      ["joy", "Then I stamp the new wish. No hearts needed. Just clear words. But hearts are nice too."]
+      ["joy", "Then I stamp the page. CERTIFIED DID-IT. No hearts needed. Just clear words. But hearts are nice too."]
     ],
     story: "A valentine meant for a reindeer ended up in a letter drawer. Now Blitzen thinks someone really likes his antlers. The Vault Keeper is holding a very large stamp that says RETURN TO SENDER.",
-    mission: "Read your letter like it belongs to a stranger. Update one wish: change it, sharpen it, or explain the 'why' better. Then mark this chapter done."
+    mission: "Read your letter like it belongs to a stranger. Update one Did-It: add a new one, sharpen one, or explain the 'why' better. Then mark this chapter done."
   },
   {
     title: "The Compliment Cannon",
@@ -223,7 +225,7 @@ const CHAPTER_DATA = [
       ["joy", "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"]
     ],
     story: "An old draft letter floated out of the Vault in the meltwater, written by a kid who once asked for a pet dinosaur and nothing else. That kid is now a toy engineer. The Vault Keeper laughed for a full minute, then filed it under 'Proof Letters Should Update.'",
-    mission: "Move one wish you have outgrown to your 'Changed My Mind' list. It is not deleted. It is retired with honors."
+    mission: "Move one quest you have outgrown to your 'Changed My Mind' list. It is not deleted. It is retired with honors."
   },
   {
     title: "The First Green Sprout",
@@ -274,16 +276,16 @@ const CHAPTER_DATA = [
     mission: "File an Elf Report about something you have been practicing or getting better at, even a little."
   },
   {
-    title: "The Wish That Grew",
+    title: "The Did-It That Grew",
     type: "LETTER",
     beats: [
       ["captain", "Orders from Santa, Scouts. The Vault Keeper is sharpening pencils. Read the scene, then do the mission."],
-      ["narrator", "In the Nice List Library there is a whole shelf of wishes that grew up with their kids: a toy truck that became a real toolbox, a costume that became a stage. Wishes are allowed to level up."],
+      ["narrator", "In the Nice List Library there is a whole shelf of Did-Its that grew up with their kids: a toy truck that became a real toolbox, a costume that became a stage. Did-Its are allowed to level up."],
       ["narrator", "The Star knows the difference."],
       ["joy", "Joy here. Take your time and write it true. Then tell me, and I will stamp it with a star."]
     ],
-    story: "In the Nice List Library there is a whole shelf of wishes that grew up with their kids: a toy truck that became a real toolbox, a costume that became a stage. Wishes are allowed to level up. The Star knows the difference.",
-    mission: "Pick one wish on your letter and level it up: make it more specific, bigger, or closer to what you really want."
+    story: "In the Nice List Library there is a whole shelf of Did-Its that grew up with their kids: a toy truck that became a real toolbox, a costume that became a stage. Did-Its are allowed to level up. The Star knows the difference.",
+    mission: "Pick one Did-It on your letter and level it up: make it more specific, bigger, or closer to what you really did."
   },
   {
     title: "Carrots for the Whole Team",
@@ -302,11 +304,11 @@ const CHAPTER_DATA = [
     type: "REPORT",
     beats: [
       ["captain", "Captain here. Santa's orders for this week: write it down. Your mission is an Elf Report. Joy has the pencil ready."],
-      ["narrator", "May is when the Workshop opens its doors for scout tours, and Joy got the good clipboard. Every toy on the line started as somebody's wish, written down clearly."],
-      ["narrator", "Vague wishes, the foreman says, make wobbly toys."],
+      ["narrator", "May is when the Workshop opens its doors for scout tours, and Joy got the good clipboard. Every toy on the line started as somebody's quest, practiced until it was real."],
+      ["narrator", "Vague quests, the foreman says, make wobbly toys."],
       ["joy", "Joy here! Send me the report and I will stamp it with the gold star. Go on, Scouts!"]
     ],
-    story: "May is when the Workshop opens its doors for scout tours, and Joy got the good clipboard. Every toy on the line started as somebody's wish, written down clearly. Vague wishes, the foreman says, make wobbly toys.",
+    story: "May is when the Workshop opens its doors for scout tours, and Joy got the good clipboard. Every toy on the line started as somebody's quest, practiced until it was real. Vague quests, the foreman says, make wobbly toys.",
     mission: "File an Elf Report reviewing a toy or game you own like a Workshop inspector: what is great, what is broken, what would you redesign?"
   },
   {
@@ -314,12 +316,12 @@ const CHAPTER_DATA = [
     type: "LETTER",
     beats: [
       ["captain", "Captain speaking. Scouts, a letter is allowed to grow up when you do. This week we update yours."],
-      ["narrator", "A prototype came off the line with square wheels, because the wish just said 'a fast car' and nothing else. The engineers fixed it, but they pinned the wish to the wall as a warning."],
+      ["narrator", "A prototype came off the line with square wheels, because the quest just said 'a fast car' and nobody practiced the round part. The engineers fixed it, but they pinned the note to the wall as a warning."],
       ["narrator", "Details matter. Santa reads the fine print."],
       ["joy", "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"]
     ],
-    story: "A prototype came off the line with square wheels, because the wish just said 'a fast car' and nothing else. The engineers fixed it, but they pinned the wish to the wall as a warning. Details matter. Santa reads the fine print.",
-    mission: "Add a 'why I want it' to every wish on your letter that is missing one. No wish leaves the Vault without a reason."
+    story: "A prototype came off the line with square wheels, because the quest just said 'a fast car' and nobody practiced the round part. The engineers fixed it, but they pinned the note to the wall as a warning. Details matter. Santa reads the fine print.",
+    mission: "Add a 'why it matters' to every Did-It on your letter that is missing one. No Did-It leaves the Vault without a reason."
   },
   {
     title: "Assembly Line Race",
@@ -385,13 +387,13 @@ const CHAPTER_DATA = [
     title: "Halfway to Christmas Checkpoint",
     type: "LETTER",
     beats: [
-      ["captain", "Captain here. Clear wishes make happy elves. This week's mission is a letter update."],
+      ["captain", "Captain here. Clear Did-Its make happy elves. This week's mission is a letter update."],
       ["narrator", "The Vault Keeper hung a sign in the Letter Vault: HALFWAY THERE. Letters that get checked at halfway almost always end up better than letters written in a December panic."],
       ["narrator", "Yours is officially a work in progress, which is the best kind."],
       ["joy", "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"]
     ],
     story: "The Vault Keeper hung a sign in the Letter Vault: HALFWAY THERE. Letters that get checked at halfway almost always end up better than letters written in a December panic. Yours is officially a work in progress, which is the best kind.",
-    mission: "Do a halfway check of your letter: rank your wishes in true order, top wish at the top. No ties allowed. Santa can tell."
+    mission: "Do a halfway check of your letter: rank your Did-Its in true order, proudest at the top. No ties allowed. Santa can tell."
   },
   {
     title: "Lemonade Stand Diplomacy",
@@ -422,24 +424,24 @@ const CHAPTER_DATA = [
     type: "REPORT",
     beats: [
       ["captain", "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."],
-      ["narrator", "The Snow Globe Garden keeps one snowman all summer under a magic shade, and this year he requested sunglasses and a fan. Even snowmen update their wish lists when the season changes."],
+      ["narrator", "The Snow Globe Garden keeps one snowman all summer under a magic shade, and this year he started a quest: stay cool. He requested sunglasses and a fan for practice. Even snowmen update their quests when the season changes."],
       ["narrator", "Joy wrote that down and underlined it twice."],
       ["joy", "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"]
     ],
-    story: "The Snow Globe Garden keeps one snowman all summer under a magic shade, and this year he requested sunglasses and a fan. Even snowmen update their wish lists when the season changes. Joy wrote that down and underlined it twice.",
+    story: "The Snow Globe Garden keeps one snowman all summer under a magic shade, and this year he started a quest: stay cool. He requested sunglasses and a fan for practice. Even snowmen update their quests when the season changes. Joy wrote that down and underlined it twice.",
     mission: "File an Elf Report: has summer changed anything you want? New hobby, new sport, new obsession? Put it in the log."
   },
   {
-    title: "Mid-Year Wish Swap",
+    title: "Mid-Year Quest Swap",
     type: "LETTER",
     beats: [
-      ["captain", "Captain here. Clear wishes make happy elves. This week's mission is a letter update."],
-      ["narrator", "Christmas in July has a tradition called the Wish Swap, where scouts trade out one stale wish for a fresh one. The Vault gets busy, the pencils wear down, and the Star throws off sparks like a sparkler."],
+      ["captain", "Captain here. Clear Did-Its make happy elves. This week's mission is a letter update."],
+      ["narrator", "Christmas in July has a tradition called the Quest Swap, where scouts trade out one stale quest for a fresh one. The Vault gets busy, the pencils wear down, and the Star throws off sparks like a sparkler."],
       ["narrator", "Tradition says the swap has to be honest, not strategic."],
       ["joy", "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"]
     ],
-    story: "Christmas in July has a tradition called the Wish Swap, where scouts trade out one stale wish for a fresh one. The Vault gets busy, the pencils wear down, and the Star throws off sparks like a sparkler. Tradition says the swap has to be honest, not strategic.",
-    mission: "Swap one wish: move a stale one to 'Changed My Mind' and add a fresh wish in its place."
+    story: "Christmas in July has a tradition called the Quest Swap, where scouts trade out one stale quest for a fresh one. The Vault gets busy, the pencils wear down, and the Star throws off sparks like a sparkler. Tradition says the swap has to be honest, not strategic.",
+    mission: "Swap one quest: move a stale one to 'Changed My Mind' and add a fresh quest in its place."
   },
   {
     title: "The Parade of Kindness",
@@ -481,13 +483,13 @@ const CHAPTER_DATA = [
     title: "Grease, Gears, and Goals",
     type: "LETTER",
     beats: [
-      ["captain", "Captain here. Clear wishes make happy elves. This week's mission is a letter update."],
-      ["narrator", "While the sleigh is apart, the crew also tunes up the Letter Vault's sorting gears, and they found wishes from your letter stuck in the wrong order. Order matters, the chief engineer says."],
+      ["captain", "Captain here. Clear Did-Its make happy elves. This week's mission is a letter update."],
+      ["narrator", "While the sleigh is apart, the crew also tunes up the Letter Vault's sorting gears, and they found Did-Its from your letter stuck in the wrong order. Order matters, the chief engineer says."],
       ["narrator", "When Santa reads top-down, the top should be the truth."],
       ["joy", "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"]
     ],
-    story: "While the sleigh is apart, the crew also tunes up the Letter Vault's sorting gears, and they found wishes from your letter stuck in the wrong order. Order matters, the chief engineer says. When Santa reads top-down, the top should be the truth.",
-    mission: "Re-rank your whole letter from most-wanted to least. If a wish no longer deserves its spot, demote it without mercy."
+    story: "While the sleigh is apart, the crew also tunes up the Letter Vault's sorting gears, and they found Did-Its from your letter stuck in the wrong order. Order matters, the chief engineer says. When Santa reads top-down, the top should be the truth.",
+    mission: "Re-rank your whole letter from proudest to quietest. If a Did-It no longer deserves its spot, demote it without mercy."
   },
   {
     title: "The Pit Crew Pact",
@@ -542,12 +544,12 @@ const CHAPTER_DATA = [
     type: "LETTER",
     beats: [
       ["captain", "Captain here. Santa's orders: open that living letter and make it say what you really mean. Here is your mission."],
-      ["narrator", "Mid-production, the foreman does a letter check, because building the wrong wish at full speed helps nobody. A few letters got sent back with a friendly note: 'Is this still true?'"],
+      ["narrator", "Mid-production, the foreman does a letter check, because building on a Did-It that is not true helps nobody. A few letters got sent back with a friendly note: 'Is this still true?'"],
       ["narrator", "Yours arrived at your house in elf form, wearing a hard hat."],
-      ["joy", "Joy here! Add the wish, save the changes, and I will stamp the page. Clear words are my favorite words!"]
+      ["joy", "Joy here! Add the Did-It, save the changes, and I will stamp the page. CERTIFIED DID-IT!"]
     ],
-    story: "Mid-production, the foreman does a letter check, because building the wrong wish at full speed helps nobody. A few letters got sent back with a friendly note: 'Is this still true?' Yours arrived at your house in elf form, wearing a hard hat.",
-    mission: "Answer the foreman honestly: is every wish on your letter still true? Update, swap, or re-rank at least one thing."
+    story: "Mid-production, the foreman does a letter check, because building on a Did-It that is not true helps nobody. A few letters got sent back with a friendly note: 'Is this still true?' Yours arrived at your house in elf form, wearing a hard hat.",
+    mission: "Answer the foreman honestly: is every Did-It on your letter still true? Update, swap, or re-rank at least one thing."
   },
   {
     title: "Extra Shift, Extra Heart",
@@ -590,12 +592,12 @@ const CHAPTER_DATA = [
     type: "LETTER",
     beats: [
       ["captain", "Captain here. Santa's orders: open that living letter and make it say what you really mean. Here is your mission."],
-      ["narrator", "A wish in costume is still a wish, the Vault Keeper says, squinting at a letter where 'something cool' is wearing a fake mustache. Vague wishes are just specific wishes in disguise."],
+      ["narrator", "A quest in costume is still a quest, the Vault Keeper says, squinting at a letter where 'something cool' is wearing a fake mustache. Vague quests are just specific quests in disguise."],
       ["narrator", "The Vault's job is to unmask them before December."],
-      ["joy", "Joy here! Add the wish, save the changes, and I will stamp the page. Clear words are my favorite words!"]
+      ["joy", "Joy here! Add the Did-It, save the changes, and I will stamp the page. CERTIFIED DID-IT!"]
     ],
-    story: "A wish in costume is still a wish, the Vault Keeper says, squinting at a letter where 'something cool' is wearing a fake mustache. Vague wishes are just specific wishes in disguise. The Vault's job is to unmask them before December.",
-    mission: "Unmask your vaguest wish: rewrite it so specifically that an elf could shop for it blindfolded."
+    story: "A quest in costume is still a quest, the Vault Keeper says, squinting at a letter where 'something cool' is wearing a fake mustache. Vague quests are just specific quests in disguise. The Vault's job is to unmask them before December.",
+    mission: "Unmask your vaguest quest: rewrite it so specifically that an elf could start it blindfolded."
   },
   {
     title: "Trick-or-Treat Training",
@@ -640,10 +642,10 @@ const CHAPTER_DATA = [
       ["captain", "Captain here. Santa's orders: open that living letter and make it say what you really mean. Here is your mission."],
       ["narrator", "The Vault Keeper has begun the final reviews, reading each living letter end to end, including the 'Changed My Mind' page, which she calls the most honest page in the building. Growth, she says, is the whole point of the exercise."],
       ["narrator", "Your letter is nearly ready to shine."],
-      ["joy", "Joy here! Add the wish, save the changes, and I will stamp the page. Clear words are my favorite words!"]
+      ["joy", "Joy here! Add the Did-It, save the changes, and I will stamp the page. CERTIFIED DID-IT!"]
     ],
     story: "The Vault Keeper has begun the final reviews, reading each living letter end to end, including the 'Changed My Mind' page, which she calls the most honest page in the building. Growth, she says, is the whole point of the exercise. Your letter is nearly ready to shine.",
-    mission: "Read your full letter out loud, wishes, whys, changed-my-minds and all. Fix anything that no longer sounds like you."
+    mission: "Read your full letter out loud, Did-Its, whys, changed-my-minds and all. Fix anything that no longer sounds like you."
   },
   {
     title: "Benchwarmers and Bell Ringers",
@@ -674,11 +676,12 @@ const CHAPTER_DATA = [
     type: "REPORT",
     beats: [
       ["captain", "Captain here. A scout who writes things down remembers them twice. This week's mission is an Elf Report."],
-      ["narrator", "December first, the Wishlist Star opened one eye, saw the pile of sparks you earned all year, and sat bolt upright. The Observatory went wild."],
+      ["narrator", "December first, the Star opened one eye, saw the pile of sparks you earned all year, and sat bolt upright. The Observatory went wild."],
+      ["gimble", "Impossible. Nobody DOES that many things. I counted the gimmes myself. There were hardly any. I am starving in here."],
       ["narrator", "Twenty-five days, twenty-five chapters, and the Star could go fully bright for the first time in years."],
       ["joy", "Joy here. Captain reads every report. I stamp every report. Together we make it official!"]
     ],
-    story: "December first, the Wishlist Star opened one eye, saw the pile of sparks you earned all year, and sat bolt upright. The Observatory went wild. Twenty-five days, twenty-five chapters, and the Star could go fully bright for the first time in years.",
+    story: "December first, the Star opened one eye, saw the pile of sparks you earned all year, and sat bolt upright. The Observatory went wild. Twenty-five days, twenty-five chapters, and the Star could go fully bright for the first time in years.",
     mission: "Kick off the finale with an Elf Report: what is the number one thing you want Santa to know about you this year?"
   },
   {
@@ -698,12 +701,12 @@ const CHAPTER_DATA = [
     type: "LETTER",
     beats: [
       ["captain", "Captain speaking. Scouts, a letter is allowed to grow up when you do. This week we update yours."],
-      ["narrator", "The Vault Keeper bound your living letter into a real book with a red spine and your name in gold. A year's worth of wishes, updates, and changes of mind, all in one place."],
+      ["narrator", "The Vault Keeper bound your living letter into a real book with a red spine and your name in gold. A year's worth of Did-Its, quests, and rematches, all in one place."],
       ["narrator", "She says it is the best-smelling book in the Vault, which is a high compliment from a person who smells books professionally."],
       ["joy", "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"]
     ],
-    story: "The Vault Keeper bound your living letter into a real book with a red spine and your name in gold. A year's worth of wishes, updates, and changes of mind, all in one place. She says it is the best-smelling book in the Vault, which is a high compliment from a person who smells books professionally.",
-    mission: "Check your letter's wish order one more time. The top three are the ones Santa reads first, so make them count."
+    story: "The Vault Keeper bound your living letter into a real book with a red spine and your name in gold. A year's worth of Did-Its, quests, and rematches, all in one place. She says it is the best-smelling book in the Vault, which is a high compliment from a person who smells books professionally.",
+    mission: "Check your letter's Did-It order one more time. The top three are the ones Santa reads first, so make them count."
   },
   {
     title: "Finale Day 4: Reindeer Weather Report",
@@ -818,13 +821,13 @@ const CHAPTER_DATA = [
     title: "Finale Day 13: Thirteen Days of December",
     type: "LETTER",
     beats: [
-      ["captain", "Captain here. Clear wishes make happy elves. This week's mission is a letter update."],
+      ["captain", "Captain here. Clear Did-Its make happy elves. This week's mission is a letter update."],
       ["narrator", "The Vault Keeper does a thirteen-day check on every finale letter, comparing it to the letter from last December. Yours is almost unrecognizable, in the good way: clearer, kinder, funnier, and much more you."],
       ["narrator", "She stamped it with a small silver star and did not explain, because some stamps are just for joy."],
       ["joy", "Joy, stamping! A letter that grows up is a happy letter. Update yours and send me the news!"]
     ],
     story: "The Vault Keeper does a thirteen-day check on every finale letter, comparing it to the letter from last December. Yours is almost unrecognizable, in the good way: clearer, kinder, funnier, and much more you. She stamped it with a small silver star and did not explain, because some stamps are just for joy.",
-    mission: "Compare your letter to what you would have written last year. Add one wish or note that shows how you have grown."
+    mission: "Compare your letter to what you would have written last year. Add one Did-It or note that shows how you have grown."
   },
   {
     title: "Finale Day 14: The Elf Report of the Year",
@@ -897,7 +900,7 @@ const CHAPTER_DATA = [
       ["joy", "Joy, letter desk! Every update gets a stamp. Every stamp makes the Star a little brighter. Off you go!"]
     ],
     story: "Finished letters were carried to the Letter Vault's launch pad today, one by one, like tiny rockets. Yours has a red spine, a silver star stamp, and a year's worth of updates inside. The Vault Keeper saluted it. She does not salute most letters.",
-    mission: "Final call for wishes: add, swap, or re-rank anything that needs it. After the next chapter, the letter goes to the sealing table."
+    mission: "Final call for Did-Its: add, swap, or re-rank anything that needs it. After the next chapter, the letter goes to the sealing table."
   },
   {
     title: "Finale Day 20: The Sealing Table",
@@ -953,11 +956,12 @@ const CHAPTER_DATA = [
     type: "REPORT",
     beats: [
       ["captain", "Orders from Santa, Scouts. Watch closely this week and tell us what you saw. Here is your mission."],
-      ["narrator", "This morning the Wishlist Star reached full glow for the first time in years, and the light reached all the way to your street. A year of reports, missions, kindness, and honest letter updates did that."],
+      ["narrator", "This morning the Star reached full glow for the first time in years, and the light reached all the way to your street. A year of reports, missions, kindness, and honest Did-Its did that."],
+      ["gimble", "Fine. FINE. I quit. A gremlin cannot eat glow when the kids keep making more of it. I am moving somewhere quieter. Like a couch."],
       ["narrator", "Santa leaves tonight with the best-informed sleigh in history, and Captain is coming home a Scout Trainer, mission complete."],
       ["joy", "Special delivery for Joy! When you finish, I will read it, stamp it, and do a little cheer. Hooray for you!"]
     ],
-    story: "This morning the Wishlist Star reached full glow for the first time in years, and the light reached all the way to your street. A year of reports, missions, kindness, and honest letter updates did that. Santa leaves tonight with the best-informed sleigh in history, and Captain is coming home a Scout Trainer, mission complete.",
+    story: "This morning the Star reached full glow for the first time in years, and the light reached all the way to your street. A year of reports, missions, kindness, and honest Did-Its did that. Santa leaves tonight with the best-informed sleigh in history, and Captain is coming home a Scout Trainer, mission complete.",
     mission: "File the final Elf Report of the year: leave Santa and Captain a Christmas Eve message they will never forget."
   },
   {
